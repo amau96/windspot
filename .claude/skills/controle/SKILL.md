@@ -15,7 +15,7 @@ Lecture seule : aucune modification de code, rien a publier. Tout ce qui est ind
   ```
   `[]` veut dire aucun plantage. Sur `NumberFormatException` dans getServerFromConfigFile, voir la note `era-crash-reports` de la memoire.
 - Version en ligne : navigateur integre sur `https://apps.garmin.com/apps/07953a53-9d49-4644-853b-a61e9815b791`, chercher `Version X.Y.Z` dans le texte par le DOM.
-- GA : Chrome (Claude in Chrome, seul navigateur connecte a GA) sur `https://analytics.google.com/analytics/web/#/analysis/a412329189p559368289`.
+- GA : Chrome (Claude in Chrome, seul navigateur connecte a GA) sur `https://analytics.google.com/analytics/web/?authuser=1#/analysis/a412329189p559368289` (`authuser=1` : le compte Google par defaut de Chrome n a pas acces a GA et tombe sur « Welcome to Google Analytics »).
 
 Si Chrome n'est pas connecte (`list_connected_browsers` vide), faire le reste et demander de rouvrir le panneau Claude dans Chrome. Dire clairement que GA n'a pas ete lu.
 
