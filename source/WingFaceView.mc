@@ -897,8 +897,9 @@ class WingFaceView extends WatchUi.WatchFace {
         }
 
         // a gauche de la fenetre : date, puis pic du jour (ou age des donnees)
-        var lx = 14;
-        var lw = sx - 6 - lx;
+        // l'anneau peint autour de la fenetre deborde de sa zone : 12 px de marge (vu en mode inverse)
+        var lx = 10;
+        var lw = sx - 12 - lx;
         var lcx = lx + lw / 2;
         // « mer. 28 sept. » (96 px) depasse la zone (93 px) : sans le mois
         var dt = topDateText();
@@ -927,8 +928,9 @@ class WingFaceView extends WatchUi.WatchFace {
         dc.drawText(cx, yT, fT, timeString(clock), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // bas : courbe, ou message si pas de donnees
-        // sous la courbe : initiales des jours (yb + 11) puis nom du spot (yb + 27)
-        var yb = h - 36;
+        // sous la courbe : initiales des jours (yb + 10) puis nom du spot (yb + 25) ; plus bas, le
+        // jambage d'un « g » est coupe par le bord de l'ecran (vu en mode inverse)
+        var yb = h - 38;
         var top = yT + hT / 2 + 2;
         if (n == 0 || lost) {
             var title = (n == 0 && !lost) ? "Chargement…" : "Pas de prévision";
@@ -944,7 +946,7 @@ class WingFaceView extends WatchUi.WatchFace {
         if (name == null || name.toString().equals("")) { name = prop("spotName", ""); }
         if (name != null && !name.toString().equals("")) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, yb + 27, fontLabel, fitName(dc, name.toString(), w - 80), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(cx, yb + 25, fontLabel, fitName(dc, name.toString(), w - 80), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
@@ -987,7 +989,7 @@ class WingFaceView extends WatchUi.WatchFace {
         // jours : coupure noire dans les colonnes, repere sous la ligne, initiale du jour
         var start = 0;
         var fx = Graphics.FONT_XTINY;
-        var yLab = yb + 11;
+        var yLab = yb + 10;
         // bas de l'octogone : coins coupes, une initiale plus pres du bord que EDGE est decalee vers
         // l'interieur si elle reste dans son jour, sinon omise
         var edge = 34;
