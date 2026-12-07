@@ -64,6 +64,8 @@ class WingFaceView extends WatchUi.WatchFace {
     var fontLostLine = Graphics.FONT_XTINY;
     var small = false;
     var tiny = false;    // tres petit ecran (218 px) sans police vectorielle : courbe plus etroite, heure plus haute
+    var mono = false;    // ecran noir et blanc 176 px (Instinct 3 Solar)
+    var sub = null;      // petite fenetre ronde (Graphics.BoundingBox) ou null
     var amoled = false;  // ecran AMOLED : veille allegee (limite de pixels allumes, marquage)   // petit ecran (<= 240 px) sans police vectorielle : affichage allege
 
     function initialize() {
@@ -92,6 +94,12 @@ class WingFaceView extends WatchUi.WatchFace {
         small = dc.getWidth() <= 240 && !(Graphics has :getVectorFont);
         subscribeInfos();
         tiny = small && dc.getWidth() <= 218;
+        // Instinct 3 Solar : seul ecran 176 px de la liste, noir et blanc (1 bit) avec une petite
+        // fenetre ronde (subscreen) ; mise en page dediee, voir drawMono
+        mono = dc.getWidth() == 176;
+        if (mono) {
+            sub = (WatchUi has :getSubscreen) ? WatchUi.getSubscreen() : null;
+        }
         // ecran MIP (64 couleurs, pas de marquage) : couleurs pleines, l'attenuation fausse les teintes
         var ds = System.getDeviceSettings();
         amoled = (ds has :requiresBurnInProtection) && ds.requiresBurnInProtection;
@@ -245,7 +253,9 @@ class WingFaceView extends WatchUi.WatchFace {
         lost = stale && (now - fetchedAt) > LOST_AFTER;
 
         // veille allegee seulement sur AMOLED ; un ecran MIP (toujours allume) garde l'ecran complet
-        if (inSleep && amoled) {
+        if (mono) {
+            drawMono(dc, clock, off, n);
+        } else if (inSleep && amoled) {
             drawSleep(dc, cx, cy, u, clock, off, n);
         } else if (n == 0 && !lost) {
             // donnees perdues depuis plus de 5 jours (plus aucune heure a venir) : ecran « Pas de
@@ -846,6 +856,166 @@ class WingFaceView extends WatchUi.WatchFace {
         var t = last.value();
         var rx = Application.Storage.getValue("rx");
         return (rx == null || rx < t) && Time.now().value() - t > 60;
+    }
+
+    // ---------- ecran noir et blanc (Instinct 3 Solar, 176 px) ----------
+    // Petite fenetre : vent actuel et sa direction. A gauche : date et pic du jour.
+    // Centre : heure. Bas : courbe 5 jours, heures a 12 nd et plus en plein, les autres en contour
+    // (le seuil « ca navigue » remplace les couleurs).
+    // Code reserve a la montre noir et blanc (annotation mono, exclue des autres montres dans
+    // les fichiers jungle) : la memoire du cadran est comptee partout
+    (:nomono)
+    function drawMono(dc, clock, off, n) {}
+
+    (:mono)
+    function drawMono(dc, clock, off, n) {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var cx = w / 2;
+        var sx = (sub != null) ? sub.x : w;
+        var sh = (sub != null) ? sub.y + sub.height : 0;
+        var fx = Graphics.FONT_XTINY;
+        var hx = dc.getFontHeight(fx);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+
+        // fenetre : vent actuel, « nd » et fleche dessous
+        if (sub != null) {
+            var scx = sub.x + sub.width / 2;
+            var scy = sub.y + sub.height / 2;
+            var num = (n > 0 && !lost) ? ((curVal + 5) / 10).toString() : "--";
+            dc.drawText(scx, scy - hx / 3, Graphics.FONT_NUMBER_MILD, num, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            var yl = scy + dc.getFontHeight(Graphics.FONT_NUMBER_MILD) / 2;
+            if (n > 0 && !lost && curDir >= 0) {
+                var tw = dc.getTextWidthInPixels("nd", fx);
+                var ar = hx * 0.35;
+                var x = scx - (tw + 3 + 2 * ar) / 2;
+                dc.drawText(x, yl, fx, "nd", Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                drawArrow(dc, x + tw + 3 + ar, yl, ar, curDir);
+            } else {
+                dc.drawText(scx, yl, fx, "nd", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+        }
+
+        // a gauche de la fenetre : date, puis pic du jour (ou age des donnees)
+        var lx = 14;
+        var lw = sx - 6 - lx;
+        var lcx = lx + lw / 2;
+        // « mer. 28 sept. » (96 px) depasse la zone (93 px) : sans le mois
+        var dt = topDateText();
+        if (dc.getTextWidthInPixels(dt, fx) > lw) {
+            var gi = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+            dt = DAYS[gi.day_of_week - 1] + ". " + gi.day.toString();
+        }
+        dc.drawText(lcx, sh * 0.42, fx, dt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var second = "";
+        if (lost || (stale && n > 0)) {
+            second = "MAJ " + ((nowSec() - fetchedAt) / 3600).toString() + "h";
+        } else if (n > 0) {
+            var info = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT);
+            var peaks = peakTexts(off, info.hour);
+            for (var i = 0; i < peaks.size(); i++) {
+                second = peaks[i];
+                if (dc.getTextWidthInPixels(second, fx) <= lw) { break; }
+            }
+        }
+        dc.drawText(lcx, sh * 0.78, fx, second, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        // heure
+        var fT = Graphics.FONT_NUMBER_HOT;
+        var hT = dc.getFontHeight(fT);
+        var yT = sh + hT / 2;
+        dc.drawText(cx, yT, fT, timeString(clock), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        // bas : courbe, ou message si pas de donnees
+        // sous la courbe : initiales des jours (yb + 11) puis nom du spot (yb + 27)
+        var yb = h - 36;
+        var top = yT + hT / 2 + 2;
+        if (n == 0 || lost) {
+            var title = (n == 0 && !lost) ? "Chargement…" : "Pas de prévision";
+            // « ouvre Garmin Connect » fait 161 px : trop large
+            var line = (n == 0 && !lost) ? "téléphone à côté" : "Garmin Connect ?";
+            dc.drawText(cx, (top + yb) / 2 - hx / 2, fx, title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(cx, (top + yb) / 2 + hx / 2, fx, line, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        } else {
+            drawMonoChart(dc, 22, w - 44, top, yb, off, n);
+        }
+        // nom du spot, raccourci a la largeur du bas de l'octogone (fitName : partie apres « - »...)
+        var name = prop("curName", "");
+        if (name == null || name.toString().equals("")) { name = prop("spotName", ""); }
+        if (name != null && !name.toString().equals("")) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, yb + 27, fontLabel, fitName(dc, name.toString(), w - 80), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    (:mono)
+    function drawMonoChart(dc, x0, wTot, top, yb, off, n) {
+        var hc = yb - top;
+        if (hc > 40) { hc = 40; }
+        var vmax = 160;
+        for (var i = 0; i < n; i++) {
+            if (vals[off + i] > vmax) { vmax = vals[off + i]; }
+        }
+        if (vmax > CAP) { vmax = CAP; }
+        var k = hc.toFloat() / vmax;
+        var info = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT);
+        var h0 = info.hour;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        // colonnes pleines a 12 nd et plus (arrondi au noeud), puis ligne continue du vent par-dessus
+        var px = 0;
+        var py = 0;
+        for (var i = 0; i < n; i++) {
+            var tn = vals[off + i];
+            if (tn > CAP) { tn = CAP; }
+            var yTop = yb - (tn * k).toNumber();
+            if ((tn + 5) / 10 >= 12) {
+                var xl = x0 + (i * wTot) / n;
+                var xr = x0 + ((i + 1) * wTot) / n;
+                dc.fillRectangle(xl, yTop, (xr - xl) < 1 ? 1 : xr - xl, yb - yTop);
+            }
+            var xc = x0 + ((2 * i + 1) * wTot) / (2 * n);
+            if (i > 0) { dc.drawLine(px, py, xc, yTop); }
+            px = xc;
+            py = yTop;
+        }
+        dc.drawLine(x0, yb, x0 + wTot, yb);
+        // 12 nd : pointilles
+        var y12 = yb - (120 * k).toNumber();
+        for (var x = x0; x < x0 + wTot; x += 4) {
+            dc.drawPoint(x, y12);
+        }
+        // jours : coupure noire dans les colonnes, repere sous la ligne, initiale du jour
+        var start = 0;
+        var fx = Graphics.FONT_XTINY;
+        var yLab = yb + 11;
+        // bas de l'octogone : coins coupes, une initiale plus pres du bord que EDGE est decalee vers
+        // l'interieur si elle reste dans son jour, sinon omise
+        var edge = 34;
+        var wScr = dc.getWidth();
+        for (var i = 1; i <= n; i++) {
+            if (i == n || (h0 + i) % 24 == 0) {
+                if (i < n) {
+                    var xs = x0 + (i * wTot) / n;
+                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    dc.drawLine(xs, top, xs, yb);
+                    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                    dc.drawLine(xs, yb, xs, yb + 3);
+                }
+                if (i - start >= 14) {
+                    var di = (info.day_of_week - 1 + (h0 + start) / 24) % 7;
+                    var hw = dc.getTextWidthInPixels(DAYS1[di], fx) / 2;
+                    var xc = x0 + ((start + i) * wTot) / (2 * n);
+                    if (xc - hw < edge) { xc = edge + hw; }
+                    if (xc + hw > wScr - edge) { xc = wScr - edge - hw; }
+                    var xa = x0 + (start * wTot) / n;
+                    var xb = x0 + (i * wTot) / n;
+                    if (xc - hw >= xa && xc + hw <= xb) {
+                        dc.drawText(xc, yLab, fx, DAYS1[di], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                    }
+                }
+                start = i;
+            }
+        }
     }
 
     // Veille (always-on) : peu de pixels allumes, decalage leger anti marquage

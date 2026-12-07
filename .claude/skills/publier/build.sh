@@ -16,7 +16,7 @@ python3 tools/make_buildinfo.py
 
 export JAVA_HOME=~/Applications/jdk-21.0.12.1+1/Contents/Home
 export PATH="$JAVA_HOME/bin:$PATH"
-# SDK 9.2.0 tant que la version 9.3.0 n'est pas adoptee pour les envois
-sdk=$(ls -d ~/Library/Application\ Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.2.0-* | tail -1)
+# SDK 9.3.0 (adopte le 2026-12-07, avec l Instinct 3 Solar testee dessus)
+sdk=$(ls -d ~/Library/Application\ Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-* | tail -1)
 "$sdk/bin/monkeyc" -e -r -f public.jungle -y ~/Applications/developer_key -o bin/Windspot-public.iq 2>&1 | grep -v "^WARNING"
 ls -la bin/Windspot-public.iq

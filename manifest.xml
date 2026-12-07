@@ -7,7 +7,7 @@
         minApiLevel="3.1.0"
         name="@Strings.AppName"
         type="watchface"
-        version="1.0.23">
+        version="1.0.24">
         <iq:products>
             <iq:product id="approachs50"/>
             <iq:product id="approachs7042mm"/>
@@ -94,6 +94,7 @@
             <iq:product id="fr970"/>
             <iq:product id="instinct3amoled45mm"/>
             <iq:product id="instinct3amoled50mm"/>
+            <iq:product id="instinct3solar45mm"/>
             <iq:product id="instinctcrossoveramoled"/>
             <iq:product id="legacyherocaptainmarvel"/>
             <iq:product id="legacyherofirstavenger"/>

@@ -84,6 +84,7 @@ fr965 phone
 fr970 phone
 instinct3amoled45mm phone
 instinct3amoled50mm phone
+instinct3solar45mm phone
 instinctcrossoveramoled phone
 legacyherocaptainmarvel basic
 legacyherofirstavenger basic
