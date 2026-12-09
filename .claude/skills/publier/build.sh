@@ -13,6 +13,9 @@ fi
 sed -i '' -E "s/^( *version=\")[0-9.]+(\">)/\1$version\2/" manifest.xml manifest-public.xml
 grep -q "version=\"$version\"" manifest.xml manifest-public.xml
 python3 tools/make_buildinfo.py
+# la cle GA ne sert qu au .iq publie : on la retire des sources a la fin, meme en cas d echec,
+# pour que le simulateur n envoie rien a GA
+trap 'python3 tools/make_buildinfo.py --no-stats' EXIT
 
 export JAVA_HOME=~/Applications/jdk-21.0.12.1+1/Contents/Home
 export PATH="$JAVA_HOME/bin:$PATH"
