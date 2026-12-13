@@ -70,7 +70,13 @@ DISPLAY_NAMES = {
 SECTOR_NAMES = {
     "La Perroche": "Oléron Sud - Marennes", "Aytré": "Oléron Nord - Châtelaillon", "Diamond Head": "Île de Ré",
     "Kerleven": "Bénodet - Concarneau", "Pouldreuzic, Penhors": "La Torche - Bigouden",
-    "Kervel": "Audierne - Douarnenez", "Sainte Marguerite": "Brest - Crozon",
+    "Kervel": "Audierne - Douarnenez", "Sainte Marguerite": "Abers - Pays Pagan", "Blancs Sablons": "Brest - Crozon",
+    "Carantec": "Morlaix - Léon", "La Torche et Tronoën": "La Torche - Bigouden",
+    "Trestel": "Trégor", "Binic": "Baie de Saint-Brieuc", "Erquy - Caroual": "Erquy - Saint-Cast",
+    "Biville": "La Hague - Carteret", "Utah Beach": "Val de Saire - Utah", "Granville": "Coutances - Granville",
+    "Dieppe": "Dieppe", "Fécamp": "Fécamp - Le Havre",
+    "Porticcio": "Ajaccio - Propriano", "Palombaggia": "Porto-Vecchio", "La Tonnara": "Bonifacio - Figari",
+    "Calvi": "Calvi - Cap Corse", "Algajola": "Balagne", "Aléria": "Plaine orientale",
     "Soustons": "Hossegor - Capbreton", "Contis": "Contis - Léon - Moliets",
     "Lac de Cazaux - Les Aigrettes": "Biscarrosse - Cazaux",
     "Vioreau": "Lacs nantais", "Saint Nazaire": "Saint-Brevin - Retz", "Batz sur Mer": "La Baule",
@@ -108,7 +114,7 @@ def load():
     rows = list(csv.DictReader(open("data/spots_clean.csv", encoding="utf-8")))
     # spots ajoutes a la main (groupe libre a la place du departement)
     for e in csv.DictReader(open("data/spots_extra.csv", encoding="utf-8")):
-        rows.append({"Spot": e["Spot"], "Dép.": "zz", "Département": e["Groupe"], "Façade": e["Façade"],
+        rows.append({"Spot": e["Spot"], "Dép.": e.get("Dép.") or "zz", "Département": e["Groupe"], "Façade": e["Façade"],
                      "Latitude": e["Latitude"], "Longitude": e["Longitude"]})
     for r in rows:
         r["p"] = (float(r["Latitude"]), float(r["Longitude"]))
@@ -198,6 +204,24 @@ def sector_name(sec):
 
 
 FACADE_ORDER = ["Atlantique", "Manche", "Méditerranée", "Lacs"]
+
+
+def number(flat):
+    """Numero de chaque spot. Les montres enregistrent le spot par ce numero : ceux deja donnes sont
+    figes dans data/spot_numbers.json (cle : position), les nouveaux spots prennent les suivants."""
+    path = "data/spot_numbers.json"
+    nums = json.load(open(path)) if os.path.exists(path) else {}
+    top = max(nums.values(), default=0)
+    for nd in flat:
+        k = f"{nd[1]},{nd[2]}"
+        if k not in nums:
+            top += 1
+            nums[k] = top
+        nd.append(nums[k])
+    if len({nd[3] for nd in flat}) != len(flat):
+        raise SystemExit("deux spots a la meme position")
+    json.dump(nums, open(path, "w"), separators=(",", ":"))
+    return top
 
 
 def write_phone_settings(out, flat, top):
@@ -374,17 +398,15 @@ if __name__ == "__main__":
     # numero de spot (1..N) dans l'ordre de l'arbre ; 0 = spot personnalise
     flat = []
 
-    def number(nodes):
+    def leaves(nodes):
         for nd in nodes:
             if isinstance(nd[1], list):
-                number(nd[1])
+                leaves(nd[1])
             else:
                 flat.append(nd)
-                nd.append(len(flat))
     for f in out:
-        number(f[1])
-    top = len(flat)   # plus grand numero
-
+        leaves(f[1])
+    top = number(flat)   # plus grand numero
     def prune(nodes):
         kept = []
         for nd in nodes:

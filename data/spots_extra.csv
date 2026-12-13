@@ -1,7 +1,132 @@
-Spot,Groupe,Façade,Latitude,Longitude,Source
-Moisson-Lavacourt,Région parisienne,Lacs,49.060,1.677,theridery.com guide des spots Paris wing ; position OSM (base de loisirs)
-Léry-Poses,Région parisienne,Lacs,49.295,1.250,theridery.com guide des spots Paris wing ; position OSM (base de loisirs)
-Vaires-sur-Marne,Région parisienne,Lacs,48.863,2.627,theridery.com guide des spots Paris wing ; position OSM (stade nautique eaux calmes)
-Jablines,Région parisienne,Lacs,48.917,2.738,theridery.com guide des spots Paris wing ; position OSM (île de loisirs)
-Créteil,Région parisienne,Lacs,48.777,2.451,theridery.com guide des spots Paris wing ; position OSM (lac de Créteil)
-Ecluzelles,Région parisienne,Lacs,48.715,1.426,theridery.com guide des spots Paris wing ; position OSM (plan d'eau de Mézières-Écluzelles)
+Spot,Groupe,Façade,Latitude,Longitude,Source,Dép.
+Moisson-Lavacourt,Région parisienne,Lacs,49.060,1.677,theridery.com guide des spots Paris wing ; position OSM (base de loisirs),
+Léry-Poses,Région parisienne,Lacs,49.295,1.250,theridery.com guide des spots Paris wing ; position OSM (base de loisirs),
+Vaires-sur-Marne,Région parisienne,Lacs,48.863,2.627,theridery.com guide des spots Paris wing ; position OSM (stade nautique eaux calmes),
+Jablines,Région parisienne,Lacs,48.917,2.738,theridery.com guide des spots Paris wing ; position OSM (île de loisirs),
+Créteil,Région parisienne,Lacs,48.777,2.451,theridery.com guide des spots Paris wing ; position OSM (lac de Créteil),
+Ecluzelles,Région parisienne,Lacs,48.715,1.426,theridery.com guide des spots Paris wing ; position OSM (plan d'eau de Mézières-Écluzelles),
+Bray-Dunes,Nord,Manche,51.082,2.520,kite-and-windsurfing-guide.com et guides locaux ; position OSM,59
+Malo-les-Bains,Nord,Manche,51.054,2.410,kite-and-windsurfing-guide.com et guides locaux ; position OSM,59
+Digue du Braek,Nord,Manche,51.048,2.284,kite-and-windsurfing-guide.com et guides locaux ; position OSM,59
+Gravelines,Nord,Manche,51.005,2.110,kite-and-windsurfing-guide.com et guides locaux ; position OSM,59
+Blériot-Plage,Pas-de-Calais,Manche,50.960,1.819,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Sangatte,Pas-de-Calais,Manche,50.944,1.747,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Wissant,Pas-de-Calais,Manche,50.903,1.682,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Audresselles,Pas-de-Calais,Manche,50.821,1.593,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Wimereux,Pas-de-Calais,Manche,50.770,1.612,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Equihen,Pas-de-Calais,Manche,50.695,1.563,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Hardelot,Pas-de-Calais,Manche,50.634,1.578,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Le Touquet,Pas-de-Calais,Manche,50.503,1.578,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Berck,Pas-de-Calais,Manche,50.432,1.567,kite-and-windsurfing-guide.com et guides locaux ; position OSM,62
+Fort-Mahon,Somme,Manche,50.339,1.553,kite-and-windsurfing-guide.com et guides locaux ; position OSM,80
+Le Crotoy,Somme,Manche,50.216,1.623,kite-and-windsurfing-guide.com et guides locaux ; position OSM,80
+La Mollière - Cayeux,Somme,Manche,50.190,1.501,kite-and-windsurfing-guide.com et guides locaux ; position OSM,80
+Mers-les-Bains,Somme,Manche,50.065,1.381,kite-and-windsurfing-guide.com et guides locaux ; position OSM,80
+Saint-Martin-Plage,Seine-Maritime,Manche,49.967,1.197,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Dieppe,Seine-Maritime,Manche,49.929,1.076,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Pourville,Seine-Maritime,Manche,49.918,1.033,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Quiberville,Seine-Maritime,Manche,49.905,0.925,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Saint-Aubin-sur-Mer,Seine-Maritime,Manche,49.893,0.874,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Veulettes,Seine-Maritime,Manche,49.853,0.599,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Les Petites Dalles,Seine-Maritime,Manche,49.825,0.523,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Fécamp,Seine-Maritime,Manche,49.759,0.362,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Vaucottes,Seine-Maritime,Manche,49.738,0.290,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Antifer,Seine-Maritime,Manche,49.647,0.154,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Sainte-Adresse,Seine-Maritime,Manche,49.506,0.072,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Le Havre,Seine-Maritime,Manche,49.496,0.091,kite-and-windsurfing-guide.com et guides locaux ; position OSM,76
+Trouville,Calvados,Manche,49.370,0.079,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Deauville,Calvados,Manche,49.361,0.066,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Houlgate,Calvados,Manche,49.302,-0.082,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Cabourg,Calvados,Manche,49.292,-0.125,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Franceville,Calvados,Manche,49.283,-0.234,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Ouistreham - Colleville,Calvados,Manche,49.292,-0.284,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Luc-sur-Mer,Calvados,Manche,49.317,-0.356,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Courseulles,Calvados,Manche,49.332,-0.446,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Asnelles,Calvados,Manche,49.342,-0.584,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Saint-Laurent-sur-Mer,Calvados,Manche,49.371,-0.879,kite-and-windsurfing-guide.com et guides locaux ; position OSM,14
+Utah Beach,Manche,Manche,49.416,-1.175,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+La Vallée - Ravenoville,Manche,Manche,49.481,-1.254,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Pointe de Jonville,Manche,Manche,49.611,-1.243,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Barfleur - La Mondrée,Manche,Manche,49.670,-1.258,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Cherbourg - Collignon,Manche,Manche,49.654,-1.564,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Urville-Nacqueville,Manche,Manche,49.672,-1.706,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Vauville,Manche,Manche,49.621,-1.846,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Biville,Manche,Manche,49.592,-1.843,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Siouville,Manche,Manche,49.558,-1.854,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Sciotot,Manche,Manche,49.492,-1.847,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Hatainville,Manche,Manche,49.383,-1.813,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Carteret - La Potinière,Manche,Manche,49.370,-1.775,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Portbail,Manche,Manche,49.329,-1.718,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Saint-Germain-sur-Ay,Manche,Manche,49.232,-1.645,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Anneville-sur-Mer,Manche,Manche,49.121,-1.599,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Coutainville,Manche,Manche,49.048,-1.598,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Coudeville,Manche,Manche,48.889,-1.569,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Granville,Manche,Manche,48.838,-1.596,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Jullouville,Manche,Manche,48.761,-1.569,kite-and-windsurfing-guide.com et guides locaux ; position OSM,50
+Cherrueix,Ille-et-Vilaine,Manche,48.606,-1.711,kite-and-windsurfing-guide.com et guides locaux ; position OSM,35
+Cancale - Port-Mer,Ille-et-Vilaine,Manche,48.701,-1.850,kite-and-windsurfing-guide.com et guides locaux ; position OSM,35
+Saint-Malo - Le Sillon,Ille-et-Vilaine,Manche,48.657,-2.009,kite-and-windsurfing-guide.com et guides locaux ; position OSM,35
+Lancieux - Saint-Sieu,Côtes-d'Armor,Manche,48.609,-2.155,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Saint-Jacut,Côtes-d'Armor,Manche,48.593,-2.192,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Saint-Cast - Grande Plage,Côtes-d'Armor,Manche,48.632,-2.251,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Sables-d'Or,Côtes-d'Armor,Manche,48.644,-2.407,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Erquy - Caroual,Côtes-d'Armor,Manche,48.620,-2.478,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Le Val-André,Côtes-d'Armor,Manche,48.591,-2.555,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Les Rosaires,Côtes-d'Armor,Manche,48.564,-2.755,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Binic,Côtes-d'Armor,Manche,48.599,-2.824,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Les Godelins,Côtes-d'Armor,Manche,48.624,-2.823,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Bréhec,Côtes-d'Armor,Manche,48.727,-2.948,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Trestel,Côtes-d'Armor,Manche,48.822,-3.355,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Trébeurden - Goas Treiz,Côtes-d'Armor,Manche,48.785,-3.578,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Île-Grande,Côtes-d'Armor,Manche,48.801,-3.575,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Saint-Michel-en-Grève,Côtes-d'Armor,Manche,48.684,-3.567,kite-and-windsurfing-guide.com et guides locaux ; position OSM,22
+Saint-Jean-du-Doigt,Finistère,Atlantique,48.702,-3.778,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Primel-Trégastel,Finistère,Atlantique,48.712,-3.811,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Térénez,Finistère,Atlantique,48.678,-3.847,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Carantec,Finistère,Atlantique,48.670,-3.909,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Le Dossen,Finistère,Atlantique,48.695,-4.060,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Les Amiets,Finistère,Atlantique,48.694,-4.135,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Keremma,Finistère,Atlantique,48.649,-4.268,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Le Vougot,Finistère,Atlantique,48.631,-4.457,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Plouguerneau - Île Vierge,Finistère,Atlantique,48.621,-4.563,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+La Baie des Anges,Finistère,Atlantique,48.596,-4.573,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Saint-Pabu,Finistère,Atlantique,48.572,-4.645,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Les Trois Moutons,Finistère,Atlantique,48.572,-4.665,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Blancs Sablons,Finistère,Atlantique,48.371,-4.766,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Trez Hir,Finistère,Atlantique,48.349,-4.701,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Le Moulin Blanc,Finistère,Atlantique,48.397,-4.433,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Keraliou,Finistère,Atlantique,48.383,-4.400,kite-and-windsurfing-guide.com et guides locaux ; position OSM,29
+Argentella,Haute-Corse,Méditerranée,42.472,8.680,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Calvi,Haute-Corse,Méditerranée,42.689,9.314,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Sainte-Restitude,Haute-Corse,Méditerranée,42.569,8.804,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Algajola,Haute-Corse,Méditerranée,42.607,8.862,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Bodri,Haute-Corse,Méditerranée,42.630,8.914,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+L'Île-Rousse,Haute-Corse,Méditerranée,42.634,8.941,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Lozari,Haute-Corse,Méditerranée,42.643,9.019,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+L'Ostriconi,Haute-Corse,Méditerranée,42.662,9.061,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Malfalcu,Haute-Corse,Méditerranée,42.724,9.119,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Saleccia,Haute-Corse,Méditerranée,42.727,9.206,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Saint-Florent,Haute-Corse,Méditerranée,42.676,9.299,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Barcaggio,Haute-Corse,Méditerranée,43.006,9.407,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Macinaggio,Haute-Corse,Méditerranée,42.975,9.455,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Moriani,Haute-Corse,Méditerranée,42.369,9.530,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Prunete,Haute-Corse,Méditerranée,42.325,9.545,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Aléria,Haute-Corse,Méditerranée,42.108,9.550,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2B
+Capo di Feno,Corse-du-Sud,Méditerranée,41.952,8.606,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Ajaccio - Ricanto,Corse-du-Sud,Méditerranée,41.921,8.785,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Porticcio,Corse-du-Sud,Méditerranée,41.889,8.803,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Mare e Sole,Corse-du-Sud,Méditerranée,41.815,8.774,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Porto Pollo,Corse-du-Sud,Méditerranée,41.711,8.795,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Propriano,Corse-du-Sud,Méditerranée,41.686,8.917,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Tizzano,Corse-du-Sud,Méditerranée,41.522,8.882,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Baie de Figari,Corse-du-Sud,Méditerranée,41.469,9.067,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+La Tonnara,Corse-du-Sud,Méditerranée,41.426,9.105,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Piantarella,Corse-du-Sud,Méditerranée,41.368,9.215,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Santa Manza,Corse-du-Sud,Méditerranée,41.408,9.216,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Balistra,Corse-du-Sud,Méditerranée,41.439,9.222,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Santa Giulia,Corse-du-Sud,Méditerranée,41.527,9.272,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Palombaggia,Corse-du-Sud,Méditerranée,41.556,9.322,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Golfo di Sogno,Corse-du-Sud,Méditerranée,41.626,9.317,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+San Ciprianu,Corse-du-Sud,Méditerranée,41.619,9.332,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Pinarellu,Corse-du-Sud,Méditerranée,41.684,9.377,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A
+Solenzara,Corse-du-Sud,Méditerranée,41.841,9.402,kite-and-windsurfing-guide.com et guides locaux ; position OSM,2A

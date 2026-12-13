@@ -1,6 +1,6 @@
 # Arbre des spots (menu montre)
 
-320 spots dans le fichier nettoyé, 301 après fusion des spots à moins de 1 km.
+445 spots dans le fichier nettoyé, 426 après fusion des spots à moins de 1 km.
 
 ## Atlantique
 
@@ -10,12 +10,14 @@
 - **Oléron Nord - Châtelaillon** (8) : Aytré, Boyardville, Chatelaillon, La Gauterelle, Oléron - Saumonard, Plage des Huttes, Port du Douhet, Soubregeon Saint-Denis Oléron
 - **Oléron Sud - Marennes** (7) : Grand Village, L'Embellie, La Lède, La Perroche, Plage Saint-Trojan-Les-Bains, Plage Vert Bois, Saint-Trojan-Les-Bains
 
-### Finistère (29) — 26 spots, 4 secteurs
+### Finistère (29) — 42 spots, 6 secteurs
 
-- **Brest - Crozon** (4) : La Palue, Le Petit Minou, Losmarc'h, Sainte Marguerite
-- **Audierne - Douarnenez** (8) : Audierne - La grande plage, Baie d'Audierne, Baie Des Trépassés, Kervel, Mesperleuc'h, Plage de Penhors, Plouhinec - Gwendrez, St Tugen
-- **La Torche - Bigouden** (8) : Ile Tudy, La Torche et Tronoën, Lesconil, Loctudy, Plage du Ster, Pouldreuzic - Penhors, Saint-Jean-Trolimon - Tronoën, Tréguennec - Plage de Kermabec
-- **Bénodet - Concarneau** (6) : Kerambigorn, Kerleven, Kerouini (Trégunc), Kersidan, Mousterlin, Pointe Saint-Gilles (Bénodet)
+- **Morlaix - Léon** (7) : Carantec, Keremma, Le Dossen, Les Amiets, Primel-Trégastel, Saint-Jean-du-Doigt, Térénez
+- **Abers - Pays Pagan** (6) : La Baie des Anges, Le Vougot, Les Trois Moutons, Plouguerneau - Île Vierge, Saint-Pabu, Sainte Marguerite
+- **Brest - Crozon** (7) : Blancs Sablons, Keraliou, La Palue, Le Moulin Blanc, Le Petit Minou, Losmarc'h, Trez Hir
+- **Audierne - Douarnenez** (9) : Audierne - La grande plage, Baie d'Audierne, Baie Des Trépassés, Kervel, Mesperleuc'h, Plage de Penhors, Plouhinec - Gwendrez, Pouldreuzic - Penhors, St Tugen
+- **Bénodet - Concarneau** (5) : Kerambigorn, Kerleven, Kerouini (Trégunc), Kersidan, Mousterlin
+- **La Torche - Bigouden** (8) : Ile Tudy, La Torche et Tronoën, Lesconil, Loctudy, Plage du Ster, Pointe Saint-Gilles (Bénodet), Saint-Jean-Trolimon - Tronoën, Tréguennec - Plage de Kermabec
 
 ### Landes (40) — 21 spots, 3 secteurs
 
@@ -51,13 +53,42 @@
 
 ## Manche
 
-### Côtes-d'Armor (22) — 3 spots
+### Calvados (14) — 10 spots
 
-Locquirec - Sables Blancs, Moulin de La Rive, Trestraou
+Asnelles, Cabourg, Courseulles, Deauville, Franceville, Houlgate, Luc-sur-Mer, Ouistreham - Colleville, Saint-Laurent-sur-Mer, Trouville
 
-### Ille-et-Vilaine (35) — 4 spots
+### Côtes-d'Armor (22) — 17 spots, 3 secteurs
 
-Etang de Feins - Domaine de Boulet, Etang de la Bornière, Etang de Trémelin, La Cantache
+- **Trégor** (7) : Île-Grande, Locquirec - Sables Blancs, Moulin de La Rive, Saint-Michel-en-Grève, Trébeurden - Goas Treiz, Trestel, Trestraou
+- **Baie de Saint-Brieuc** (5) : Binic, Bréhec, Le Val-André, Les Godelins, Les Rosaires
+- **Erquy - Saint-Cast** (5) : Erquy - Caroual, Lancieux - Saint-Sieu, Sables-d'Or, Saint-Cast - Grande Plage, Saint-Jacut
+
+### Ille-et-Vilaine (35) — 7 spots
+
+Cancale - Port-Mer, Cherrueix, Etang de Feins - Domaine de Boulet, Etang de la Bornière, Etang de Trémelin, La Cantache, Saint-Malo - Le Sillon
+
+### Manche (50) — 19 spots, 3 secteurs
+
+- **La Hague - Carteret** (9) : Biville, Carteret - La Potinière, Cherbourg - Collignon, Hatainville, Portbail, Sciotot, Siouville, Urville-Nacqueville, Vauville
+- **Val de Saire - Utah** (4) : Barfleur - La Mondrée, La Vallée - Ravenoville, Pointe de Jonville, Utah Beach
+- **Coutances - Granville** (6) : Anneville-sur-Mer, Coudeville, Coutainville, Granville, Jullouville, Saint-Germain-sur-Ay
+
+### Nord (59) — 4 spots
+
+Bray-Dunes, Digue du Braek, Gravelines, Malo-les-Bains
+
+### Pas-de-Calais (62) — 9 spots
+
+Audresselles, Berck, Blériot-Plage, Equihen, Hardelot, Le Touquet, Sangatte, Wimereux, Wissant
+
+### Seine-Maritime (76) — 12 spots, 2 secteurs
+
+- **Dieppe** (5) : Dieppe, Pourville, Quiberville, Saint-Aubin-sur-Mer, Saint-Martin-Plage
+- **Fécamp - Le Havre** (7) : Antifer, Fécamp, Le Havre, Les Petites Dalles, Sainte-Adresse, Vaucottes, Veulettes
+
+### Somme (80) — 4 spots
+
+Fort-Mahon, La Mollière - Cayeux, Le Crotoy, Mers-les-Bains
 
 ## Méditerranée
 
@@ -79,6 +110,18 @@ Antibes - L'Olivette, Antibes - La Salis, Cannes, Plage des Dauphins, Mandelieu,
 - **Camargue** (4) : Beauduc, Beauduc - Etang, Piemanson Ouest, Saintes-Maries-de-la-Mer
 - **Fos - Côte Bleue** (10) : Anse de Carteau - Est, Bonnieu, Carro, Fos, Port Saint Louis - L'Anse Carteau, Les Renaïres, Martigues - La Piscine, Plage de Piémaison, Plage Napoleon, Sausset-Les-Pins
 - **Marseille - La Ciotat** (4) : Epluchures Beach, La Ciotat - Grande Plage, La Ciotat - Baie Vierge, La Pointe Rouge
+
+### Corse-du-Sud (2A) — 18 spots, 3 secteurs
+
+- **Ajaccio - Propriano** (6) : Ajaccio - Ricanto, Capo di Feno, Mare e Sole, Porticcio, Porto Pollo, Propriano
+- **Porto-Vecchio** (5) : Golfo di Sogno, Palombaggia, Pinarellu, San Ciprianu, Solenzara
+- **Bonifacio - Figari** (7) : Baie de Figari, Balistra, La Tonnara, Piantarella, Santa Giulia, Santa Manza, Tizzano
+
+### Haute-Corse (2B) — 16 spots, 3 secteurs
+
+- **Calvi - Cap Corse** (6) : Barcaggio, Calvi, Macinaggio, Malfalcu, Saint-Florent, Saleccia
+- **Balagne** (7) : Algajola, Argentella, Bodri, L'Île-Rousse, L'Ostriconi, Lozari, Sainte-Restitude
+- **Plaine orientale** (3) : Aléria, Moriani, Prunete
 
 ### Gard (30) — 6 spots
 
@@ -142,6 +185,6 @@ Créteil, Ecluzelles, Jablines, Léry-Poses, Moisson-Lavacourt, Vaires-sur-Marne
 - **Port-Leucate** ← Leucate - Les Pilotis, Port-Leucate
 - **Saint-Raphaël - Beau Rivage** ← Le Veillat, Saint-Raphaël - Beau Rivage
 
-## Noms de plus de 20 caractères (83) — risquent d'être coupés sur la montre
+## Noms de plus de 20 caractères (95) — risquent d'être coupés sur la montre
 
-Canet-en-Roussillon - Pont des Basses, Saint-Philibert - Plage de Kernevest, Biscarrosse Plage - Plage du Vivier, Etang de Feins - Domaine de Boulet, Port Barcarès - Les Trois Colonnes, Pont Aresquiers, Frontignan-Plage, Port Saint Louis - L'Anse Carteau, Jard-sur-Mer - Maison Clémenceau, Noirmoutier - Pointe de la Loire, Île de Houat - Treac'h er Goured, Etang de Leucate - La Coudalère, Lac de Cazaux - Port de l'Estey, Lac de Saint-Croix - Les Salles, La Trinité-sur-Mer - Le Men Du, Tréguennec - Plage de Kermabec, Belle île - Les Grands Sables, Etang de Leucate - Les Dosses, Lac de Cazaux - Les Aigrettes, Lac de Sainte-Croix - Bauduen, Plage des Dauphins, Mandelieu, Pointe Saint-Gilles (Bénodet), Saint-Jean-Trolimon - Tronoën, Soubregeon Saint-Denis Oléron, Valras - Embouchure de l'Aude, Lac de Cazaux - port Maguide, Plage Saint-Trojan-Les-Bains, Saint Brévin - Les Rochelets, Saint Laurent de la Salanque, Toulindac, Golfe du Morbihan, Île d'Arz, Golfe du Morbihan, Frontignan - Etang d'Ingril, Gruissan - Vieille Nouvelle, La Franqui - Les Coussoules, Leucate - Le Parc à Huitres, Locmariaquer - Saint-Pierre, Porquerolles-Le Langoustier, Port Bourgenay - Le Veillon, Saint-Raphaël - Beau Rivage, Audierne - La grande plage, Les Sables-d'Olonne - Nord, Marseillan - Etang de Thau, Noirmoutier - La Luzéronde, Noirmoutier - Les Sableaux, Ploemeur - Plage du Kaolin, Port-Barcarès - Embouchure, Tranche-sur-Mer - Le Phare, Cap d'Agde - Tamarissiere, Carnon - Le Petit Travers, Gruissan - Plage Mateille, Guidel-plage - La Falaise, La Mouette Sinagote, Séné, Lac de Cazaux - Navarosse, Les Sables-d'Olonne - Sud, Locquirec - Sables Blancs, Pornichet - St Marguerite, Saint-Gilles Grande Plage, Seignosse - Les Estagnots, La Ciotat - Grande Plage, Larmor Plage - Kerguelen, Le Barrou, Étang de Thau, Port-Barcarès - Aqualand, Saint Brévin - Les Dunes, Saintes-Maries-de-la-Mer, Villeneuve-Les-Maguelone, La Ciotat - Baie Vierge, Le Chell, Mer de Gâvres, Quiberon - Côte Sauvage, Tarnos - Plage du Metro, Carnon - Les Roquilles, La Nautique - Narbonne, Leucate - Les Pêcheurs, Martigues - La Piscine, Noirmoutier - Barbâtre, Noirmoutier - La Digue, Plouharnel - Mane Gwen, Saint-Julien-du-Verdon, Saint-Trojan-Les-Bains, Seignosse - Bourdaines, Anse de Carteau - Est, Lac du Salagou - Nord, Pouldreuzic - Penhors, Quiberon - Petit Rohu, Saint-Brevin-les-Pins
+Canet-en-Roussillon - Pont des Basses, Saint-Philibert - Plage de Kernevest, Biscarrosse Plage - Plage du Vivier, Etang de Feins - Domaine de Boulet, Port Barcarès - Les Trois Colonnes, Pont Aresquiers, Frontignan-Plage, Port Saint Louis - L'Anse Carteau, Jard-sur-Mer - Maison Clémenceau, Noirmoutier - Pointe de la Loire, Île de Houat - Treac'h er Goured, Etang de Leucate - La Coudalère, Lac de Cazaux - Port de l'Estey, Lac de Saint-Croix - Les Salles, La Trinité-sur-Mer - Le Men Du, Tréguennec - Plage de Kermabec, Belle île - Les Grands Sables, Etang de Leucate - Les Dosses, Lac de Cazaux - Les Aigrettes, Lac de Sainte-Croix - Bauduen, Plage des Dauphins, Mandelieu, Pointe Saint-Gilles (Bénodet), Saint-Jean-Trolimon - Tronoën, Soubregeon Saint-Denis Oléron, Valras - Embouchure de l'Aude, Lac de Cazaux - port Maguide, Plage Saint-Trojan-Les-Bains, Saint Brévin - Les Rochelets, Saint Laurent de la Salanque, Toulindac, Golfe du Morbihan, Île d'Arz, Golfe du Morbihan, Frontignan - Etang d'Ingril, Gruissan - Vieille Nouvelle, La Franqui - Les Coussoules, Leucate - Le Parc à Huitres, Locmariaquer - Saint-Pierre, Porquerolles-Le Langoustier, Port Bourgenay - Le Veillon, Saint-Raphaël - Beau Rivage, Audierne - La grande plage, Les Sables-d'Olonne - Nord, Marseillan - Etang de Thau, Noirmoutier - La Luzéronde, Noirmoutier - Les Sableaux, Ploemeur - Plage du Kaolin, Port-Barcarès - Embouchure, Tranche-sur-Mer - Le Phare, Cap d'Agde - Tamarissiere, Carnon - Le Petit Travers, Gruissan - Plage Mateille, Guidel-plage - La Falaise, La Mouette Sinagote, Séné, Lac de Cazaux - Navarosse, Les Sables-d'Olonne - Sud, Locquirec - Sables Blancs, Plouguerneau - Île Vierge, Pornichet - St Marguerite, Saint-Cast - Grande Plage, Saint-Gilles Grande Plage, Seignosse - Les Estagnots, La Ciotat - Grande Plage, Larmor Plage - Kerguelen, Le Barrou, Étang de Thau, Port-Barcarès - Aqualand, Saint Brévin - Les Dunes, Saintes-Maries-de-la-Mer, Villeneuve-Les-Maguelone, Carteret - La Potinière, La Ciotat - Baie Vierge, La Vallée - Ravenoville, Le Chell, Mer de Gâvres, Ouistreham - Colleville, Quiberon - Côte Sauvage, Tarnos - Plage du Metro, Trébeurden - Goas Treiz, Carnon - Les Roquilles, La Nautique - Narbonne, Leucate - Les Pêcheurs, Martigues - La Piscine, Noirmoutier - Barbâtre, Noirmoutier - La Digue, Plouharnel - Mane Gwen, Saint-Julien-du-Verdon, Saint-Malo - Le Sillon, Saint-Trojan-Les-Bains, Seignosse - Bourdaines, Anse de Carteau - Est, Barfleur - La Mondrée, Cherbourg - Collignon, Lac du Salagou - Nord, Lancieux - Saint-Sieu, Pouldreuzic - Penhors, Quiberon - Petit Rohu, Saint-Brevin-les-Pins, Saint-Laurent-sur-Mer, Saint-Michel-en-Grève

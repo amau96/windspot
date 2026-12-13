@@ -24,10 +24,18 @@ function spotGroupResource(n as Number) as ResourceId {
         Rez.JsonData.Spots16,
         Rez.JsonData.Spots17,
         Rez.JsonData.Spots18,
-        Rez.JsonData.Spots19
+        Rez.JsonData.Spots19,
+        Rez.JsonData.Spots20,
+        Rez.JsonData.Spots21,
+        Rez.JsonData.Spots22,
+        Rez.JsonData.Spots23,
+        Rez.JsonData.Spots24,
+        Rez.JsonData.Spots25,
+        Rez.JsonData.Spots26,
+        Rez.JsonData.Spots27
     ];
     return all[n];
 }
 
-const SPOT_GROUP_COUNT = 20;
-const SPOT_COUNT = 301;  // plus grand numero de spot (certains sont retires)
+const SPOT_GROUP_COUNT = 28;
+const SPOT_COUNT = 426;  // plus grand numero de spot (certains sont retires)

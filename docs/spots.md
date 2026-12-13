@@ -31,10 +31,26 @@ ou tape son numéro dans **Numéro du spot**.
 | 19 | Plage Saint-Trojan-Les-Bains | 17 |
 | 20 | Plage Vert Bois | 17 |
 | 21 | Saint-Trojan-Les-Bains | 17 |
+| 302 | Carantec | 29 |
+| 303 | Keremma | 29 |
+| 304 | Le Dossen | 29 |
+| 305 | Les Amiets | 29 |
+| 306 | Primel-Trégastel | 29 |
+| 307 | Saint-Jean-du-Doigt | 29 |
+| 308 | Térénez | 29 |
+| 309 | La Baie des Anges | 29 |
+| 310 | Le Vougot | 29 |
+| 311 | Les Trois Moutons | 29 |
+| 312 | Plouguerneau - Île Vierge | 29 |
+| 313 | Saint-Pabu | 29 |
+| 25 | Sainte Marguerite | 29 |
+| 314 | Blancs Sablons | 29 |
+| 315 | Keraliou | 29 |
 | 22 | La Palue | 29 |
+| 316 | Le Moulin Blanc | 29 |
 | 23 | Le Petit Minou | 29 |
 | 24 | Losmarc'h | 29 |
-| 25 | Sainte Marguerite | 29 |
+| 317 | Trez Hir | 29 |
 | 26 | Audierne - La grande plage | 29 |
 | 27 | Baie d'Audierne | 29 |
 | 28 | Baie Des Trépassés | 29 |
@@ -42,21 +58,21 @@ ou tape son numéro dans **Numéro du spot**.
 | 30 | Mesperleuc'h | 29 |
 | 31 | Plage de Penhors | 29 |
 | 32 | Plouhinec - Gwendrez | 29 |
-| 33 | St Tugen | 29 |
-| 34 | Ile Tudy | 29 |
-| 35 | La Torche et Tronoën | 29 |
-| 36 | Lesconil | 29 |
-| 37 | Loctudy | 29 |
-| 38 | Plage du Ster | 29 |
 | 39 | Pouldreuzic - Penhors | 29 |
-| 40 | Saint-Jean-Trolimon - Tronoën | 29 |
-| 41 | Tréguennec - Plage de Kermabec | 29 |
+| 33 | St Tugen | 29 |
 | 42 | Kerambigorn | 29 |
 | 43 | Kerleven | 29 |
 | 44 | Kerouini (Trégunc) | 29 |
 | 45 | Kersidan | 29 |
 | 46 | Mousterlin | 29 |
+| 34 | Ile Tudy | 29 |
+| 35 | La Torche et Tronoën | 29 |
+| 36 | Lesconil | 29 |
+| 37 | Loctudy | 29 |
+| 38 | Plage du Ster | 29 |
 | 47 | Pointe Saint-Gilles (Bénodet) | 29 |
+| 40 | Saint-Jean-Trolimon - Tronoën | 29 |
+| 41 | Tréguennec - Plage de Kermabec | 29 |
 | 48 | Biscarrosse Plage | 40 |
 | 49 | Biscarrosse Plage - Plage du Vivier | 40 |
 | 50 | Lac de Cazaux - Ispe | 40 |
@@ -169,13 +185,88 @@ ou tape son numéro dans **Numéro du spot**.
 | 158 | Port Bourgenay - Le Veillon | 85 |
 | 159 | Tranche-sur-Mer | 85 |
 | 160 | Tranche-sur-Mer - Le Phare | 85 |
+| 318 | Asnelles | 14 |
+| 319 | Cabourg | 14 |
+| 320 | Courseulles | 14 |
+| 321 | Deauville | 14 |
+| 322 | Franceville | 14 |
+| 323 | Houlgate | 14 |
+| 324 | Luc-sur-Mer | 14 |
+| 325 | Ouistreham - Colleville | 14 |
+| 326 | Saint-Laurent-sur-Mer | 14 |
+| 327 | Trouville | 14 |
+| 328 | Île-Grande | 22 |
 | 161 | Locquirec - Sables Blancs | 22 |
 | 162 | Moulin de La Rive | 22 |
+| 329 | Saint-Michel-en-Grève | 22 |
+| 330 | Trébeurden - Goas Treiz | 22 |
+| 331 | Trestel | 22 |
 | 163 | Trestraou | 22 |
+| 332 | Binic | 22 |
+| 333 | Bréhec | 22 |
+| 334 | Le Val-André | 22 |
+| 335 | Les Godelins | 22 |
+| 336 | Les Rosaires | 22 |
+| 337 | Erquy - Caroual | 22 |
+| 338 | Lancieux - Saint-Sieu | 22 |
+| 339 | Sables-d'Or | 22 |
+| 340 | Saint-Cast - Grande Plage | 22 |
+| 341 | Saint-Jacut | 22 |
+| 342 | Cancale - Port-Mer | 35 |
+| 343 | Cherrueix | 35 |
 | 164 | Etang de Feins - Domaine de Boulet | 35 |
 | 165 | Etang de la Bornière | 35 |
 | 166 | Etang de Trémelin | 35 |
 | 167 | La Cantache | 35 |
+| 344 | Saint-Malo - Le Sillon | 35 |
+| 345 | Biville | 50 |
+| 346 | Carteret - La Potinière | 50 |
+| 347 | Cherbourg - Collignon | 50 |
+| 348 | Hatainville | 50 |
+| 349 | Portbail | 50 |
+| 350 | Sciotot | 50 |
+| 351 | Siouville | 50 |
+| 352 | Urville-Nacqueville | 50 |
+| 353 | Vauville | 50 |
+| 354 | Barfleur - La Mondrée | 50 |
+| 355 | La Vallée - Ravenoville | 50 |
+| 356 | Pointe de Jonville | 50 |
+| 357 | Utah Beach | 50 |
+| 358 | Anneville-sur-Mer | 50 |
+| 359 | Coudeville | 50 |
+| 360 | Coutainville | 50 |
+| 361 | Granville | 50 |
+| 362 | Jullouville | 50 |
+| 363 | Saint-Germain-sur-Ay | 50 |
+| 364 | Bray-Dunes | 59 |
+| 365 | Digue du Braek | 59 |
+| 366 | Gravelines | 59 |
+| 367 | Malo-les-Bains | 59 |
+| 368 | Audresselles | 62 |
+| 369 | Berck | 62 |
+| 370 | Blériot-Plage | 62 |
+| 371 | Equihen | 62 |
+| 372 | Hardelot | 62 |
+| 373 | Le Touquet | 62 |
+| 374 | Sangatte | 62 |
+| 375 | Wimereux | 62 |
+| 376 | Wissant | 62 |
+| 377 | Dieppe | 76 |
+| 378 | Pourville | 76 |
+| 379 | Quiberville | 76 |
+| 380 | Saint-Aubin-sur-Mer | 76 |
+| 381 | Saint-Martin-Plage | 76 |
+| 382 | Antifer | 76 |
+| 383 | Fécamp | 76 |
+| 384 | Le Havre | 76 |
+| 385 | Les Petites Dalles | 76 |
+| 386 | Sainte-Adresse | 76 |
+| 387 | Vaucottes | 76 |
+| 388 | Veulettes | 76 |
+| 389 | Fort-Mahon | 80 |
+| 390 | La Mollière - Cayeux | 80 |
+| 391 | Le Crotoy | 80 |
+| 392 | Mers-les-Bains | 80 |
 | 168 | Antibes - L'Olivette | 06 |
 | 169 | Antibes - La Salis | 06 |
 | 170 | Cannes | 06 |
@@ -226,6 +317,40 @@ ou tape son numéro dans **Numéro du spot**.
 | 215 | La Ciotat - Grande Plage | 13 |
 | 216 | La Ciotat - Baie Vierge | 13 |
 | 217 | La Pointe Rouge | 13 |
+| 393 | Ajaccio - Ricanto | 2A |
+| 394 | Capo di Feno | 2A |
+| 395 | Mare e Sole | 2A |
+| 396 | Porticcio | 2A |
+| 397 | Porto Pollo | 2A |
+| 398 | Propriano | 2A |
+| 399 | Golfo di Sogno | 2A |
+| 400 | Palombaggia | 2A |
+| 401 | Pinarellu | 2A |
+| 402 | San Ciprianu | 2A |
+| 403 | Solenzara | 2A |
+| 404 | Baie de Figari | 2A |
+| 405 | Balistra | 2A |
+| 406 | La Tonnara | 2A |
+| 407 | Piantarella | 2A |
+| 408 | Santa Giulia | 2A |
+| 409 | Santa Manza | 2A |
+| 410 | Tizzano | 2A |
+| 411 | Barcaggio | 2B |
+| 412 | Calvi | 2B |
+| 413 | Macinaggio | 2B |
+| 414 | Malfalcu | 2B |
+| 415 | Saint-Florent | 2B |
+| 416 | Saleccia | 2B |
+| 417 | Algajola | 2B |
+| 418 | Argentella | 2B |
+| 419 | Bodri | 2B |
+| 420 | L'Île-Rousse | 2B |
+| 421 | L'Ostriconi | 2B |
+| 422 | Lozari | 2B |
+| 423 | Sainte-Restitude | 2B |
+| 424 | Aléria | 2B |
+| 425 | Moriani | 2B |
+| 426 | Prunete | 2B |
 | 218 | Etang du Ponant | 30 |
 | 219 | Grau du Roi | 30 |
 | 220 | L'Espiguette | 30 |

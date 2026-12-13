@@ -6,7 +6,7 @@
 
 - Vent de la journée heure par heure sur l'anneau, vent actuel avec sa direction, maximum du jour et courbe sur 5 jours.
 - Vent moyen à 10 m, en nœuds : modèles AROME HD, ARPEGE et ICON combinés, via Open-Meteo.
-- 300 spots en France : le plus proche est choisi automatiquement et te suit en voyage.
+- 425 spots en France : le plus proche est choisi automatiquement et te suit en voyage.
 - Gratuit, 118 modèles compatibles : fēnix, Forerunner, Venu, vívoactive, epix, Instinct 3, Enduro, MARQ…
 
 **[Installer depuis le Connect IQ Store](https://apps.garmin.com/fr-FR/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Site](https://amau96.github.io/windspot/) · [Confidentialité](https://amau96.github.io/windspot/privacy)
@@ -15,7 +15,7 @@
 
 **Windspot is a free wind forecast watch face for Garmin watches**, made for kitesurfing, wing foiling and windsurfing in France.
 It shows today's wind hour by hour on a 24-hour ring, the current wind with its direction, the day's maximum and a 5-day chart,
-in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 300 spots in France (the nearest one is picked
+in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 425 spots in France (the nearest one is picked
 automatically) and 118 watch models. The text on the watch is in French.
 
 **[Get it on the Connect IQ Store](https://apps.garmin.com/en-US/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Website](https://amau96.github.io/windspot/en/)
@@ -58,7 +58,7 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 
 ## Choix du spot
 
-300 spots (France), numérotés de 1 à 301 (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
+425 spots (France), numérotés de 1 à 426 (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
 à partir de `data/spots_clean.csv` (nettoyé par `data/clean_spots.py`) et `data/spots_extra.csv`.
 Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settings/` : ne pas les modifier à la main.
 
