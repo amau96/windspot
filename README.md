@@ -1,7 +1,30 @@
-# Windspot (Forerunner 970, fenix 6 Pro)
+# Windspot, cadran Garmin de prévisions de vent
 
-Cadran Connect IQ pour la wing : vent moyen à 10 m en nœuds, modèles fusionnés par heure
-(AROME HD, puis ARPEGE, ICON, GFS), via Open-Meteo.
+<img src="docs/img/windspot.png" width="240" alt="Cadran Windspot sur une montre Garmin Forerunner 970" align="right">
+
+**Le vent de ton spot sur ta montre Garmin**, pour le kitesurf, le wingfoil et le windsurf.
+
+- Vent de la journée heure par heure sur l'anneau, vent actuel avec sa direction, maximum du jour et courbe sur 5 jours.
+- Vent moyen à 10 m, en nœuds : modèles AROME HD, ARPEGE et ICON combinés, via Open-Meteo.
+- 300 spots en France : le plus proche est choisi automatiquement et te suit en voyage.
+- Gratuit, 118 modèles compatibles : fēnix, Forerunner, Venu, vívoactive, epix, Instinct 3, Enduro, MARQ…
+
+**[Installer depuis le Connect IQ Store](https://apps.garmin.com/fr-FR/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Site](https://amau96.github.io/windspot/) · [Confidentialité](https://amau96.github.io/windspot/privacy)
+
+## In English
+
+**Windspot is a free wind forecast watch face for Garmin watches**, made for kitesurfing, wing foiling and windsurfing in France.
+It shows today's wind hour by hour on a 24-hour ring, the current wind with its direction, the day's maximum and a 5-day chart,
+in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 300 spots in France (the nearest one is picked
+automatically) and 118 watch models. The text on the watch is in French.
+
+**[Get it on the Connect IQ Store](https://apps.garmin.com/en-US/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Website](https://amau96.github.io/windspot/en/)
+
+Windspot est un projet indépendant, sans lien avec Garmin. / Independent project, not affiliated with Garmin.
+
+---
+
+# Documentation technique
 
 ## Affichage
 
@@ -21,7 +44,7 @@ et la fonction `band()`.
 
 ## Montres compatibles
 
-117 montres (liste dans `data/devices.txt`) : écran rond, au moins 64 couleurs, API Connect IQ 3.1 ou plus.
+118 modèles (liste dans `data/devices.txt`) : écran rond, au moins 64 couleurs (sauf Instinct 3 Solar, noir et blanc), API Connect IQ 3.1 ou plus.
 L'aspect s'adapte tout seul : polices vectorielles et couleurs atténuées sur les écrans AMOLED récents (look 970),
 polices système et palette 64 couleurs sur les écrans MIP (look fenix 6).
 Les montres en API 3.x sont limitées à 254 textes (47) : pas de liste complète dans les réglages du téléphone.
