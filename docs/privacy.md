@@ -10,7 +10,7 @@ Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune do
 
 ## Position
 
-Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; elle n'est ni enregistrée ni envoyée. Seul le spot qui en résulte est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre.
+Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; elle n'est ni enregistrée ni envoyée. Seul le spot qui en résulte est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre. En réglage « Automatique », cette vérification est refaite au plus une fois par heure : le spot change si la montre s'est éloignée. Choisir un spot dans la liste arrête ce suivi.
 
 ## Prévisions météo
 
@@ -23,7 +23,7 @@ Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d
 - un identifiant anonyme fourni par Garmin, propre à l'application sur cette montre (il ne permet pas d'identifier la personne) ;
 - le modèle de montre ;
 - la version de l'application (et la précédente lors d'une mise à jour) ;
-- le nom du spot, et s'il a été choisi à la main ou automatiquement.
+- le nom du spot, et s'il a été choisi à la main, automatiquement, ou changé automatiquement après un déplacement.
 
 Ces données servent uniquement à savoir combien de montres utilisent Windspot et à améliorer l'application. Elles ne sont ni vendues ni partagées, et sont conservées selon la durée de conservation de Google Analytics (2 mois pour les données détaillées).
 
@@ -41,7 +41,7 @@ Windspot is a Garmin wind forecast watch face. It collects **no personal data**:
 
 ## Location
 
-To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; it is neither stored nor sent. Only the resulting spot is used, as described below: it may hint at the region where the watch was.
+To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; it is neither stored nor sent. Only the resulting spot is used, as described below: it may hint at the region where the watch was. With the "Automatique" setting, this check is repeated at most once an hour: the spot changes if the watch has moved far away. Choosing a spot in the list stops this.
 
 ## Weather forecasts
 
@@ -54,7 +54,7 @@ Once a day, as well as on install, on update and when the spot is changed, if th
 - an anonymous identifier provided by Garmin, specific to the app on this watch (it does not identify the person);
 - the watch model;
 - the app version (and the previous one on update);
-- the name of the spot, and whether it was chosen manually or automatically.
+- the name of the spot, and whether it was chosen manually, automatically, or changed automatically after the watch moved.
 
 This data is only used to know how many watches use Windspot and to improve the app. It is neither sold nor shared, and is kept according to Google Analytics data retention (2 months for detailed data).
 

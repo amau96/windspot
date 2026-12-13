@@ -131,7 +131,7 @@ class WingFaceView extends WatchUi.WatchFace {
         if (Background.getTemporalEventRegisteredTime() == null) {
             new WingFg().registerRefresh();
         }
-        // pas encore de spot : la montre a peut-etre une position depuis
+        // spot automatique : la montre a peut-etre une position depuis, ou a voyage
         var f = new WingFg();
         if (f.autoSpot()) { f.registerRefresh(); }
         WatchUi.requestUpdate();

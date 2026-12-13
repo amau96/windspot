@@ -39,9 +39,9 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 à partir de `data/spots_clean.csv` (nettoyé par `data/clean_spots.py`) et `data/spots_extra.csv`.
 Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settings/` : ne pas les modifier à la main.
 
-- Automatique (défaut) : au premier lancement, le spot le plus proche de la dernière position connue
-  (GPS, sinon météo Garmin), à moins de 150 km. Il ne change plus ensuite. Sans position, le cadran explique
-  comment choisir. Voir `source/NearSpot.mc` et `autoSpot()`.
+- Automatique (défaut) : le spot le plus proche de la dernière position connue (GPS ou météo Garmin),
+  à moins de 150 km. Il suit la montre : revérifié une fois par heure au plus, il change si le plus proche est
+  à plus de 50 km du spot actuel. Un spot choisi ne bouge pas. Sans position, le cadran explique comment choisir. Voir `source/NearSpot.mc` et `autoSpot()`.
 - Mise à jour depuis la 1.0.24 ou avant : Mazerolles (ancien défaut) est gardé si la montre en est à moins
   de 25 km ou s'il a été choisi au menu de la montre, sinon remplacé par le spot le plus proche.
 - Sur la montre (API 3.2 et plus, Forerunner 970 compris) : maintenir UP > Windspot > Personnaliser :

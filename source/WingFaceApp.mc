@@ -203,7 +203,7 @@ class WingFg {
     // Spot effectif : menu montre ou liste « Spot » du telephone (spotId, 0 = automatique), ou champ
     // « Numero du spot » du telephone (spotNum, montres sans menu ni liste complete).
     // Recopie dans curName/curLat/curLon, lus par le cadran et le service d'arriere-plan.
-    // Automatique : le spot le plus proche, cherche une fois par autoSpot ; curId = 0 en attendant.
+    // Automatique : le spot le plus proche, cherche par autoSpot ; curId = 0 en attendant.
     function resolveSpot() {
         var id = Application.Properties.getValue("spotId");
         if (id == null) { id = 0; }
@@ -255,22 +255,34 @@ class WingFg {
     }
 
     // Choix automatique : spot le plus proche de la derniere position connue, s'il est a moins de
-    // AUTO_KM. Une seule fois : le spot ne change plus ensuite quand la montre se deplace.
+    // AUTO_KM. Ensuite, une fois par heure au plus, le spot suit la montre : il change si le plus proche
+    // est a plus de MOVE_KM de lui (vacances, pas les trajets du quotidien). Un spot choisi ne bouge pas.
     // Renvoie true si le spot a change. Hors de l'affichage : la recherche parcourt les 300 spots.
     function autoSpot() as Boolean {
         var legacy = Application.Storage.getValue("legacy") == true;
-        if (!legacy && Application.Properties.getValue("curId") != 0) { return false; }
+        var id = Application.Properties.getValue("curId");
+        var follow = !legacy && id != null && id > 0 && Application.Properties.getValue("spotId") == 0;
+        if (!legacy && !follow && id != 0) { return false; }
         var now = Time.now().value();
+        // derniere recherche ; plus tard que maintenant : la montre a change d'heure
         var far = Application.Storage.getValue("farAt");
-        if (far != null && now - far < 3600) { return false; }
+        if (far != null && now >= far && now - far < 3600) { return false; }
         var here = lastPosition();
         if (here == null) { return false; }
         if (legacy && distanceKm(here, DEFAULT_LAT, DEFAULT_LON) <= KEEP_KM) {
             Application.Storage.deleteValue("legacy");
             return false;
         }
+        var lat = follow ? bgProp("curLat", "").toFloat() : null;
+        var lon = follow ? bgProp("curLon", "").toFloat() : null;
+        // a moins de MOVE_KM / 2 du spot, le plus proche est forcement a moins de MOVE_KM de lui
+        if (lat != null && lon != null && distanceKm(here, lat, lon) <= MOVE_KM / 2) {
+            Application.Storage.setValue("farAt", now);
+            return false;
+        }
         var sp = nearestSpot(here);
-        if (sp == null) {
+        if (sp == null || (lat != null && lon != null && distanceKm([lat, lon],
+                (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat()) <= MOVE_KM)) {
             Application.Storage.setValue("farAt", now);
             return false;
         }
@@ -280,7 +292,8 @@ class WingFg {
             Application.Storage.deleteValue("legacy");
         }
         setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
-        setSpotSource("auto");
+        setSpotSource(follow ? "suivi" : "auto");
+        Application.Storage.setValue("farAt", now);
         Application.Storage.setValue("autoAt", now);
         return true;
     }
@@ -331,7 +344,8 @@ function spotMissing() as Boolean {
     return bgProp("curId", -1) == 0 && bgProp("curLat", "").equals("");
 }
 
-// Origine du spot pour les statistiques : « choisi », « auto » ou « aucun »
+// Origine du spot pour les statistiques : « choisi », « auto » (premier choix),
+// « suivi » (la montre a voyage, le spot a change tout seul) ou « aucun »
 function setSpotSource(src as String) as Void {
     try {
         Application.Properties.setValue("spotSrc", src);

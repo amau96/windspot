@@ -26,7 +26,7 @@ Aujourd'hui est exclu : GA a du retard le matin, et la veille peut encore bouger
 
 - `controle` : utilisateurs actifs par jour, evenements par montre (lire surtout la veille ; `attente` = `queued`), repetitions (plus d'envois que d'utilisateurs = au moins une montre qui renvoie), erreurs meteo (code, modeles, retard, montre, version), durees de reveil (`dur_s`) de 10 s et plus.
 - `installs` : installations par jour, montre et version, avec le spot au moment de l'installation.
-- `spots` : spots par montre, et changements de spot. Mazerolles est le spot par defaut : y etre ne veut pas dire l'avoir choisi.
+- `spots` : spots par montre, et changements de spot. Jusqu'a la 1.0.24, Mazerolles etait le spot par defaut : y etre ne veut pas dire l'avoir choisi. Origine du spot (1.0.25) : auto, choisi, aucun, et suivi (1.0.26 : la montre a voyage, le spot a change tout seul).
 
 Pour creuser un point precis (une montre, une date, un croisement que le script ne fait pas) : MCP `google-analytics`, outil `run_report`, propriete 559368289, dimensions `customEvent:model`, `customEvent:app_version`, `customEvent:spot`, etc. (liste : `python3 tools/ga.py champs`).
 

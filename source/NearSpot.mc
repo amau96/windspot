@@ -13,22 +13,33 @@ const DEFAULT_LAT = 47.36;
 const DEFAULT_LON = -1.51;
 const KEEP_KM = 25;             // Mazerolles par defaut est garde si la montre en est a moins de 25 km
 const AUTO_KM = 150;            // au-dela, pas de choix automatique
+const MOVE_KM = 50;             // en automatique, le spot change si le plus proche est a plus de 50 km de lui
 
 // Derniere position connue [lat, lon], sans allumer le GPS (un cadran n'en a pas le droit) :
 // dernier point GPS, sinon position de la meteo Garmin (API 3.2), sinon activite.
+// Le point GPS peut dater d'avant un voyage : la meteo le remplace si elle est plus recente et a plus
+// de MOVE_KM ; plus pres, le GPS reste plus precis.
 // Forerunner 970, 2026-12-13 : GPS et meteo repondent, l'activite non.
 function lastPosition() as Array? {
     var p = null;
+    var at = 0;
     try {
         var i = Position.getInfo();
-        if (i != null) { p = validPosition(i.position); }
+        if (i != null) {
+            p = validPosition(i.position);
+            if (i.when != null) { at = (i.when as Time.Moment).value(); }
+        }
     } catch (e) {
     }
-    if (p != null) { return p; }
     try {
         if (Toybox has :Weather) {
             var c = Toybox.Weather.getCurrentConditions();
-            if (c != null) { p = validPosition(c.observationLocationPosition); }
+            var w = (c != null) ? validPosition(c.observationLocationPosition) : null;
+            if (w != null && (p == null || (c.observationTime != null
+                    && (c.observationTime as Time.Moment).value() > at
+                    && distanceKm(p, w[0].toFloat(), w[1].toFloat()) > MOVE_KM))) {
+                p = w;
+            }
         }
     } catch (e) {
     }
