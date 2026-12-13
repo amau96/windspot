@@ -15,26 +15,34 @@ Lecture seule : aucune modification de code, rien a publier. Tout ce qui est ind
   ```
   `[]` veut dire aucun plantage. Sur `NumberFormatException` dans getServerFromConfigFile, voir la note `era-crash-reports` de la memoire.
 - Version en ligne : navigateur integre sur `https://apps.garmin.com/apps/07953a53-9d49-4644-853b-a61e9815b791`, chercher `Version X.Y.Z` dans le texte par le DOM.
-- GA : Chrome (Claude in Chrome, seul navigateur connecte a GA) sur `https://analytics.google.com/analytics/web/?authuser=1#/analysis/a412329189p559368289` (`authuser=1` : le compte Google par defaut de Chrome n a pas acces a GA et tombe sur « Welcome to Google Analytics »).
-
-Si Chrome n'est pas connecte (`list_connected_browsers` vide), faire le reste et demander de rouvrir le panneau Claude dans Chrome. Dire clairement que GA n'a pas ete lu.
+- GA : `tools/ga.py` (API Google Analytics, lecture seule, sans navigateur), 7 jours, hier inclus :
+  ```bash
+  python3 tools/ga.py controle; python3 tools/ga.py installs; python3 tools/ga.py spots
+  ```
 
 ## 2. Lire GA
 
-Les pages GA n'ont pas de texte exploitable (`get_page_text` echoue). Utiliser `find`, `read_page` ou une capture a petite echelle.
+Aujourd'hui est exclu : GA a du retard le matin, et la veille peut encore bouger un peu. `--jours N` change la periode, `--aujourdhui` ajoute la journee en cours (incomplete).
 
-Exploration dediee **« Windspot - controle »** : periode fixe « Last 7 days » (hier inclus, aujourd'hui exclu : GA a du retard le matin), 100 lignes par onglet. **Ne jamais changer sa periode ni ses colonnes** : tout y est deja. « Windspot - erreurs et stats » reste la vue sur 28 jours, ne pas y toucher.
+- `controle` : utilisateurs actifs par jour, evenements par montre (lire surtout la veille ; `attente` = `queued`), repetitions (plus d'envois que d'utilisateurs = au moins une montre qui renvoie), erreurs meteo (code, modeles, retard, montre, version), durees de reveil (`dur_s`) de 10 s et plus.
+- `installs` : installations par jour, montre et version, avec le spot au moment de l'installation.
+- `spots` : spots par montre, et changements de spot. Mazerolles est le spot par defaut : y etre ne veut pas dire l'avoir choisi.
 
-1. `find` « Windspot - controle », cliquer dessus. Fermer le message de bienvenue s'il apparait.
-2. Onglet « Événements par montre » : date, evenement, montre, version, resultat en attente (`queued`), nombre d'evenements et d'utilisateurs actifs, trie par date decroissante. Lire les lignes de la veille (zoom sur le tableau, defiler). Plus d'evenements que d'utilisateurs sur une ligne = au moins une montre qui renvoie.
-3. Onglet « Erreurs météo » : code, modeles, retard, montre, version (7 jours, sans date). La montre et la version de chaque erreur y sont directement.
-4. Onglet « Réveil » : montre, version, duree reveil (`dur_s`), date, nombre d'evenements, trie par date. Chercher les valeurs de 15 s et plus.
-5. Fermer l'onglet.
+Pour creuser un point precis (une montre, une date, un croisement que le script ne fait pas) : MCP `google-analytics`, outil `run_report`, propriete 559368289, dimensions `customEvent:model`, `customEvent:app_version`, `customEvent:spot`, etc. (liste : `python3 tools/ga.py champs`).
+
+### Secours : Chrome
+
+Seulement si le script et le MCP echouent, ou pour suivre une montre evenement par evenement. Claude in Chrome sur `https://analytics.google.com/analytics/web/?authuser=1#/analysis/a412329189p559368289` (`authuser=1` : le compte Google par defaut de Chrome n'a pas acces a GA). `get_page_text` echoue sur GA : utiliser `find`, `read_page` ou une capture.
+
+- Exploration « Windspot - controle » : onglets « Événements par montre », « Erreurs météo », « Réveil », « Montres une par une ». **Ne jamais changer sa periode ni ses colonnes.** Ne pas toucher a « Windspot - erreurs et stats » (28 jours).
+- Dans un onglet « User activity », ne jamais cliquer sur la corbeille en haut a droite : elle supprime les donnees de l'utilisateur dans GA.
+
+Si GA n'a pu etre lu d'aucune facon, le dire clairement et donner l'erreur.
 
 ## 3. Interpreter
 
 - Normal : un `daily_active` par montre et par jour, un seul `install` ou `version_update` a la mise a jour.
-- Boucle : le meme evenement plusieurs fois par jour sur une montre. GA ne compte pas les montres dans ce tableau : verifier le nombre d'utilisateurs avant de conclure qu'il s'agit d'une seule montre.
+- Boucle : le meme evenement plusieurs fois par jour sur une montre. Verifier la colonne `utilisateurs` avant de conclure qu'il s'agit d'une seule montre.
 - Une erreur qui revient avec un retard (`delay_h`) qui monte : elle est renvoyee sans etre effacee.
 - Codes vus : -104 pas de telephone, -300 delai depasse, -5 requete annulee (Bluetooth), -403 memoire, 503 Open-Meteo en panne.
 - `dur_s` : seuils de 15 s (plus de nouveau modele) et 20 s (plus de statistiques), arret du systeme vers 30 s.
@@ -50,6 +58,7 @@ En francais, et dans cet ordre :
 3. Erreurs meteo (GA), avec le code et la montre.
 4. `dur_s`.
 5. Comportement de la derniere version, et si on peut deja conclure.
-6. Tableau des boucles sur les anciennes versions : montre, version, envois.
+6. Nouvelles installations de la veille (montre, version) et changements de spot.
+7. Tableau des boucles sur les anciennes versions : montre, version, envois.
 
 Si un point demande une action, proposer le correctif et attendre le feu vert. Dire ce qui n'a pas pu etre lu.
