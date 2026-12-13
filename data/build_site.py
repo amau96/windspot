@@ -10,6 +10,8 @@ import math
 import os
 import re
 
+import france
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://amau96.github.io/windspot/"
 APP = "apps/07953a53-9d49-4644-853b-a61e9815b791"
@@ -90,13 +92,69 @@ def scale(t):
     return "".join(f'<li style="background:{c}"><b>{n}</b>{w}</li>' for c, n, w in zip(COLORS, names, t["winds"]))
 
 
+def leaves(node):
+    return [x for n in node[1] for x in leaves(n)] if isinstance(node[1], list) else [node]
+
+
+def xy(lon, lat):
+    """Carte de 720 x 700 : 70 unites par degre de latitude, longitudes resserrees comme a 46,5 degres nord."""
+    return round((lon + 5.3) * 48.2, 1), round((51.2 - lat) * 70, 1)
+
+
+ROWS = sorted(((count(g), n) for n, g in TREE.items()), reverse=True)
+
+
+def view(pts):
+    """Cadre carre autour d'une cote, avec une marge."""
+    xs, ys = zip(*pts)
+    side = max(max(xs) - min(xs), max(ys) - min(ys)) * 1.14 + 24
+    return "%.0f %.0f %.0f %.0f" % ((min(xs) + max(xs) - side) / 2, (min(ys) + max(ys) - side) / 2, side, side)
+
+
+def carte(t):
+    """Tous les spots sur le contour de data/france.py. Un trait de longueur nulle par spot : sa taille ne change pas au zoom."""
+    land = "".join("M" + "L".join("%g %g" % xy(*p) for p in ring) + "Z" for ring in france.rings())
+    dots, data = "", []
+    for _, name in ROWS:
+        pts = [(*xy(s[2], s[1]), s[0]) for s in leaves(TREE[name])]
+        dots += '<path class="dots" d="%s"/>' % "".join("M%g %gh0" % p[:2] for p in pts)
+        data.append({"v": view([p[:2] for p in pts]), "s": pts})
+    js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"""<div class="map"><svg viewBox="-5 -5 730 710" role="img" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{dots}<path class="on" d=""/></svg><output hidden></output></div><script type="application/json" id="spots-data">{js}</script>"""
+
+
 def coasts(t):
-    rows = sorted(((count(g), n) for n, g in TREE.items()), reverse=True)
     out = ""
-    for n, name in rows:
+    for i, (n, name) in enumerate(ROWS):
         zones = ", ".join(re.sub(r" \(\d+\)", "", z[0]) for z in TREE[name][1])
-        out += f'<li><b>{n}</b><div><h3>{t["coast"][name]}</h3><i style="width:{100 * n / rows[0][0]:.0f}%"></i><p>{zones}</p></div></li>'
+        out += f'<li><button type="button" aria-pressed="false" data-c="{i}"><b>{n}</b><span>{t["coast"][name]}</span></button><p>{zones}</p></li>'
     return out
+
+
+# La carte : cote choisie mise en avant et agrandie, nom du spot le plus proche du doigt ou de la souris
+SCRIPT = """<script>
+(function(){
+var D=JSON.parse(document.getElementById("spots-data").textContent),box=document.querySelector(".map"),svg=box.querySelector("svg"),
+dots=svg.querySelectorAll(".dots"),on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
+full=svg.getAttribute("viewBox"),cur=full.split(" ").map(Number),sel=-1,run=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function hide(){tip.hidden=true;on.setAttribute("d","")}
+function go(v){var a=cur.slice(),b=v.split(" ").map(Number),t0=performance.now(),id=++run;
+(function f(t){if(id!==run)return;var k=calm?1:Math.min(1,Math.max(0,(t-t0)/450)),e=1-Math.pow(1-k,3);cur=a.map(function(x,i){return x+(b[i]-x)*e});
+svg.setAttribute("viewBox",cur.join(" "));if(k<1)requestAnimationFrame(f)})(t0)}
+function pick(i){sel=i===sel?-1:i;hide();btn.forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.c===sel)});
+dots.forEach(function(d,k){d.classList.toggle("off",sel>=0&&k!==sel)});go(sel<0?full:D[sel].v);
+if(box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
+btn.forEach(function(b){b.addEventListener("click",function(){pick(+b.dataset.c)})});
+function near(e){var m=svg.getScreenCTM(),r=box.getBoundingClientRect(),best=e.pointerType==="touch"?30:18,hit=null;
+D.forEach(function(c,k){if(sel>=0&&k!==sel)return;c.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;hit=s}})});
+if(!hit)return hide();
+on.setAttribute("d","M"+hit[0]+" "+hit[1]+"h0");tip.textContent=hit[2];tip.hidden=false;
+var x=m.a*hit[0]+m.e-r.left,y=m.d*hit[1]+m.f-r.top,w=tip.offsetWidth,h=tip.offsetHeight;
+tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";tip.style.top=(y-h-14<0?y+14:y-h-14)+"px"}
+svg.addEventListener("pointermove",near);svg.addEventListener("pointerdown",near);
+svg.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch")hide()});
+})();
+</script>"""
 
 
 def page(t):
@@ -153,14 +211,20 @@ nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;t
 .scale li{{padding:20px 14px;color:#06202a;font-size:15px;line-height:1.3}}.scale li:first-child{{color:#fff}}.scale b{{display:block;font-size:24px}}
 .note{{margin-top:12px;font-size:15px}}
 .sea{{background:var(--deep);color:#fff}}.two{{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(32px,6vw,90px)}}.two p+p{{margin-top:14px}}
-.coasts li{{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px 0}}.coasts li>b{{font-size:48px;line-height:1;font-weight:800}}
-.coasts i{{display:block;height:8px;background:#ff8a5c;margin:4px 0 8px}}.coasts h3{{margin:0}}.coasts p{{font-size:15px}}
+.spots{{row-gap:26px;grid-template-rows:auto 1fr}}.spots .map{{grid-column:2;grid-row:1/3}}.coasts li{{padding:6px 0}}.coasts p{{font-size:15px;padding-left:112px}}
+.coasts button{{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:6px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}}
+.coasts b{{font-size:38px;line-height:1;font-weight:800}}.coasts span{{font-size:20px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+.coasts button:hover{{background:#0f5a72}}.coasts button[aria-pressed=true]{{background:#ffd9a0;color:#06202a}}.coasts button:focus-visible{{outline:3px solid #ffd9a0;outline-offset:3px}}
+.map{{position:sticky;top:20px;align-self:start}}.map svg{{display:block;background:#0a5269;border-radius:12px;width:100%;aspect-ratio:73/71;touch-action:pan-y;cursor:crosshair}}
+.land{{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}}
+.dots,.on{{fill:none;stroke:#ff9a70;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:opacity .3s}}.dots.off{{opacity:.15}}.on{{stroke:#fff;stroke-width:14}}
+.map output{{position:absolute;max-width:100%;padding:5px 11px;border-radius:6px;background:#fff;color:#06202a;font-size:15px;font-weight:700;pointer-events:none}}.map output[hidden]{{display:none}}
 .shots img{{display:block;width:100%;height:auto;border-radius:12px}}figcaption{{margin-top:10px;font-size:15px}}
 .sun{{background:#ffd9a0}}dl{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}}dt{{font-weight:800;font-size:20px}}
 .faq{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px;margin-top:26px}}
 footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:flex;flex-wrap:wrap;gap:4px 26px;margin-bottom:14px}}footer .links a{{padding:8px 0}}footer .go{{margin-bottom:28px}}
 @media(max-width:1080px){{.kite{{display:none}}}}
-@media(max-width:800px){{.say{{max-width:none}}.go{{font-size:16px;padding:14px 18px}}.first,.two,.three,.faq,dl{{grid-template-columns:minmax(0,1fr)}}.say{{padding-top:20px}}.say p{{max-width:none}}.watch{{width:min(84%,360px)}}.scale{{grid-template-columns:repeat(3,minmax(0,1fr))}}.first{{padding-bottom:20px}}}}
+@media(max-width:800px){{.say{{max-width:none}}.go{{font-size:16px;padding:14px 18px}}.first,.two,.three,.faq,dl{{grid-template-columns:minmax(0,1fr)}}.say{{padding-top:20px}}.say p{{max-width:none}}.watch{{width:min(84%,360px)}}.dots{{stroke-width:5}}.spots .map{{position:relative;top:0;grid-column:1;grid-row:auto}}.spots{{grid-template-rows:none}}.scale{{grid-template-columns:repeat(3,minmax(0,1fr))}}.first{{padding-bottom:20px}}}}
 </style>
 </head>
 <body>
@@ -170,12 +234,13 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 </header>
 <main>
 <section class="band"><h2>{t["h_read"]}</h2><div class="three">{reads}</div><ul class="scale">{scale(t)}</ul><p class="note">{t["scale_note"]}</p></section>
-<section class="band sea" id="spots"><div class="two"><div><h2>{t["h_spots"]}</h2>{t["spots"]}</div><ul class="coasts">{coasts(t)}</ul></div></section>
+<section class="band sea" id="spots"><div class="two spots"><div><h2>{t["h_spots"]}</h2>{t["spots"]}</div>{carte(t)}<ul class="coasts">{coasts(t)}</ul></div></section>
 <section class="band"><h2>{t["h_shots"]}</h2><div class="three shots">{shots}</div></section>
 <section class="band sun" id="montres"><h2>{t["h_watch"]}</h2><p>{t["watch"]}</p><dl>{fams}</dl></section>
 <section class="band"><h2>{t["h_faq"]}</h2><div class="faq">{faq}</div></section>
 </main>
 <footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p></div></footer>
+{SCRIPT}
 </body>
 </html>
 '''
@@ -204,6 +269,7 @@ FR = dict(
     h_spots=f"{SPOTS} spots, et le plus proche choisi tout seul",
     spots="<p>En réglage « Automatique », Windspot prend le spot le plus proche de la dernière position connue de ta montre. Tu pars en vacances ? Il change quand le plus proche est à plus de 50 km du spot actuel.</p><p>Tu préfères toujours le même ? Choisis-le dans la liste, il ne bougera plus.</p>",
     coast={"Atlantique": "Atlantique", "Méditerranée": "Méditerranée", "Manche": "Manche", "Lacs": "Lacs et plans d'eau"},
+    map_alt=f"Carte de France des {SPOTS} spots de Windspot",
     h_shots="Sur la montre",
     shots=[("cadran-forerunner-970.jpg", "Cadran Windspot sur Garmin Forerunner 970", "Forerunner 970, écran AMOLED (données d'essai)"), ("cadran-fenix-6.jpg", "Cadran Windspot sur Garmin fenix 6", "fēnix 6, écran toujours allumé (données d'essai)"), ("choix-spot.jpg", "Choix du spot sur la montre : Atlantique, Manche, Méditerranée", "Choix du spot, par côte et département")],
     h_watch=f"{WATCHES} modèles Garmin compatibles", watch="Les principales gammes sont ci-dessous. La liste exacte, taille par taille, est sur la fiche du Connect IQ Store.", fams=FAMS,
@@ -234,6 +300,7 @@ EN = dict(
     h_spots=f"{SPOTS} spots, with the nearest picked for you",
     spots="<p>On the “Automatique” setting, Windspot uses the spot nearest to your watch's last known location. Going on a trip? It switches when the nearest spot is more than 50 km from the current one.</p><p>Always ride the same place? Pick it in the list and it stays put.</p>",
     coast={"Atlantique": "Atlantic coast", "Méditerranée": "Mediterranean coast", "Manche": "English Channel", "Lacs": "Lakes"},
+    map_alt=f"Map of France showing the {SPOTS} Windspot spots",
     h_shots="On the watch",
     shots=[("cadran-forerunner-970.jpg", "Windspot watch face on a Garmin Forerunner 970", "Forerunner 970, AMOLED screen (test data)"), ("cadran-fenix-6.jpg", "Windspot watch face on a Garmin fenix 6", "fēnix 6, always-on screen (test data)"), ("choix-spot.jpg", "Choosing a spot on the watch by coast", "Choosing a spot, by coast and area")],
     h_watch=f"{WATCHES} compatible Garmin models", watch="The main ranges are below. The exact list, size by size, is on the Connect IQ Store page.", fams=FAMS,
