@@ -118,6 +118,7 @@ def page(t):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t["title"]}</title>
 <meta name="description" content="{html.escape(t["desc"])}">
+<meta name="msvalidate.01" content="48052B8503CEB04032A7326DDC48E6E0">
 <link rel="canonical" href="{t["url"]}">
 <link rel="alternate" hreflang="fr" href="{SITE}">
 <link rel="alternate" hreflang="en" href="{SITE}en/">
