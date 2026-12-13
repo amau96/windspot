@@ -49,6 +49,11 @@ Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settin
 - Sur le téléphone : réglage « Spot » dans l'app Connect IQ (version Store/bêta uniquement).
 - Le spot effectif est recopié dans les propriétés internes `curName/curLat/curLon`, lues par le service.
 
+## Site
+
+`docs/` est publié par GitHub Pages sur https://amau96.github.io/windspot/. L'accueil (français et anglais) et le sitemap
+sont générés par `python3 data/build_site.py` (nombres de spots et de montres compris) : ne pas les modifier à la main.
+
 ## Réglages (app Garmin Connect, sans recompiler)
 
 - Nom du spot (affiché sous la courbe, défaut : Mazerolles)

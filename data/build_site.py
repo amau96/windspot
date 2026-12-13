@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Page d'accueil du site (GitHub Pages) : docs/index.html (francais), docs/en/index.html (anglais), docs/sitemap.xml.
+
+  python3 data/build_site.py
+
+Les nombres de spots viennent de data/spots_tree.json, celui des montres de manifest-public.xml."""
+import html
+import json
+import math
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://amau96.github.io/windspot/"
+APP = "apps/07953a53-9d49-4644-853b-a61e9815b791"
+COLORS = ["#3A78D0", "#4FB8F0", "#7BDB4A", "#F2C037", "#F08A24", "#E24B4A"]   # WingFaceView.mc
+LIMITS = [8, 12, 16, 20, 25]
+
+
+def path(*p):
+    return os.path.join(ROOT, *p)
+
+
+def count(node):
+    return sum(count(n) for n in node[1]) if isinstance(node[1], list) else 1
+
+
+TREE = {g[0]: g for g in json.load(open(path("data", "spots_tree.json"), encoding="utf-8"))}
+SPOTS = sum(count(g) for g in TREE.values())
+WATCHES = len(re.findall(r"<iq:product ", open(path("manifest-public.xml"), encoding="utf-8").read()))
+
+
+def color(kn):
+    return COLORS[sum(kn >= x for x in LIMITS)]
+
+
+def watch():
+    """Le cadran dessine en SVG : anneau 24 h, vent actuel, courbe sur 5 jours (donnees d'exemple)."""
+    o = []
+    day = [5, 5, 4, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 21, 20, 18, 15, 13, 11, 9, 8, 7]
+    for h, kn in enumerate(day):
+        a, b = [math.radians(h * 15 + d - 90) for d in (1.2, 13.8)]
+        o.append('<path d="M%.1f %.1fA186 186 0 0 1 %.1f %.1f" stroke="%s" stroke-width="13"%s/>' % (
+            186 * math.cos(a), 186 * math.sin(a), 186 * math.cos(b), 186 * math.sin(b), color(kn),
+            ' opacity=".3"' if h < 14 else ""))
+    ring = '<g fill="none">' + "".join(o) + "</g>"
+    a = math.radians(14.4 * 15 - 90)
+    ring += '<path d="M%.1f %.1fL%.1f %.1f" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' % (
+        174 * math.cos(a), 174 * math.sin(a), 199 * math.cos(a), 199 * math.sin(a))
+    peaks = [21, 14, 9, 17, 26]
+    kns = [max(4, 5 + (p - 5) * math.exp(-((h - 15) / 4.2) ** 2) + 1.1 * math.sin(h * 1.3 + d))
+           for d, p in enumerate(peaks) for h in range(24)]
+    step, base = 240 / len(kns), 112
+    bars = "".join('<path d="M%.1f %dV%.1f" stroke="%s"/>' % (-120 + (i + .5) * step, base, base - k * 2.5, color(k))
+                   for i, k in enumerate(kns))
+    line = "M" + "L".join("%.1f %.1f" % (-120 + (i + .5) * step, base - k * 2.5) for i, k in enumerate(kns))
+    return ring, '<g stroke-width="2.4">%s</g><path d="%s" fill="none" stroke="#fff" stroke-width="2.5"/>' \
+        '<path d="M-120 82H120" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 5"/>' % (bars, line)
+
+
+def hero(t):
+    ring, curve = watch()
+    days = "".join('<text x="%d" y="137">%s</text>' % (-72 + i * 48, d) for i, d in enumerate(t["days"]))
+    return f'''<svg class="scene" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c6f8c"/><stop offset="1" stop-color="#3fb0bd"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#12798c"/><stop offset="1" stop-color="#07485e"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h1440v760H0z"/>
+<path fill="#62c0c6" opacity=".55" d="M0 470c150-50 260-64 420-30 130 28 250-34 420-30 220 6 380 52 600 10v140H0z"/>
+<g class="kite"><path d="M624 168Q640 360 681 560M764 112Q740 350 684 560" stroke="#eafcff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>
+<path fill="#f2552c" d="M618 176C612 108 676 62 772 100 716 98 662 120 646 180 636 170 626 168 618 176z"/><path fill="#b93616" d="M646 180C662 120 716 98 772 100 722 112 678 132 646 180z"/><path fill="#ffd9a0" d="M662 88l20-10 10 26-16 14z"/></g>
+<path fill="url(#sea)" d="M0 548c120-22 230 16 360 4s220-34 380-8 250 18 360-4 230-10 340 6v214H0z"/>
+<g class="kite" transform="translate(286 22)"><g fill="#06303f"><path d="M352 596l92-12c8-1 10 6 2 9l-70 14c-12 2-24-4-24-11z"/><path d="M372 590l14-34 12-22 10 4-6 24 16 28-9 4-18-24-8 22z"/><path d="M398 538l26 8 1-6-24-11z"/><circle cx="404" cy="522" r="8"/></g>
+<path fill="none" stroke="#d8f6f4" stroke-width="4" stroke-linecap="round" opacity=".8" d="M350 606c-50 10-96 8-150 22M356 614c-36 10-60 10-96 22"/></g>
+<path fill="#0b5a70" d="M0 640c170-34 300 24 480 8s300-40 470-8 320 26 490-10v130H0z"/><path fill="#073f53" d="M0 700c200-28 330 22 560 6s420-30 880 2v52H0z"/>
+</svg>
+<div class="first"><div class="say"><h1>{t["h1"]}</h1><p>{t["lead"]}</p><a class="go" href="{t["store"]}">{t["cta"]}</a><small>{t["free"]}</small></div>
+<figure><svg class="watch" viewBox="-260 -330 520 660" role="img" aria-label="{html.escape(t["alt"])}">
+<path fill="#17272e" d="M-120-330h240l26 160h-292zM-120 330h240l26-160h-292z"/><path fill="#24383f" d="M-120-330h60v150h-82zM-120 330h60v-150h-82z"/>
+<path fill="#3c4d53" d="M222-104h26v48h-26zM226-22h26v44h-26zM222 56h26v48h-26zM-248-104h26v48h-26zM-252 56h26v48h-26z"/>
+<circle r="238" fill="#57686e"/><circle r="230" fill="#26343a"/><circle r="212" fill="#0d1417"/><circle r="205" fill="#000"/>
+{ring}<g text-anchor="middle" fill="#fff" font-weight="700" font-size="17"><text y="-162">0</text><text x="166" y="6">6</text><text y="174">12</text><text x="-164" y="6">18</text></g>
+<g text-anchor="middle" fill="#e6e4dc" font-size="25"><text y="-112">{t["date"]}</text><text y="-82" font-size="22" fill="#c8c6be">76 %&#160;&#160; 6 240 {t["steps"]}</text></g>
+<g font-weight="800" font-size="92"><text x="-118" y="6" textLength="102" lengthAdjust="spacingAndGlyphs" fill="#e3dcf7">14</text><text x="-8" y="0" text-anchor="middle" font-size="80" fill="#e3dcf7">:</text><text x="12" y="6" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#35cfc0">23</text></g>
+<text text-anchor="middle" y="38" font-size="21" fill="#b8b6ae"><tspan fill="#f08a24" font-weight="700">20 {t["kn"]} &#8600;</tspan> · max 21 {t["kn"]} {t["at"]}</text>
+{curve}<g text-anchor="middle" fill="#d0cec6" font-size="19">{days}</g></svg></figure></div>'''
+
+
+def scale(t):
+    names = ["< 8", "8–12", "12–16", "16–20", "20–25", "> 25"]
+    return "".join(f'<li style="background:{c}"><b>{n}</b>{w}</li>' for c, n, w in zip(COLORS, names, t["winds"]))
+
+
+def coasts(t):
+    rows = sorted(((count(g), n) for n, g in TREE.items()), reverse=True)
+    out = ""
+    for n, name in rows:
+        zones = ", ".join(re.sub(r" \(\d+\)", "", z[0]) for z in TREE[name][1])
+        out += f'<li><b>{n}</b><div><h3>{t["coast"][name]}</h3><i style="width:{100 * n / rows[0][0]:.0f}%"></i><p>{zones}</p></div></li>'
+    return out
+
+
+def page(t):
+    ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Windspot", "url": t["url"],
+          "description": t["desc"], "applicationCategory": "SportsApplication", "operatingSystem": "Garmin Connect IQ",
+          "image": SITE + "img/windspot.png", "installUrl": t["store"], "inLanguage": "fr",
+          "sameAs": ["https://apps.garmin.com/" + APP, "https://github.com/amau96/windspot"],
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}
+    faq = "".join(f"<div><h3>{q}</h3><p>{a}</p></div>" for q, a in t["faq"])
+    shots = "".join(f'<figure><img src="{t["up"]}img/{f}" width="400" height="400" loading="lazy" alt="{html.escape(a)}"><figcaption>{c}</figcaption></figure>'
+                    for f, a, c in t["shots"])
+    reads = "".join(f"<div><h3>{h}</h3><p>{p}</p></div>" for h, p in t["reads"])
+    fams = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["fams"])
+    return f'''<!DOCTYPE html>
+<!-- Genere par data/build_site.py : ne pas modifier a la main -->
+<html lang="{t["lang"]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t["title"]}</title>
+<meta name="description" content="{html.escape(t["desc"])}">
+<link rel="canonical" href="{t["url"]}">
+<link rel="alternate" hreflang="fr" href="{SITE}">
+<link rel="alternate" hreflang="en" href="{SITE}en/">
+<link rel="alternate" hreflang="x-default" href="{SITE}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{t["title"]}">
+<meta property="og:description" content="{html.escape(t["desc"])}">
+<meta property="og:url" content="{t["url"]}">
+<meta property="og:image" content="{SITE}img/windspot.png">
+<link rel="icon" href="{t["up"]}img/windspot.png">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>
+:root{{color-scheme:light;--deep:#073f53;--ink:#0c2a35;--sand:#fff;--kite:#d9431c}}
+*{{box-sizing:border-box;min-width:0}}
+body{{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}}
+a{{color:inherit;text-underline-offset:3px}}a:focus-visible{{outline:3px solid #ffd9a0;outline-offset:3px}}
+h1,h2,h3,p,ul,dl,dd,figure{{margin:0;padding:0}}ul{{list-style:none}}
+h1{{font-size:clamp(34px,4.6vw,52px);line-height:1.05;font-weight:800;text-wrap:balance}}
+h2{{font-size:clamp(28px,3.4vw,42px);line-height:1.08;font-weight:800;text-wrap:balance;margin-bottom:14px}}
+h3{{font-size:20px;line-height:1.25;margin-bottom:6px}}p{{max-width:66ch}}
+.band{{padding:clamp(44px,6vw,88px) max(5vw,16px)}}.band>*{{max-width:1240px;margin-inline:auto}}
+header{{position:relative;color:#fff;background:var(--deep);overflow:hidden}}
+.scene{{position:absolute;inset:0;width:100%;height:100%}}
+nav{{position:relative;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;max-width:calc(1240px + 2*max(5vw,16px));margin:auto;padding:14px max(5vw,16px);font-weight:600}}
+nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;text-decoration:none}}nav a:hover{{text-decoration:underline}}
+.first{{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:32px;align-items:center;max-width:calc(1240px + 2*max(5vw,16px));margin:auto;padding:8px max(5vw,16px) 36px;min-height:600px}}
+.say{{align-self:start;padding-top:56px;max-width:480px}}.say p{{font-size:20px;margin:18px 0 26px;max-width:34ch}}.say small{{display:block;margin-top:12px;font-size:15px}}
+.go{{display:inline-block;background:var(--kite);color:#fff;font-weight:700;font-size:18px;padding:14px 24px;border-radius:8px;text-decoration:none}}.go:hover{{background:#b93616}}
+.watch{{display:block;width:min(100%,490px);margin:auto;font-family:"Roboto Condensed","Avenir Next Condensed","Arial Narrow",Arial,sans-serif}}
+.three{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:34px}}
+.scale{{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:44px;border-radius:10px;overflow:hidden}}
+.scale li{{padding:20px 14px;color:#06202a;font-size:15px;line-height:1.3}}.scale li:first-child{{color:#fff}}.scale b{{display:block;font-size:24px}}
+.note{{margin-top:12px;font-size:15px}}
+.sea{{background:var(--deep);color:#fff}}.two{{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(32px,6vw,90px)}}.two p+p{{margin-top:14px}}
+.coasts li{{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px 0}}.coasts li>b{{font-size:48px;line-height:1;font-weight:800}}
+.coasts i{{display:block;height:8px;background:#ff8a5c;margin:4px 0 8px}}.coasts h3{{margin:0}}.coasts p{{font-size:15px}}
+.shots img{{display:block;width:100%;height:auto;border-radius:12px}}figcaption{{margin-top:10px;font-size:15px}}
+.sun{{background:#ffd9a0}}dl{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}}dt{{font-weight:800;font-size:20px}}
+.faq{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px;margin-top:26px}}
+footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:flex;flex-wrap:wrap;gap:4px 26px;margin-bottom:14px}}footer .links a{{padding:8px 0}}footer .go{{margin-bottom:28px}}
+@media(max-width:1080px){{.kite{{display:none}}}}
+@media(max-width:800px){{.say{{max-width:none}}.go{{font-size:16px;padding:14px 18px}}.first,.two,.three,.faq,dl{{grid-template-columns:minmax(0,1fr)}}.say{{padding-top:20px}}.say p{{max-width:none}}.watch{{width:min(84%,360px)}}.scale{{grid-template-columns:repeat(3,minmax(0,1fr))}}.first{{padding-bottom:20px}}}}
+</style>
+</head>
+<body>
+<header>
+{hero(t).split('<div class="first">')[0]}<nav><b>Windspot</b><a href="#spots">{t["nav"][0]}</a><a href="#montres">{t["nav"][1]}</a><a href="{t["other"][0]}" hreflang="{t["other"][2]}" lang="{t["other"][2]}">{t["other"][1]}</a></nav>
+<div class="first">{hero(t).split('<div class="first">')[1]}
+</header>
+<main>
+<section class="band"><h2>{t["h_read"]}</h2><div class="three">{reads}</div><ul class="scale">{scale(t)}</ul><p class="note">{t["scale_note"]}</p></section>
+<section class="band sea" id="spots"><div class="two"><div><h2>{t["h_spots"]}</h2>{t["spots"]}</div><ul class="coasts">{coasts(t)}</ul></div></section>
+<section class="band"><h2>{t["h_shots"]}</h2><div class="three shots">{shots}</div></section>
+<section class="band sun" id="montres"><h2>{t["h_watch"]}</h2><p>{t["watch"]}</p><dl>{fams}</dl></section>
+<section class="band"><h2>{t["h_faq"]}</h2><div class="faq">{faq}</div></section>
+</main>
+<footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p></div></footer>
+</body>
+</html>
+'''
+
+
+FAMS = [("fēnix", "5, 6, 7, 8, 9, E, Chronos"), ("Forerunner", "70, 165, 170, 245, 255, 265, 570, 645, 745, 935, 945, 955, 965, 970"),
+        ("Venu &amp; vívoactive", "Venu, Venu 2, 3, 4 · vívoactive 3, 4, 5, 6"), ("epix &amp; Enduro", "epix (Gen 2), epix Pro · Enduro, Enduro 2, 3, 4"),
+        ("Instinct", "Instinct 3 AMOLED, Instinct 3 Solar, Crossover AMOLED"), ("quatix, tactix, MARQ", "quatix 5, 6, 7, 8 · tactix Charlie, Delta, 7, 8 · MARQ"),
+        ("Descent", "Mk1, Mk2, Mk3, G2"), ("Approach &amp; D2", "Approach S50, S70, S72 · D2 Air, Delta, Mach 1, Mach 2")]
+SOFT = 'Garmin, Connect IQ'
+FR = dict(
+    lang="fr", up="", url=SITE, store="https://apps.garmin.com/fr-FR/" + APP, other=("en/", "English", "en"),
+    title="Windspot : cadran Garmin de prévisions de vent (kite, wing, windsurf)",
+    desc=f"Cadran gratuit pour montres Garmin : le vent de ton spot en nœuds, heure par heure et sur 5 jours. Kitesurf, wingfoil, windsurf. {SPOTS} spots en France, {WATCHES} modèles de montres.",
+    nav=("Spots", "Montres"), h1="Le vent de ton spot, sur ta montre Garmin",
+    lead="Windspot est un cadran de prévisions de vent pour le kitesurf, le wingfoil et le windsurf.",
+    cta="Installer depuis le Connect IQ Store", free=f"Gratuit · {SPOTS} spots en France · {WATCHES} modèles de montres",
+    alt="Le cadran Windspot (exemple) : 14 h 23, vent actuel 20 nœuds, maximum 21 nœuds à 15 h, anneau de 24 heures et courbe sur 5 jours",
+    date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
+    h_read="Tu regardes l'heure, tu sais si ça souffle",
+    reads=[("L'anneau : ta journée", "Le vent d'aujourd'hui heure par heure, de minuit à minuit. Chaque couleur est une force de vent, et le trait blanc marque l'heure actuelle."),
+           ("Le chiffre : maintenant", "Le vent actuel en nœuds avec sa direction, puis le maximum de la journée et son heure. Avant le coucher du soleil, il passe au lendemain."),
+           ("La courbe : 5 jours", "Les prochains jours d'un coup d'œil, pour repérer les créneaux. La ligne pointillée marque 12 nœuds.")],
+    winds=["très faible", "léger", "modéré", "soutenu", "fort", "très fort"],
+    scale_note="En nœuds. Vent moyen à 10 m : les rafales ne sont pas affichées.",
+    h_spots=f"{SPOTS} spots, et le plus proche choisi tout seul",
+    spots="<p>En réglage « Automatique », Windspot prend le spot le plus proche de la dernière position connue de ta montre. Tu pars en vacances ? Il change quand le plus proche est à plus de 50 km du spot actuel.</p><p>Tu préfères toujours le même ? Choisis-le dans la liste, il ne bougera plus.</p>",
+    coast={"Atlantique": "Atlantique", "Méditerranée": "Méditerranée", "Manche": "Manche", "Lacs": "Lacs et plans d'eau"},
+    h_shots="Sur la montre",
+    shots=[("cadran-forerunner-970.jpg", "Cadran Windspot sur Garmin Forerunner 970", "Forerunner 970, écran AMOLED (données d'essai)"), ("cadran-fenix-6.jpg", "Cadran Windspot sur Garmin fenix 6", "fēnix 6, écran toujours allumé (données d'essai)"), ("choix-spot.jpg", "Choix du spot sur la montre : Atlantique, Manche, Méditerranée", "Choix du spot, par côte et département")],
+    h_watch=f"{WATCHES} modèles Garmin compatibles", watch="Les principales gammes sont ci-dessous. La liste exacte, taille par taille, est sur la fiche du Connect IQ Store.", fams=FAMS,
+    h_faq="Questions fréquentes",
+    faq=[("D'où viennent les prévisions ?", "Des modèles AROME HD et ARPEGE de Météo-France et ICON du service météo allemand, combinés heure par heure et reçus via Open-Meteo."),
+         ("Faut-il avoir son téléphone ?", "Oui, pour recevoir les nouvelles prévisions : la montre passe par l'app Garmin Connect. Celles déjà reçues restent affichées sans lui."),
+         ("Aucune prévision ne s'affiche ?", "Ouvre Garmin Connect sur ton téléphone. Sur Android, règle aussi sa batterie sur « Non restreinte » pour qu'elle ne soit pas fermée en arrière-plan."),
+         ("Comment changer de spot ?", "Dans l'app Connect IQ, réglages de Windspot. Sur la plupart des montres, aussi dans le menu du cadran, avec « Près de moi ». Les modèles plus anciens utilisent le <a href=\"spots\">numéro du spot</a>."),
+         ("Ma position est-elle envoyée ?", "Non. Elle est comparée à la liste des spots sur la montre, sans être enregistrée ni envoyée. <a href=\"privacy\">Confidentialité</a>"),
+         ("Et hors de France ?", "Pas encore : tous les spots sont en France métropolitaine.")],
+    links='<a href="spots">Numéros des spots</a><a href="privacy">Confidentialité</a><a href="https://github.com/amau96/windspot">Code source</a>',
+    legal=f"Données météo : <a href=\"https://open-meteo.com\">Open-Meteo.com</a> (CC BY 4.0). Windspot est un projet indépendant, sans lien avec Garmin. {SOFT} et les noms de montres sont des marques de Garmin.")
+EN = dict(
+    lang="en", up="../", url=SITE + "en/", store="https://apps.garmin.com/en-US/" + APP, other=("../", "Français", "fr"),
+    title="Windspot: wind forecast watch face for Garmin (kite, wing, windsurf)",
+    desc=f"Free Garmin watch face showing the wind at your spot in knots, hour by hour and over 5 days. For kitesurfing, wing foiling and windsurfing. {SPOTS} spots in France, {WATCHES} watch models.",
+    nav=("Spots", "Watches"), h1="The wind at your spot, on your Garmin watch",
+    lead="Windspot is a wind forecast watch face for kitesurfing, wing foiling and windsurfing in France.",
+    cta="Get it on the Connect IQ Store", free=f"Free · {SPOTS} spots in France · {WATCHES} watch models",
+    alt="The Windspot watch face (example): 14:23, current wind 20 knots, maximum 21 knots at 15:00, 24-hour ring and 5-day chart",
+    date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
+    h_read="Check the time, know if it's windy",
+    reads=[("The ring: your day", "Today's wind hour by hour, midnight to midnight. Each colour is a wind strength, and the white mark is the current time."),
+           ("The number: right now", "Current wind in knots with its direction, then the day's maximum and when it comes. Before sunset it switches to tomorrow."),
+           ("The chart: 5 days", "The days ahead at a glance, to spot your next session. The dashed line marks 12 knots.")],
+    winds=["very light", "light", "moderate", "fresh", "strong", "very strong"],
+    scale_note="In knots. Average wind at 10 m: gusts are not shown.",
+    h_spots=f"{SPOTS} spots, with the nearest picked for you",
+    spots="<p>On the “Automatique” setting, Windspot uses the spot nearest to your watch's last known location. Going on a trip? It switches when the nearest spot is more than 50 km from the current one.</p><p>Always ride the same place? Pick it in the list and it stays put.</p>",
+    coast={"Atlantique": "Atlantic coast", "Méditerranée": "Mediterranean coast", "Manche": "English Channel", "Lacs": "Lakes"},
+    h_shots="On the watch",
+    shots=[("cadran-forerunner-970.jpg", "Windspot watch face on a Garmin Forerunner 970", "Forerunner 970, AMOLED screen (test data)"), ("cadran-fenix-6.jpg", "Windspot watch face on a Garmin fenix 6", "fēnix 6, always-on screen (test data)"), ("choix-spot.jpg", "Choosing a spot on the watch by coast", "Choosing a spot, by coast and area")],
+    h_watch=f"{WATCHES} compatible Garmin models", watch="The main ranges are below. The exact list, size by size, is on the Connect IQ Store page.", fams=FAMS,
+    h_faq="Common questions",
+    faq=[("Where do the forecasts come from?", "From Météo-France's AROME HD and ARPEGE models and the German weather service's ICON model, combined hour by hour and received through Open-Meteo."),
+         ("Do I need my phone?", "Yes, to receive new forecasts: the watch goes through the Garmin Connect app. Forecasts already received stay on screen without it."),
+         ("No forecast showing?", "Open Garmin Connect on your phone. On Android, also set its battery usage to “Unrestricted” so it isn't closed in the background."),
+         ("Is the watch face in English?", "Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm."),
+         ("Is my location sent anywhere?", "No. It is compared with the list of spots on the watch, and is neither stored nor sent. <a href=\"../privacy\">Privacy</a>"),
+         ("Does it work outside France?", "Not yet: all spots are in mainland France.")],
+    links='<a href="../spots">Spot numbers</a><a href="../privacy">Privacy</a><a href="https://github.com/amau96/windspot">Source code</a>',
+    legal=f"Weather data: <a href=\"https://open-meteo.com\">Open-Meteo.com</a> (CC BY 4.0). Windspot is an independent project, not affiliated with Garmin. {SOFT} and watch names are Garmin trademarks.")
+
+if __name__ == "__main__":
+    for t, f in ((FR, "index.html"), (EN, "en/index.html")):
+        open(path("docs", f), "w", encoding="utf-8").write(page(t))
+    urls = "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in ("", "en/", "spots.html", "privacy.html"))
+    open(path("docs", "sitemap.xml"), "w").write(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+    print(f"docs/ : accueil FR et EN, {SPOTS} spots, {WATCHES} montres")
