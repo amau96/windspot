@@ -2,6 +2,7 @@
     <settings>
         <setting propertyKey="@Properties.spotId" title="@Strings.SpotIdTitle">
             <settingConfig type="list">
+                <listEntry value="0">@Strings.SpotAuto</listEntry>
                 <!--SPOTS-->
             </settingConfig>
         </setting>

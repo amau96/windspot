@@ -24,25 +24,29 @@ et la fonction `band()`.
 117 montres (liste dans `data/devices.txt`) : écran rond, au moins 64 couleurs, API Connect IQ 3.1 ou plus.
 L'aspect s'adapte tout seul : polices vectorielles et couleurs atténuées sur les écrans AMOLED récents (look 970),
 polices système et palette 64 couleurs sur les écrans MIP (look fenix 6).
-Les montres en API 3.x limitées à 254 textes (47) n'ont pas la liste de spots dans les réglages du téléphone
-(`settings/basic` dans `monkey.jungle`) et utilisent le menu sur la montre.
+Les montres en API 3.x sont limitées à 254 textes (47) : pas de liste complète dans les réglages du téléphone.
+33 utilisent le menu sur la montre (`settings/basic`) ; 14 anciens modèles n'ont pas ce menu et reçoivent
+une liste réduite et un champ « Numéro du spot » (`settings/lite`, numéros dans `docs/spots.md`).
 
 ## Valeurs par défaut par montre
 
 Les valeurs par défaut des réglages sont dans `props/`, choisies par montre dans `monkey.jungle` :
-- `props/default/` : Mazerolles (spot n° 76 de la liste), toutes les montres.
+- `props/default/` : spot automatique (`spotId` 0), toutes les montres.
 
 ## Choix du spot
 
-301 spots (France), numérotés dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
+300 spots (France), numérotés de 1 à 301 (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
 à partir de `data/spots_clean.csv` (nettoyé par `data/clean_spots.py`) et `data/spots_extra.csv`.
 Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settings/` : ne pas les modifier à la main.
 
-- Forerunner 970 : réglage « Spot » dans l'app Connect IQ du téléphone (version Store/bêta uniquement),
-  liste « Département · Secteur · Spot ». Le 970 n'affiche pas les menus de réglages
-  des cadrans Connect IQ (éditeur natif Garmin).
-- fenix 6 Pro : menu sur la montre (UP > Cadran de montre > Wing Face > Personnaliser) :
+- Automatique (défaut) : au premier lancement, le spot le plus proche de la dernière position connue
+  (GPS, sinon météo Garmin), à moins de 150 km. Il ne change plus ensuite. Sans position, le cadran explique
+  comment choisir. Voir `source/NearSpot.mc` et `autoSpot()`.
+- Mise à jour depuis la 1.0.24 ou avant : Mazerolles (ancien défaut) est gardé si la montre en est à moins
+  de 25 km ou s'il a été choisi au menu de la montre, sinon remplacé par le spot le plus proche.
+- Sur la montre (API 3.2 et plus, Forerunner 970 compris) : maintenir UP > Windspot > Personnaliser :
   Récents, Près de moi, Façade > Département > Secteur > Spot.
+- Sur le téléphone : réglage « Spot » dans l'app Connect IQ (version Store/bêta uniquement).
 - Le spot effectif est recopié dans les propriétés internes `curName/curLat/curLon`, lues par le service.
 
 ## Réglages (app Garmin Connect, sans recompiler)

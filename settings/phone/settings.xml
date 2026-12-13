@@ -2,6 +2,7 @@
     <settings>
         <setting propertyKey="@Properties.spotId" title="@Strings.SpotIdTitle">
             <settingConfig type="list">
+                <listEntry value="0">@Strings.SpotAuto</listEntry>
                 <listEntry value="1">@Strings.Spot1</listEntry>
                 <listEntry value="2">@Strings.Spot2</listEntry>
                 <listEntry value="3">@Strings.Spot3</listEntry>
@@ -76,7 +77,6 @@
                 <listEntry value="72">@Strings.Spot72</listEntry>
                 <listEntry value="73">@Strings.Spot73</listEntry>
                 <listEntry value="74">@Strings.Spot74</listEntry>
-                <listEntry value="75">@Strings.Spot75</listEntry>
                 <listEntry value="76">@Strings.Spot76</listEntry>
                 <listEntry value="77">@Strings.Spot77</listEntry>
                 <listEntry value="78">@Strings.Spot78</listEntry>

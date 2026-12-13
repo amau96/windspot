@@ -81,6 +81,10 @@ class WingService extends System.ServiceDelegate {
             finish(queued);
             return;
         }
+        if (spotMissing()) {
+            finish({});
+            return;
+        }
         var lat = bgProp("curLat", "");
         var lon = bgProp("curLon", "");
         if (lat.equals("")) { lat = bgProp("lat", "47.36"); }
@@ -124,6 +128,7 @@ class WingService extends System.ServiceDelegate {
         var model = bgProp("model", "");
         if (model.equals("")) { model = System.getDeviceSettings().partNumber; }
         var spot = bgProp("curName", "").toString();     // nom du spot (« Mazerolles »)
+        if (spot.equals("")) { spot = "aucun"; }
 
         var events = [];
         if (lastVer.equals("")) {
@@ -184,6 +189,7 @@ class WingService extends System.ServiceDelegate {
             "model" => model,
             "app_version" => APP_VERSION,
             "spot" => spot,
+            "spot_src" => bgProp("spotSrc", ""),
             "session_id" => day.toString(),
             "dur_s" => elapsed() / 1000,
             "engagement_time_msec" => 1000

@@ -4,15 +4,21 @@ et des ajouts manuels de data/spots_extra.csv.
 Facade > Departement > (Secteur si plus de MAX_ITEMS spots) > Spot.
 Usage : python3 data/build_tree.py  (ecrit data/spots_tree.json et data/spots_tree.md)
 """
-import csv, json, math, re, unicodedata
+import csv, json, math, os, re, unicodedata
 from collections import defaultdict
 
 MAX_ITEMS = 10
 MERGE_M = 1000   # spots a moins de 1 km : meme maille AROME, fusionnes
+LITE_MAX = 240   # spots de la liste reduite du telephone (254 textes au plus, titres compris)
+DEFAULT_SPOT = 76  # Mazerolles : toujours dans la liste reduite
 SECTOR_KM = 12   # rayon de regroupement des secteurs
 
 FACADE_OF_DEPT = {"22": "Manche", "35": "Manche", "05": "Lacs", "74": "Lacs", "04": "Lacs"}
 LAKE_PREFIX = ("Lac de Sainte-Croix", "Lac de Saint-Croix")  # lacs du Verdon classes en 83
+
+# spots retires de la liste. Leur numero reste reserve : les montres enregistrent le spot par numero,
+# le supprimer de spots_clean.csv decalerait tous les suivants
+REMOVED = {"CVAN"}
 
 # nom retenu pour chaque groupe fusionne (cle : un des spots du groupe)
 MERGE_NAMES = {
@@ -194,7 +200,7 @@ def sector_name(sec):
 FACADE_ORDER = ["Atlantique", "Manche", "Méditerranée", "Lacs"]
 
 
-def write_phone_settings(out, flat):
+def write_phone_settings(out, flat, top):
     """Liste « Spot » des reglages de l'app Connect IQ (telephone) et numero par defaut de chaque montre."""
     from xml.sax.saxutils import escape
     labels = []
@@ -242,21 +248,51 @@ def write_phone_settings(out, flat):
     open("settings/phone/settings.xml", "w", encoding="utf-8").write(
         tpl.replace("<!--SPOTS-->", "\n                ".join(entries)))
     open("settings/phone/spots.xml", "w", encoding="utf-8").write("\n".join(strings) + "\n")
+    # settings/lite : montres sans menu de spot et limitees a 254 textes : LITE_MAX spots,
+    # en retirant ceux qui ont un voisin tres proche, et un champ « Numero du spot » pour les autres
+    keep = thin(flat, LITE_MAX)
+    os.makedirs("settings/lite", exist_ok=True)
+    lite = [e for e, (n, _) in zip(entries, labels) if n in keep]
+    num = ('\n        <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">'
+           f'\n            <settingConfig type="numeric" min="0" max="{top}" />\n        </setting>')
+    i = tpl.index("</setting>") + len("</setting>")
+    open("settings/lite/settings.xml", "w", encoding="utf-8").write(
+        (tpl[:i] + num + tpl[i:]).replace("<!--SPOTS-->", "\n                ".join(lite)))
+    open("settings/lite/spots.xml", "w", encoding="utf-8").write("\n".join(
+        ["<resources>",
+         '    <string id="SpotNumTitle">Numéro du spot</string>',
+         '    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur la page du Store (0 = liste)</string>']
+        + [f'    <string id="Spot{n}">{escape(t)}</string>' for n, t in labels if n in keep]
+        + ["</resources>"]) + "\n")
+    write_numbers_page(labels, flat)
     basic = re.sub(r'\s*<setting propertyKey="@Properties.spotId"[\s\S]*?</setting>', "", tpl)
     open("settings/basic/settings.xml", "w", encoding="utf-8").write(basic)
-    # spot par defaut de chaque montre
-    for props, name in (("props/default/properties.xml", "Mazerolles"),):
-        n = next(nd[3] for nd in flat if nd[0] == name)
-        x = open(props, encoding="utf-8").read()
-        x = re.sub(r'\s*<property id="spotId" type="number">\d+</property>', "", x)
-        x = x.replace("<properties>", f'<properties>\n        <property id="spotId" type="number">{n}</property>', 1)
-        open(props, "w", encoding="utf-8").write(x)
 
 
-def write_watch_resources(out):
+def thin(flat, size):
+    """Numeros des spots gardes : on retire un a un celui dont le voisin garde est le plus proche."""
+    keep = {nd[3]: (nd[1], nd[2]) for nd in flat}
+    while len(keep) > size:
+        a, b = min(((a, b) for a in keep for b in keep if a < b), key=lambda ab: dist(keep[ab[0]], keep[ab[1]]))
+        del keep[a if b == DEFAULT_SPOT else b]
+    return set(keep)
+
+
+def write_numbers_page(labels, flat):
+    """Page publique : numero de chaque spot, pour le champ « Numero du spot » du telephone."""
+    names = {nd[3]: nd[0] for nd in flat}
+    md = ["---", "title: Windspot – Numéros des spots", "---", "", "# Windspot – Numéros des spots", "",
+          "Pour les montres sans menu de spot (fēnix 5, Forerunner 645 et 935, vívoactive 3, D2 Delta, Descent Mk1…) :",
+          "dans l'app **Connect IQ** du téléphone, ouvre **Windspot › Paramètres**, choisis ton spot dans la liste",
+          "ou tape son numéro dans **Numéro du spot**.", "", "| Numéro | Spot | Zone |", "|---|---|---|"]
+    for n, t in labels:
+        md.append(f"| {n} | {names[n]} | {t.split(' · ')[0]} |")
+    open("docs/spots.md", "w", encoding="utf-8").write("\n".join(md) + "\n")
+
+
+def write_watch_resources(out, top):
     """Ressources du menu montre : un index (facades > departements) et un fichier par departement,
     charge seulement a l'ouverture (memoire limitee sur fenix 6). Genere aussi source/SpotIndex.mc."""
-    import os
     d = "resources/jsonData"
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):
@@ -289,6 +325,7 @@ function spotGroupResource(n as Number) as ResourceId {{
 }}
 
 const SPOT_GROUP_COUNT = {n};
+const SPOT_COUNT = {top};  // plus grand numero de spot (certains sont retires)
 """)
 
 if __name__ == "__main__":
@@ -323,12 +360,12 @@ if __name__ == "__main__":
                     sec.sort(key=lambda sp: key(sp["name"]))
                     name = sector_name(sec)
                     children.append([name, [leaf(sp) for sp in sec]])
-                    md.append(f"- **{name}** ({len(sec)}) : " + ", ".join(show(sp) for sp in sec))
+                    md.append(f"- **{name}** ({len(sec)}) : " + ", ".join(show(sp) for sp in sec if show(sp) not in REMOVED))
                 md.append("")
                 depts.append([label, children])
             else:
                 depts.append([label, [leaf(sp) for sp in lst]])
-                md += [f"### {label} — {len(lst)} spots", "", ", ".join(show(sp) for sp in lst), ""]
+                md += [f"### {label} — {len(lst)} spots", "", ", ".join(show(sp) for sp in lst if show(sp) not in REMOVED), ""]
         out.append([f, depts])
     md += ["## Fusions (spots à moins de 1 km)", ""]
     md += [f"- **{n}** ← " + ", ".join(m) for n, m in sorted(merged)]
@@ -346,8 +383,23 @@ if __name__ == "__main__":
                 nd.append(len(flat))
     for f in out:
         number(f[1])
-    write_phone_settings(out, flat)
+    top = len(flat)   # plus grand numero
+
+    def prune(nodes):
+        kept = []
+        for nd in nodes:
+            if isinstance(nd[1], list):
+                nd[1] = prune(nd[1])
+                if nd[1]:
+                    kept.append(nd)
+            elif nd[0] not in REMOVED:
+                kept.append(nd)
+        return kept
+    for f in out:
+        f[1] = prune(f[1])
+    flat = [nd for nd in flat if nd[0] not in REMOVED]
+    write_phone_settings(out, flat, top)
     json.dump(out, open("data/spots_tree.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    write_watch_resources(out)
+    write_watch_resources(out, top)
     open("data/spots_tree.md", "w", encoding="utf-8").write("\n".join(md) + "\n")
-    print(len(spots), "spots ->", "data/spots_tree.json", "et data/spots_tree.md")
+    print(len(flat), "spots ->", "data/spots_tree.json", "et data/spots_tree.md")

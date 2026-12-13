@@ -7,7 +7,7 @@
         minApiLevel="3.1.0"
         name="@Strings.AppName"
         type="watchface"
-        version="1.0.24">
+        version="1.0.25">
         <iq:products>
             <iq:product id="approachs50"/>
             <iq:product id="approachs7042mm"/>
@@ -131,6 +131,7 @@
         <iq:permissions>
             <iq:uses-permission id="Communications"/>
             <iq:uses-permission id="Background"/>
+            <iq:uses-permission id="Positioning"/>
             <iq:uses-permission id="ComplicationSubscriber"/>
         </iq:permissions>
         <iq:languages/>

@@ -26,7 +26,7 @@
 ### Loire-Atlantique (44) — 21 spots, 4 secteurs
 
 - **Guérande - Pénestin** (6) : Etang Aumée, La Mine d'Or, La Turballe, Pénestin, Pont Mahé, Sorlock
-- **Lacs nantais** (3) : CVAN, Mazerolles, Vioreau
+- **Lacs nantais** (3) : Mazerolles, Vioreau
 - **La Baule** (5) : Batz sur Mer, La Baule, La Govelle, Pornichet, Pornichet - St Marguerite
 - **Saint-Brevin - Retz** (7) : Le Pointeau, Les Moutiers en Retz, Saint Brévin - Les Dunes, Saint Brévin - Les Rochelets, Saint Nazaire, Saint-Brevin-les-Pins, Tharon
 

@@ -1,8 +1,6 @@
-import Toybox.Activity;
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.Position;
 import Toybox.WatchUi;
 
 // Menu de choix du spot sur la montre (reglages du cadran) :
@@ -41,7 +39,7 @@ function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
         entries.add([f[0], (f[1] as Array).size().toString() + " zones", ENTRY_FACADE, f[1]]);
     }
     var cur = Application.Properties.getValue("curName");
-    return spotMenu("Spot : " + (cur == null ? "?" : cur.toString()), entries, 1);
+    return spotMenu("Spot : " + (cur == null || cur.toString().equals("") ? "à choisir" : cur.toString()), entries, 1);
 }
 
 function recentNames(recent as Array) as String {
@@ -50,19 +48,6 @@ function recentNames(recent as Array) as String {
         s += (i > 0 ? ", " : "") + ((recent[i] as Array)[0] as String);
     }
     return s;
-}
-
-// Derniere position connue (derniere activite ou dernier fix), sans allumer le GPS
-function lastPosition() as Array? {
-    var info = Activity.getActivityInfo();
-    if (info == null || info.currentLocation == null) {
-        return null;
-    }
-    var d = (info.currentLocation as Position.Location).toDegrees();
-    if (d[0] == 0.0 && d[1] == 0.0) {
-        return null;
-    }
-    return d;
 }
 
 function spotMenu(title as String, entries as Array, depth as Number) as [WatchUi.Views, WatchUi.InputDelegates] {
@@ -161,6 +146,10 @@ function chooseSpot(sp as Array) as Void {
     var id = sp[3] as Number;
     Application.Properties.setValue("spotId", id);
     Application.Storage.setValue("seenId", id);
+    Application.Storage.setValue("autoInit", true);
+    Application.Storage.deleteValue("legacy");
+    Application.Storage.deleteValue("autoAt");
+    setSpotSource("choisi");
     // nom complet pour le cadran (fitName le raccourcit selon la place) ; nom court pour les recents
     setCurrentSpot(id, sp[0], (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat());
 

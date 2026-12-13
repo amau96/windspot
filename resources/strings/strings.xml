@@ -1,5 +1,6 @@
 <resources>
     <string id="AppName">Windspot</string>
     <string id="SpotIdTitle">Spot</string>
+    <string id="SpotAuto">Automatique (le plus proche)</string>
     <string id="StatsTitle">Statistiques anonymes</string>
 </resources>

@@ -1,0 +1,96 @@
+import Toybox.Activity;
+import Toybox.Application;
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.Position;
+import Toybox.Time;
+import Toybox.WatchUi;
+
+// Position de la montre et spot le plus proche (choix automatique, menu « Pres de moi »).
+
+const DEFAULT_SPOT = 76;        // Mazerolles, spot par defaut jusqu'a la 1.0.24
+const DEFAULT_LAT = 47.36;
+const DEFAULT_LON = -1.51;
+const KEEP_KM = 25;             // Mazerolles par defaut est garde si la montre en est a moins de 25 km
+const AUTO_KM = 150;            // au-dela, pas de choix automatique
+
+// Derniere position connue [lat, lon], sans allumer le GPS (un cadran n'en a pas le droit) :
+// dernier point GPS, sinon position de la meteo Garmin (API 3.2), sinon activite.
+// Forerunner 970, 2026-12-13 : GPS et meteo repondent, l'activite non.
+function lastPosition() as Array? {
+    var p = null;
+    try {
+        var i = Position.getInfo();
+        if (i != null) { p = validPosition(i.position); }
+    } catch (e) {
+    }
+    if (p != null) { return p; }
+    try {
+        if (Toybox has :Weather) {
+            var c = Toybox.Weather.getCurrentConditions();
+            if (c != null) { p = validPosition(c.observationLocationPosition); }
+        }
+    } catch (e) {
+    }
+    if (p != null) { return p; }
+    var a = Activity.getActivityInfo();
+    return (a != null) ? validPosition(a.currentLocation) : null;
+}
+
+// Sans position, certaines montres renvoient (0, 0) ou (180, 180)
+function validPosition(loc) as Array? {
+    if (loc == null) { return null; }
+    var d = (loc as Position.Location).toDegrees();
+    if (d[0] == 0.0 && d[1] == 0.0) { return null; }
+    if (d[0] > 89.0 || d[0] < -89.0 || d[1] >= 179.9 || d[1] <= -179.9) { return null; }
+    return d;
+}
+
+// Spot le plus proche [nom, lat, lon, numero], ou null au-dela de AUTO_KM. Distances comparees au
+// carre, en degres de latitude : un seul cosinus, la recherche tient dans le temps de calcul permis
+function nearestSpot(here as Array) as Array? {
+    var best = [null, 1000000.0];
+    var k = Math.cos((here[0] as Double or Float) * Math.PI / 180.0);
+    for (var n = 0; n < SPOT_GROUP_COUNT; n++) {
+        nearestIn(WatchUi.loadResource(spotGroupResource(n)) as Array, here, k, best);
+    }
+    var sp = best[0] as Array?;
+    if (sp == null) { return null; }
+    var d = distanceKm(here, (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat());
+    return d <= AUTO_KM ? sp : null;
+}
+
+function nearestIn(items as Array, here as Array, k, best as Array) as Void {
+    for (var i = 0; i < items.size(); i++) {
+        var it = items[i] as Array;
+        if (it[1] instanceof Array) {
+            nearestIn(it[1] as Array, here, k, best);
+            continue;
+        }
+        var y = it[1] - here[0];
+        var x = (it[2] - here[1]) * k;
+        var d = x * x + y * y;
+        if (d < best[1]) {
+            best[0] = it;
+            best[1] = d;
+        }
+    }
+}
+
+// Le spot a-t-il ete choisi au menu de la montre ?
+function inRecent(id as Number) as Boolean {
+    var r = Application.Storage.getValue("recent");
+    if (!(r instanceof Array)) { return false; }
+    for (var i = 0; i < r.size(); i++) {
+        var e = r[i] as Array;
+        if (e.size() == 4 && e[3] == id) { return true; }
+    }
+    return false;
+}
+
+// Spot trouve automatiquement depuis moins de 24 h : les petits ecrans, sans nom de spot,
+// l'affichent a la place de la date
+function autoIsNew() as Boolean {
+    var t = Application.Storage.getValue("autoAt");
+    return t != null && Time.now().value() - (t as Number) < 86400;
+}

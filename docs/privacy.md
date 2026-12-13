@@ -4,9 +4,13 @@ title: Windspot – Confidentialité / Privacy
 
 # Windspot – Confidentialité
 
-*Dernière mise à jour : 17 octobre 2026*
+*Dernière mise à jour : 13 décembre 2026*
 
 Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune donnée personnelle** : ni nom, ni adresse e-mail, ni position GPS, ni donnée de santé ou d'activité.
+
+## Position
+
+Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; elle n'est ni enregistrée ni envoyée. Seul le spot qui en résulte est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre.
 
 ## Prévisions météo
 
@@ -19,7 +23,7 @@ Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d
 - un identifiant anonyme fourni par Garmin, propre à l'application sur cette montre (il ne permet pas d'identifier la personne) ;
 - le modèle de montre ;
 - la version de l'application (et la précédente lors d'une mise à jour) ;
-- le nom du spot choisi.
+- le nom du spot, et s'il a été choisi à la main ou automatiquement.
 
 Ces données servent uniquement à savoir combien de montres utilisent Windspot et à améliorer l'application. Elles ne sont ni vendues ni partagées, et sont conservées selon la durée de conservation de Google Analytics (2 mois pour les données détaillées).
 
@@ -31,9 +35,13 @@ amau96@gmail.com
 
 # Windspot – Privacy
 
-*Last updated: October 17, 2026*
+*Last updated: December 13, 2026*
 
 Windspot is a Garmin wind forecast watch face. It collects **no personal data**: no name, no email address, no GPS location, no health or activity data.
+
+## Location
+
+To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; it is neither stored nor sent. Only the resulting spot is used, as described below: it may hint at the region where the watch was.
 
 ## Weather forecasts
 
@@ -46,7 +54,7 @@ Once a day, as well as on install, on update and when the spot is changed, if th
 - an anonymous identifier provided by Garmin, specific to the app on this watch (it does not identify the person);
 - the watch model;
 - the app version (and the previous one on update);
-- the name of the selected spot.
+- the name of the spot, and whether it was chosen manually or automatically.
 
 This data is only used to know how many watches use Windspot and to improve the app. It is neither sold nor shared, and is kept according to Google Analytics data retention (2 months for detailed data).
 

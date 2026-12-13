@@ -1,6 +1,8 @@
 <resources>
     <properties>
-        <property id="spotId" type="number">76</property>
+        <property id="spotId" type="number">0</property>
+        <property id="spotNum" type="number">0</property>
+        <property id="spotSrc" type="string"></property>
         <property id="spotName" type="string">Mazerolles</property>
         <property id="lat" type="string">47.36</property>
         <property id="lon" type="string">-1.51</property>

@@ -23,6 +23,7 @@ class WingFaceApp extends Application.AppBase {
         var f = new WingFg();
         f.resolveSpot();
         f.resolveModel();
+        f.autoSpot();
         f.registerRefresh();
         var d = editMode ? editDelegate() : null;
         if (d != null) {
@@ -96,6 +97,7 @@ class WingFg {
                 // heure des dernieres previsions recues (age_h de fetch_error)
                 saveState("okAt", Time.now().value());
                 Application.Storage.deleteValue("err");
+                data = null;    // place pour la relecture dans registerRefresh
                 registerRefresh();
             } else if (data.hasKey("err")) {
                 Application.Storage.setValue("err", data["err"]);
@@ -125,6 +127,7 @@ class WingFg {
 
     function onSettingsChanged() {
         resolveSpot();
+        autoSpot();
         registerRefresh();
         WatchUi.requestUpdate();
     }
@@ -133,12 +136,17 @@ class WingFg {
     // attendue du run suivant. Si les donnees sont perimees ou ne partent pas de minuit
     // (ancien format), des requetes repetees toutes les 5 min jusqu'a la prochaine reponse.
     function registerRefresh() {
+        if (spotMissing()) {
+            // rien a telecharger sans spot : un reveil par heure, pour les statistiques
+            Background.registerForTemporalEvent(new Time.Duration(3600));
+            return;
+        }
         var d = Application.Storage.getValue("wind");
         var run = (d instanceof Dictionary) ? d["run"] : null;
         // le service compare ce run aux metadonnees pour eviter un telechargement inutile
         Application.Properties.setValue("runAt", (run instanceof Array) ? run[0] : 0);
         var minutes = refreshMinutes();
-        if (needsFetch(run instanceof Array ? staleAfter() : minutes * 60)) {
+        if (needsFetch(d, run instanceof Array ? staleAfter() : minutes * 60)) {
             // reveil repete toutes les 5 min (immediat si le dernier date de plus de 5 min)
             // jusqu'a la prochaine reponse : un reveil unique restait sans suite si le service
             // n'aboutissait pas sans erreur, et le cadran ne se mettait plus a jour
@@ -192,13 +200,37 @@ class WingFg {
         Application.Storage.setValue("modelPart", part);
     }
 
-    // Spot effectif : liste « Spot » (telephone) ou menu montre (numero spotId).
+    // Spot effectif : menu montre ou liste « Spot » du telephone (spotId, 0 = automatique), ou champ
+    // « Numero du spot » du telephone (spotNum, montres sans menu ni liste complete).
     // Recopie dans curName/curLat/curLon, lus par le cadran et le service d'arriere-plan.
+    // Automatique : le spot le plus proche, cherche une fois par autoSpot ; curId = 0 en attendant.
     function resolveSpot() {
         var id = Application.Properties.getValue("spotId");
         if (id == null) { id = 0; }
         var seenId = Application.Storage.getValue("seenId");
         var cur = Application.Properties.getValue("curId");
+        var num = bgProp("spotNum", 0);
+        var seenNum = Application.Storage.getValue("seenNum");
+        if (num != (seenNum == null ? 0 : seenNum)) {
+            Application.Storage.setValue("seenNum", num);
+            if (num > 0 && num <= SPOT_COUNT) {
+                id = num;
+                Application.Properties.setValue("spotId", id);
+            }
+        }
+        if (Application.Storage.getValue("autoInit") == null) {
+            Application.Storage.setValue("autoInit", true);
+            // mise a jour depuis une version ou Mazerolles etait le spot par defaut (<= 1.0.24) :
+            // on ne sait pas s'il a ete choisi (sauf au menu de la montre, garde dans « recent »).
+            // Il reste en place, et autoSpot le remplace si la montre en est loin.
+            if (seenId != null && seenId == DEFAULT_SPOT && (id == DEFAULT_SPOT || id == 0)) {
+                if (id == 0) {
+                    id = DEFAULT_SPOT;
+                    Application.Properties.setValue("spotId", id);
+                }
+                if (!inRecent(DEFAULT_SPOT)) { Application.Storage.setValue("legacy", true); }
+            }
+        }
         var newVer = !APP_VERSION.equals(Application.Storage.getValue("nameVer"));
         if (newVer) { Application.Storage.setValue("nameVer", APP_VERSION); }
         if (id == seenId && cur != null && cur >= 0) {
@@ -210,12 +242,47 @@ class WingFg {
             return;
         }
         Application.Storage.setValue("seenId", id);
+        Application.Storage.deleteValue("legacy");
+        Application.Storage.deleteValue("farAt");
         var sp = (id > 0) ? findSpot(id) : null;
         if (sp == null) {
-            // spot par defaut de la montre (proprietes spotName/lat/lon)
-            sp = [Application.Properties.getValue("spotName"), Application.Properties.getValue("lat"), Application.Properties.getValue("lon"), 0];
+            setCurrentSpot(0, "", "", "");
+            setSpotSource("aucun");
+        } else {
+            setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
+            setSpotSource("choisi");
+        }
+    }
+
+    // Choix automatique : spot le plus proche de la derniere position connue, s'il est a moins de
+    // AUTO_KM. Une seule fois : le spot ne change plus ensuite quand la montre se deplace.
+    // Renvoie true si le spot a change. Hors de l'affichage : la recherche parcourt les 300 spots.
+    function autoSpot() as Boolean {
+        var legacy = Application.Storage.getValue("legacy") == true;
+        if (!legacy && Application.Properties.getValue("curId") != 0) { return false; }
+        var now = Time.now().value();
+        var far = Application.Storage.getValue("farAt");
+        if (far != null && now - far < 3600) { return false; }
+        var here = lastPosition();
+        if (here == null) { return false; }
+        if (legacy && distanceKm(here, DEFAULT_LAT, DEFAULT_LON) <= KEEP_KM) {
+            Application.Storage.deleteValue("legacy");
+            return false;
+        }
+        var sp = nearestSpot(here);
+        if (sp == null) {
+            Application.Storage.setValue("farAt", now);
+            return false;
+        }
+        if (legacy) {
+            Application.Properties.setValue("spotId", 0);
+            Application.Storage.setValue("seenId", 0);
+            Application.Storage.deleteValue("legacy");
         }
         setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
+        setSpotSource("auto");
+        Application.Storage.setValue("autoAt", now);
+        return true;
     }
 
     // Les donnees recues concernent-elles le spot actuel ? (anciennes versions : pas de coordonnees -> oui)
@@ -233,8 +300,9 @@ class WingFg {
         return h >= 23 || h < 5;
     }
 
-    function needsFetch(maxAge) {
-        var d = Application.Storage.getValue("wind");
+    // d : previsions deja lues par registerRefresh ; les relire ici en gardait deux copies en memoire
+    // (Instinct 3 Solar, 64 Ko : Out Of Memory au simulateur le 2026-12-13)
+    function needsFetch(d, maxAge) {
         if (!(d instanceof Dictionary) || d["f"] == null || d["t0"] == null) {
             return true;
         }
@@ -255,6 +323,21 @@ function setCurrentSpot(id, name, lat, lon) {
     Application.Storage.deleteValue("chk");
     Application.Storage.deleteValue("err");
     Application.Properties.setValue("runAt", 0);
+}
+
+// Aucun spot : ni choisi, ni trouve automatiquement (curId 0 avec des coordonnees : ancien spot personnalise)
+(:background)
+function spotMissing() as Boolean {
+    return bgProp("curId", -1) == 0 && bgProp("curLat", "").equals("");
+}
+
+// Origine du spot pour les statistiques : « choisi », « auto » ou « aucun »
+function setSpotSource(src as String) as Void {
+    try {
+        Application.Properties.setValue("spotSrc", src);
+    } catch (e) {
+        // propriete absente juste apres une mise a jour
+    }
 }
 
 // Dernier contact reussi avec Open-Meteo : donnees recues (f) ou controle « meme run » (chk)

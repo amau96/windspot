@@ -131,6 +131,9 @@ class WingFaceView extends WatchUi.WatchFace {
         if (Background.getTemporalEventRegisteredTime() == null) {
             new WingFg().registerRefresh();
         }
+        // pas encore de spot : la montre a peut-etre une position depuis
+        var f = new WingFg();
+        if (f.autoSpot()) { f.registerRefresh(); }
         WatchUi.requestUpdate();
     }
 
@@ -145,6 +148,10 @@ class WingFaceView extends WatchUi.WatchFace {
         testMode = (prop("testMode", false) == true);
         if (testMode) {
             buildTest();
+            return;
+        }
+        if (spotMissing()) {
+            vals = null;
             return;
         }
         var d = Application.Storage.getValue("wind");
@@ -212,11 +219,13 @@ class WingFaceView extends WatchUi.WatchFace {
         return 5;
     }
 
+    (:nomono)
     function windColor(t) {
         if (band(t) == 0) { return calmText; }
         return colors[band(t)];
     }
 
+    (:nomono)
     function knots(t) {
         return ((t + 5) / 10).toString() + " nd";
     }
@@ -255,7 +264,19 @@ class WingFaceView extends WatchUi.WatchFace {
         // veille allegee seulement sur AMOLED ; un ecran MIP (toujours allume) garde l'ecran complet
         if (mono) {
             drawMono(dc, clock, off, n);
-        } else if (inSleep && amoled) {
+        } else {
+            drawColor(dc, cx, cy, u, clock, off, n);
+        }
+    }
+
+    // Ecrans ronds en couleur. Tout leur dessin (annotation nomono) est exclu de l'Instinct 3 Solar,
+    // qui n'a que 64 Ko pour le code et les donnees
+    (:mono)
+    function drawColor(dc, cx, cy, u, clock, off, n) {}
+
+    (:nomono)
+    function drawColor(dc, cx, cy, u, clock, off, n) {
+        if (inSleep && amoled) {
             drawSleep(dc, cx, cy, u, clock, off, n);
         } else if (n == 0 && !lost) {
             // donnees perdues depuis plus de 5 jours (plus aucune heure a venir) : ecran « Pas de
@@ -281,6 +302,7 @@ class WingFaceView extends WatchUi.WatchFace {
         }
     }
 
+    (:nomono)
     function lerpColor(a, b, t) {
         var r = ((a >> 16) & 0xFF) + ((((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t).toNumber();
         var g = ((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t).toNumber();
@@ -294,12 +316,14 @@ class WingFaceView extends WatchUi.WatchFace {
     // MIP (64 couleurs) : pas de degrade possible, minutes en blanc comme les heures (cadrans Garmin d'origine)
     const MIN_MIP = 0x00FFFF;
 
+    (:nomono)
     function gradColor(t) {
         if (t < 0.5) { return lerpColor(GRAD[0], GRAD[1], t * 2); }
         return lerpColor(GRAD[1], GRAD[2], (t - 0.5) * 2);
     }
 
     // Texte en degrade horizontal, dessine par bandes verticales (clip), aligne a gauche sur x ; uni sur MIP
+    (:nomono)
     function drawGradientText(dc, x, y, font, txt) {
         if (!amoled) {
             dc.setColor(MIN_MIP, Graphics.COLOR_TRANSPARENT);
@@ -317,6 +341,7 @@ class WingFaceView extends WatchUi.WatchFace {
         dc.clearClip();
     }
 
+    (:nomono)
     function hourString(clock) {
         var h = clock.hour;
         if (!System.getDeviceSettings().is24Hour) {
@@ -327,6 +352,7 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Heure sur une ligne : heures pales, minutes en degrade
+    (:nomono)
     function drawTimeLine(dc, cx, y, font, clock) {
         var hs = hourString(clock) + ":";
         var ms = clock.min.format("%02d");
@@ -352,6 +378,13 @@ class WingFaceView extends WatchUi.WatchFace {
         return (t != null && !t.equals("")) ? t : dateString();
     }
 
+    // Petits ecrans, sans nom de spot sous la courbe : le spot trouve automatiquement prend la place
+    // de la date pendant une journee
+    (:nomono)
+    function mainDateText(dc, u) {
+        return (small && autoIsNew()) ? fitName(dc, prop("curName", "").toString(), (220 * u).toNumber()) : topDateText();
+    }
+
     function dateString() {
         var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         return DAYS[info.day_of_week - 1] + ". " + info.day.toString() + " " + MONTHS[info.month - 1];
@@ -360,6 +393,7 @@ class WingFaceView extends WatchUi.WatchFace {
     // Ligne du haut : donnees choisies, puis « MAJ 5h » si les donnees vent sont anciennes.
     // Si le tout ne tient pas dans le cercle a cette hauteur, on retire les dernieres donnees
     // (l'indicateur MAJ reste).
+    (:nomono)
     function drawTopLine(dc, cx, y, now) {
         var infos = infoTexts();
         var tail = "";
@@ -390,6 +424,7 @@ class WingFaceView extends WatchUi.WatchFace {
 
     // Anneau 24 h fixe pour aujourd'hui : minuit en haut, 6 h a droite, midi en bas, 18 h a gauche.
     // Heures passees eteintes, heures a venir colorees selon le vent.
+    (:nomono)
     function drawRing(dc, cx, cy, u, off, dim) {
         var size = vals.size();
         var h0 = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT).hour;
@@ -443,6 +478,7 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Reperes 0, 6, 12, 18 dans des pastilles noires posees sur l'anneau
+    (:nomono)
     function drawRingLabels(dc, cx, cy, u, r) {
         var labels = ["0", "6", "12", "18"];
         var rad = (11 * u).toNumber();
@@ -465,6 +501,7 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Trait de l'heure actuelle sur l'anneau 24 h
+    (:nomono)
     function drawNowTick(dc, cx, cy, u, clock) {
         var a = Math.toRadians((clock.hour + clock.min / 60.0) * 15.0);
         var sa = Math.sin(a);
@@ -478,6 +515,7 @@ class WingFaceView extends WatchUi.WatchFace {
         dc.setPenWidth(1);
     }
 
+    (:nomono)
     function drawMain(dc, cx, cy, u, clock, off, n) {
         var info = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT);
         var h0 = info.hour;
@@ -487,7 +525,7 @@ class WingFaceView extends WatchUi.WatchFace {
         drawNowTick(dc, cx, cy, u, clock);
 
         dc.setColor(cDate, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, cy - ((small ? 104 : 120) * u).toNumber(), Graphics.FONT_XTINY, topDateText(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(cx, cy - ((small ? 104 : 120) * u).toNumber(), Graphics.FONT_XTINY, mainDateText(dc, u), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         if (!small) {
             drawTopLine(dc, cx, cy - (94 * u).toNumber(), nowSec());
         }
@@ -509,6 +547,7 @@ class WingFaceView extends WatchUi.WatchFace {
     // Plus de prevision depuis LOST_AFTER : a la place du vent et de la courbe, depuis quand et quoi faire.
     // Sans code d'erreur, la requete n'est pas partie ou n'est pas revenue : le plus souvent
     // Garmin Connect est ferme ou endormi sur le telephone.
+    (:nomono)
     function drawLost(dc, cx, cy, u) {
         var yb = cy + ((tiny ? 104 : 98) * u).toNumber();
         var hl = dc.getFontHeight(fontLostLine);
@@ -537,6 +576,7 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Une ligne : vent actuel en couleur, puis « · max 8 à 15h » en petit gris, alignes sur la ligne de base
+    (:nomono)
     function drawWindLine(dc, cx, y, off, n, h0) {
         var cur = curVal;
         var curStr = knots(cur);
@@ -642,6 +682,7 @@ class WingFaceView extends WatchUi.WatchFace {
         return sunsetVal;
     }
 
+    (:nomono)
     function drawChart(dc, cx, cy, u, off, n, h0, dow0) {
         var x0 = cx - ((tiny ? 97 : 110) * u).toNumber();
         var wTot = ((tiny ? 195 : 220) * u).toNumber();
@@ -742,10 +783,10 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Nom du spot en petit sous le graphique, precede d'une epingle de localisation
+    (:nomono)
     function drawSpot(dc, cx, y, u) {
         if (small) { return; }
         var name = prop("curName", "");
-        if (name == null || name.toString().equals("")) { name = prop("spotName", ""); }
         if (name == null || name.toString().equals("")) { return; }
         var pin = (10 * u).toNumber();
         var gap = (4 * u).toNumber();
@@ -790,6 +831,7 @@ class WingFaceView extends WatchUi.WatchFace {
 
     // Ecran sans donnees : meme mise en page que l'ecran principal (anneau vide, date, heure),
     // le message de chargement prend la place de la ligne vent et de la courbe
+    (:nomono)
     function drawLoadingScreen(dc, cx, cy, u, clock) {
         var r = (164 * u).toNumber();
         dc.setPenWidth((8 * u).toNumber());
@@ -808,11 +850,48 @@ class WingFaceView extends WatchUi.WatchFace {
             drawTopLine(dc, cx, cy - (94 * u).toNumber(), nowSec());
         }
         drawTimeLine(dc, cx, cy - (26 * u).toNumber(), fontMid, clock);
-        drawLoading(dc, cx, cy + (44 * u).toNumber());
+        if (spotMissing()) {
+            drawNoSpot(dc, cx, cy, u);
+        } else {
+            drawLoading(dc, cx, cy + (44 * u).toNumber());
+        }
+    }
+
+    // Aucun spot choisi et pas de position : comment choisir, a la place du vent et de la courbe
+    (:nomono)
+    function drawNoSpot(dc, cx, cy, u) {
+        var lines = chooseSteps();
+        var hl = dc.getFontHeight(fontLostLine);
+        var y = cy + (44 * u).toNumber();
+        dc.setColor(cInfo, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, y, fontLostTitle, "Choisis ton spot", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        y += (dc.getFontHeight(fontLostTitle) - hl) / 2;
+        dc.setColor(cSoft2, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < lines.size(); i++) {
+            y += hl;
+            dc.drawText(cx, y, fontLostLine, lines[i], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    // Menu de spot sur la montre ? Par modele (fichiers jungle) et non par version d'API : le
+    // Forerunner 645 Music et la vivoactive 3 Music sont en 3.2 mais ne l'ont pas
+    (:spotmenu)
+    function hasSpotMenu() as Boolean { return true; }
+    (:nospotmenu)
+    function hasSpotMenu() as Boolean { return false; }
+
+    // Marche a suivre selon la montre : menu du cadran ouvert par UP ou par un appui long
+    // sur l'ecran, sinon reglages du telephone
+    (:nomono)
+    function chooseSteps() as Array {
+        if (!hasSpotMenu()) { return ["sur ton tél. :", "app Connect IQ"]; }
+        var up = (System.getDeviceSettings().inputButtons & System.BUTTON_INPUT_UP) != 0;
+        return [up ? "maintiens UP" : "appui long écran", "puis Personnaliser"];
     }
 
     // Pas encore de donnees (premier lancement ou changement de spot) : la prevision arrive
     // a la prochaine requete d'arriere-plan, au plus tot 5 min apres la precedente
+    (:nomono)
     function drawLoading(dc, cx, y) {
         var u = dc.getWidth() / 340.0;
         var hx = dc.getFontHeight(fontLoad);
@@ -850,6 +929,7 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Dernier reveil du service reste sans reponse depuis plus d'une minute (un service dure 30 s au plus)
+    (:nomono)
     function noReply() {
         var last = Background.getLastTemporalEventTime();
         if (last == null) { return false; }
@@ -933,9 +1013,10 @@ class WingFaceView extends WatchUi.WatchFace {
         var yb = h - 38;
         var top = yT + hT / 2 + 2;
         if (n == 0 || lost) {
-            var title = (n == 0 && !lost) ? "Chargement…" : "Pas de prévision";
+            var none = spotMissing();
+            var title = none ? "Choisis ton spot" : ((n == 0 && !lost) ? "Chargement…" : "Pas de prévision");
             // « ouvre Garmin Connect » fait 161 px : trop large
-            var line = (n == 0 && !lost) ? "téléphone à côté" : "Garmin Connect ?";
+            var line = none ? "maintiens UP" : ((n == 0 && !lost) ? "téléphone à côté" : "Garmin Connect ?");
             dc.drawText(cx, (top + yb) / 2 - hx / 2, fx, title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.drawText(cx, (top + yb) / 2 + hx / 2, fx, line, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
@@ -943,7 +1024,6 @@ class WingFaceView extends WatchUi.WatchFace {
         }
         // nom du spot, raccourci a la largeur du bas de l'octogone (fitName : partie apres « - »...)
         var name = prop("curName", "");
-        if (name == null || name.toString().equals("")) { name = prop("spotName", ""); }
         if (name != null && !name.toString().equals("")) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, yb + 25, fontLabel, fitName(dc, name.toString(), w - 80), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -1021,6 +1101,7 @@ class WingFaceView extends WatchUi.WatchFace {
     }
 
     // Veille (always-on) : peu de pixels allumes, decalage leger anti marquage
+    (:nomono)
     function drawSleep(dc, cx, cy, u, clock, off, n) {
         var ox = ((clock.min % 5) - 2) * 2;
         var oy = (((clock.min / 5) % 5) - 2) * 2;

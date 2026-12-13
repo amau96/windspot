@@ -30,3 +30,4 @@ function spotGroupResource(n as Number) as ResourceId {
 }
 
 const SPOT_GROUP_COUNT = 20;
+const SPOT_COUNT = 301;  // plus grand numero de spot (certains sont retires)
