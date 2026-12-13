@@ -35,7 +35,7 @@ PAGE = 10000
 # nom court -> nom dans l'API (parametres envoyes par WingService.mc)
 DIM = {"date": "date", "evenement": "eventName"}
 DIM.update({k: "customEvent:" + v for k, v in {
-    "montre": "model", "version": "app_version", "spot": "spot", "attente": "queued",
+    "montre": "model", "version": "app_version", "spot": "spot", "origine": "spot_src", "attente": "queued",
     "code": "code", "modeles": "models", "retard": "delay_h", "duree": "dur_s"}.items()})
 
 
@@ -151,6 +151,8 @@ def installs(auth, args):
 
 
 def spots(auth, args):
+    # origine : auto (le plus proche), choisi, aucun ; envoyee depuis la 1.0.25
+    table(auth, args, "Origine du spot", ["origine", "version"], ["daily_active"])
     table(auth, args, "Spots par montre", ["spot", "montre", "version"], ["daily_active"])
     table(auth, args, "Changements de spot", ["date", "spot", "montre", "version"], ["spot_change"], reverse=True)
 
