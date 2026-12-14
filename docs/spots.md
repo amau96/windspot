@@ -1,5 +1,6 @@
 ---
 title: Windspot – Numéros des spots
+description: "Liste des 482 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots

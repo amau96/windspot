@@ -4,6 +4,7 @@
   python3 data/build_site.py
 
 Les nombres de spots viennent de data/spots_tree.json, celui des montres de manifest-public.xml."""
+import datetime
 import hashlib
 import html
 import json
@@ -323,12 +324,34 @@ gtag('js', new Date());
 </script>
 """
 
+# Fiche pour les moteurs de recherche (JSON-LD) : description, fonctions, mots-cles
+LD = {
+    "fr": (f"Cadran gratuit pour montre Garmin qui affiche le vent de ton spot : force en nœuds, direction et prévisions à 5 jours. Pour le wingfoil (wing), le kitesurf et la planche à voile (windsurf), sur {SPOTS} spots en France.",
+           ["Vent actuel en nœuds avec sa direction", "Vent maximum de la journée et son heure", "Prévisions de vent sur 5 jours",
+            "Vent heure par heure autour du cadran", f"{SPOTS} spots en France, le plus proche choisi automatiquement",
+            "Modèles météo AROME HD, ARPEGE et ICON", f"{WATCHES} modèles de montres Garmin compatibles"],
+           "Garmin, Connect IQ, cadran, vent, prévisions de vent, wingfoil, wing, kitesurf, planche à voile, windsurf"),
+    "en": (f"Free watch face for Garmin watches showing the wind at your spot: speed in knots, direction and a 5-day forecast. For wing foiling, kitesurfing and windsurfing, with {SPOTS} spots in France.",
+           ["Current wind in knots with its direction", "Day's maximum wind and when it comes", "5-day wind forecast",
+            "Hour-by-hour wind around the dial", f"{SPOTS} spots in France, nearest one picked automatically",
+            "AROME HD, ARPEGE and ICON weather models", f"{WATCHES} compatible Garmin watch models"],
+           "Garmin, Connect IQ, watch face, wind, wind forecast, wing foil, wingfoil, kitesurfing, windsurfing"),
+}
+
+
 def page(t):
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Windspot", "url": t["url"],
-          "description": t["desc"], "applicationCategory": "SportsApplication", "operatingSystem": "Garmin Connect IQ",
+          "description": LD[t["lang"]][0], "featureList": LD[t["lang"]][1], "keywords": LD[t["lang"]][2],
+          "screenshot": [SITE + "img/" + f for f, _, _ in t["shots"]], "applicationCategory": "SportsApplication", "operatingSystem": "Garmin Connect IQ",
           "image": SITE + "img/windspot.png", "installUrl": t["store"], "inLanguage": "fr",
           "sameAs": ["https://apps.garmin.com/" + APP, "https://github.com/amau96/windspot"],
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}
+    ld["author"] = {"@type": "Person", "name": "Amau96", "url": "https://github.com/amau96"}
+    plain = lambda x: html.unescape(re.sub(r"<[^>]+>", "", x)).strip()
+    # memes questions que la FAQ visible, sans les liens
+    ld_faq = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": t["lang"],
+              "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+                             for q, a in t["faq"]]}
     faq = "".join(f"<div><h3>{q}</h3><p>{a}</p></div>" for q, a in t["faq"])
     shots = "".join(f'<figure><img src="{t["up"]}img/{f}" width="400" height="400" loading="lazy" alt="{html.escape(a)}"><figcaption>{c}</figcaption></figure>'
                     for f, a, c in t["shots"])
@@ -353,8 +376,12 @@ def page(t):
 <meta property="og:description" content="{html.escape(t["desc"])}">
 <meta property="og:url" content="{t["url"]}">
 <meta property="og:image" content="{SITE}img/windspot.png">
+<meta property="og:site_name" content="Windspot">
+<meta property="og:locale" content="{"fr_FR" if t["lang"] == "fr" else "en_US"}">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="{t["up"]}img/windspot.png">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ld_faq, ensure_ascii=False)}</script>
 <style>
 :root{{color-scheme:light;--deep:#073f53;--ink:#0c2a35;--sand:#fff;--kite:#d9431c}}
 *{{box-sizing:border-box;min-width:0}}
@@ -516,7 +543,19 @@ if __name__ == "__main__":
     for t, f in ((FR, "index.html"), (EN, "en/index.html")):
         open(path("docs", f), "w", encoding="utf-8").write(page(t))
     open(path("docs", "contour.js"), "w").write(contour())
-    urls = "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in ("", "en/", "spots.html", "privacy.html"))
+    today = datetime.date.today().isoformat()
+    alt = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{u}"/>' for l, u in (("fr", ""), ("en", "en/")))
+    urls = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod>{alt if u in ('', 'en/') else ''}</url>"
+                   for u in ("", "en/", "spots.html", "privacy.html"))
     open(path("docs", "sitemap.xml"), "w").write(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n')
+    # resume en texte brut pour les assistants IA (llmstxt.org)
+    qa = "\n\n".join(f"### {q}\n{html.unescape(re.sub(r'<[^>]+>', '', a))}" for q, a in EN["faq"])
+    open(path("docs", "llms.txt"), "w", encoding="utf-8").write(
+        f"# Windspot\n\n> {LD['en'][0]}\n\n"
+        "Windspot is a free Garmin Connect IQ watch face. The words shown on the watch are in French.\n\n"
+        "## Features\n" + "".join(f"- {x}\n" for x in LD["en"][1]) +
+        f"\n## Links\n- [Website (French)]({SITE})\n- [Website (English)]({SITE}en/)\n- [Install on the Connect IQ Store]({EN['store']})\n"
+        f"- [List of spots]({SITE}spots.html)\n- [Source code](https://github.com/amau96/windspot)\n\n## Questions\n\n{qa}\n")
     print(f"docs/ : accueil FR et EN, {SPOTS} spots, {WATCHES} montres")

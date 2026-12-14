@@ -1,0 +1,56 @@
+# Windspot
+
+> Free watch face for Garmin watches showing the wind at your spot: speed in knots, direction and a 5-day forecast. For wing foiling, kitesurfing and windsurfing, with 482 spots in France.
+
+Windspot is a free Garmin Connect IQ watch face. The words shown on the watch are in French.
+
+## Features
+- Current wind in knots with its direction
+- Day's maximum wind and when it comes
+- 5-day wind forecast
+- Hour-by-hour wind around the dial
+- 482 spots in France, nearest one picked automatically
+- AROME HD, ARPEGE and ICON weather models
+- 118 compatible Garmin watch models
+
+## Links
+- [Website (French)](https://amau96.github.io/windspot/)
+- [Website (English)](https://amau96.github.io/windspot/en/)
+- [Install on the Connect IQ Store](https://apps.garmin.com/en-US/apps/07953a53-9d49-4644-853b-a61e9815b791)
+- [List of spots](https://amau96.github.io/windspot/spots.html)
+- [Source code](https://github.com/amau96/windspot)
+
+## Questions
+
+### Where do the forecasts come from?
+From Météo-France's AROME HD and ARPEGE models and the German weather service's ICON model, combined hour by hour and received through Open-Meteo.
+
+### Do I need my phone?
+Yes, to receive new forecasts: the watch goes through the Garmin Connect app. Forecasts already received stay on screen without it.
+
+### No forecast showing?
+Open Garmin Connect on your phone. On Android, also set its battery usage to “Unrestricted” so it isn't closed in the background.
+
+### Is the watch face in English?
+Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm.
+
+### How do I change spot?
+On the watch or in the Connect IQ app, depending on the model. See the steps
+
+### Is my location sent anywhere?
+No. It is compared with the list of spots on the watch, and is neither stored nor sent. Privacy
+
+### Does it work outside France?
+Not yet: all spots are in mainland France and Corsica.
+
+### Which Garmin app is there for wing foiling?
+Windspot is a watch face showing the wind at your spot without opening any app: current wind, the day's maximum and a 5-day forecast. It works for kitesurfing and windsurfing too.
+
+### How do I see the wind in knots on a Garmin watch?
+Install Windspot from the Connect IQ Store and select it as your watch face: wind is shown in knots, with nothing to set up.
+
+### Is there a free Garmin watch face for kitesurfing?
+Yes, Windspot is free, with no account or subscription.
+
+### How do I get AROME forecasts on a Garmin fēnix?
+Windspot uses Météo-France's AROME HD model, extended with ARPEGE and ICON beyond its range. The compatible fēnix models are listed on the Connect IQ Store page.

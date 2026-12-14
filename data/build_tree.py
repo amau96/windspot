@@ -306,7 +306,8 @@ def thin(flat, size):
 def write_numbers_page(labels, flat):
     """Page publique : numero de chaque spot, pour le champ « Numero du spot » du telephone."""
     names = {nd[3]: nd[0] for nd in flat}
-    md = ["---", "title: Windspot – Numéros des spots", "---", "", "# Windspot – Numéros des spots", "",
+    md = ["---", "title: Windspot – Numéros des spots",
+          f'description: "Liste des {len(labels)} spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."', "---", "", "# Windspot – Numéros des spots", "",
           "Pour les montres sans menu de spot (fēnix 5, Forerunner 645 et 935, vívoactive 3, D2 Delta, Descent Mk1…) :",
           "dans l'app **Connect IQ** du téléphone, ouvre **Windspot › Paramètres**, choisis ton spot dans la liste",
           "ou tape son numéro dans **Numéro du spot**.", "", "| Numéro | Spot | Zone |", "|---|---|---|"]
