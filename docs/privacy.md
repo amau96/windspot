@@ -28,6 +28,10 @@ Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d
 
 Ces données servent uniquement à savoir combien de montres utilisent Windspot et à améliorer l'application. Elles ne sont ni vendues ni partagées, et sont conservées selon la durée de conservation de Google Analytics (2 mois pour les données détaillées).
 
+## Ce site web
+
+Ce site utilise Google Analytics pour compter ses visites. Des cookies peuvent être déposés dès ton arrivée. Google reçoit l'adresse IP de la connexion, le type d'appareil et les pages vues.
+
 ## Contact
 
 amau96@gmail.com
@@ -59,6 +63,10 @@ Once a day, as well as on install, on update and when the spot is changed, if th
 - if no spot was found, the reason: no known location, or the distance to the nearest spot in broad ranges (150 to 300 km, 300 to 1000 km, over 1000 km).
 
 This data is only used to know how many watches use Windspot and to improve the app. It is neither sold nor shared, and is kept according to Google Analytics data retention (2 months for detailed data).
+
+## This website
+
+This website uses Google Analytics to count its visits. Cookies may be set as soon as you arrive. Google receives the connection's IP address, your device type and the pages viewed.
 
 ## Contact
 

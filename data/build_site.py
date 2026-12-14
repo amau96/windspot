@@ -301,6 +301,16 @@ svg.addEventListener("keydown",function(e){var a=e.target.closest(".tag");if(a&&
 </script>"""
 
 
+
+TRACKER = """
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PDPX7L2J"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+</script>
+"""
+
 def page(t):
     ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Windspot", "url": t["url"],
           "description": t["desc"], "applicationCategory": "SportsApplication", "operatingSystem": "Garmin Connect IQ",
@@ -392,6 +402,7 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 </main>
 <footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p><p>{t["map_credit"]}</p></div></footer>
 {SCRIPT}
+{TRACKER}
 </body>
 </html>
 '''
