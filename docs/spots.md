@@ -441,13 +441,54 @@ ou tape son numéro dans **Numéro du spot**.
 | 289 | Saint-Julien-du-Verdon | 04 |
 | 290 | Boscodon | 05 |
 | 291 | Plan d'eau d'Embrun | 05 |
+| 443 | Serre-Ponçon - Savines | 05 |
+| 444 | Lac de Montbel | 09 |
+| 445 | Orient - Géraudot | 10 |
+| 446 | Orient - Lusigny | 10 |
+| 447 | Orient - Mesnil-Saint-Père | 10 |
+| 448 | La Ganguise | 11 |
+| 449 | Pareloup | 12 |
+| 450 | Saint-Point - Les Grangettes | 25 |
+| 451 | Saint-Point - Plage de Chaon | 25 |
+| 452 | Lac de la Ramée | 31 |
+| 453 | Thoux Saint-Cricq | 32 |
+| 454 | Lac de Laffrey | 38 |
+| 455 | Monteynard - Treffort | 38 |
+| 456 | Lac de Chalain | 39 |
+| 457 | Lac de Clairvaux | 39 |
+| 458 | Lac des Rousses | 39 |
+| 459 | Vouglans - Bellecin | 39 |
+| 460 | Naussac | 48 |
+| 461 | Der - Giffaumont | 51 |
+| 462 | Der - Nuisement | 51 |
+| 463 | Lac de Madine | 55 |
+| 464 | Gondrexange | 57 |
+| 465 | Lac des Settons | 58 |
+| 466 | Lauterbourg | 67 |
+| 467 | Plobsheim | 67 |
+| 468 | Aspach-le-Haut | 68 |
+| 469 | Miribel-Jonage | 69 |
+| 470 | Mâcon - La Saône | 71 |
+| 471 | Bourget - Camping du Bourget | 73 |
+| 472 | Bourget - Cap des Séselets | 73 |
+| 473 | Bourget - Lido d'Aix | 73 |
+| 474 | Annecy - Doussard | 74 |
+| 475 | Annecy - Petit Port | 74 |
+| 476 | Annecy - Saint-Jorioz | 74 |
+| 477 | Annecy - Sevrier | 74 |
 | 292 | Lac d'Anterne | 74 |
+| 478 | Léman - Excenevex | 74 |
+| 479 | Léman - Pointe de Messery | 74 |
 | 293 | Lac de Saint-Croix - Les Salles | 83 |
 | 294 | Lac de Sainte-Croix | 83 |
 | 295 | Lac de Sainte-Croix - Bauduen | 83 |
+| 480 | Vassivière - Auphelle | 87 |
+| 481 | Cergy - Les Étangs | Région parisienne |
+| 482 | Cergy - Milards Corner | Région parisienne |
 | 296 | Créteil | Région parisienne |
 | 297 | Ecluzelles | Région parisienne |
 | 298 | Jablines | Région parisienne |
 | 299 | Léry-Poses | Région parisienne |
 | 300 | Moisson-Lavacourt | Région parisienne |
+| 483 | Saint-Quentin-en-Yvelines | Région parisienne |
 | 301 | Vaires-sur-Marne | Région parisienne |
