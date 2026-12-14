@@ -68,7 +68,7 @@ Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settin
 - Mise à jour depuis la 1.0.24 ou avant : Mazerolles (ancien défaut) est gardé si la montre en est à moins
   de 25 km ou s'il a été choisi au menu de la montre, sinon remplacé par le spot le plus proche.
 - Sur la montre (API 3.2 et plus, Forerunner 970 compris) : maintenir UP > Windspot > Personnaliser :
-  Récents, Près de moi, Façade > Département > Secteur > Spot.
+  Récents, Automatique, Près de moi, Façade > Département > Secteur > Spot.
 - Sur le téléphone : réglage « Spot » dans l'app Connect IQ (version Store/bêta uniquement).
 - Le spot effectif est recopié dans les propriétés internes `curName/curLat/curLon`, lues par le service.
 

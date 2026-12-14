@@ -4,7 +4,7 @@ import Toybox.Math;
 import Toybox.WatchUi;
 
 // Menu de choix du spot sur la montre (reglages du cadran) :
-// Recents / Pres de moi / Facade > Departement > (Secteur) > Spot.
+// Recents / Automatique / Pres de moi / Facade > Departement > (Secteur) > Spot.
 // Les listes de spots sont des ressources JSON (une par departement), chargees a l'ouverture.
 
 const MAX_RECENT = 3;
@@ -18,6 +18,7 @@ enum {
     ENTRY_FACADE,   // donnees : [[departement, numero], ...]
     ENTRY_RECENT,   // donnees : liste de spots recents
     ENTRY_NEAR,     // donnees : position [lat, lon]
+    ENTRY_AUTO,     // retour au choix automatique, sans donnees
     ENTRY_DATA      // menu « Donnees affichees » (montres sans editeur natif)
 }
 
@@ -31,6 +32,9 @@ function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
     }
     var here = lastPosition();
     if (here != null) {
+        // seul moyen d'y revenir sur les montres sans liste des spots dans les reglages du telephone
+        var auto = Application.Properties.getValue("spotId") == 0;
+        entries.add(["Automatique", auto ? "Activé" : "Le plus proche", ENTRY_AUTO, null]);
         entries.add(["Près de moi", "10 spots les plus proches", ENTRY_NEAR, here]);
     }
     var index = WatchUi.loadResource(Rez.JsonData.SpotIndex) as Array;
@@ -169,6 +173,23 @@ function chooseSpot(sp as Array) as Void {
     WatchUi.requestUpdate();
 }
 
+// Retour au choix automatique : le spot le plus proche tout de suite, puis il suit la montre
+function chooseAuto() as Void {
+    var cur = Application.Properties.getValue("curId");
+    if (Application.Properties.getValue("spotId") == 0 && cur != null && cur > 0
+            && Application.Storage.getValue("legacy") != true) {
+        return;
+    }
+    Application.Properties.setValue("spotId", 0);
+    Application.Storage.setValue("autoInit", true);
+    Application.Storage.setValue("seenId", -1);     // force resolveSpot a relire spotId
+    var f = new WingFg();
+    f.resolveSpot();
+    f.autoSpot();
+    f.registerRefresh();
+    WatchUi.requestUpdate();
+}
+
 class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
     var entries as Array;
     var depth as Number;
@@ -184,8 +205,12 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
         var kind = e[2];
         var title = e[0] as String;
         var sub = null;
-        if (kind == ENTRY_SPOT) {
-            chooseSpot(e[3] as Array);
+        if (kind == ENTRY_SPOT || kind == ENTRY_AUTO) {
+            if (kind == ENTRY_AUTO) {
+                chooseAuto();
+            } else {
+                chooseSpot(e[3] as Array);
+            }
             for (var i = 0; i < depth; i++) {
                 WatchUi.popView(WatchUi.SLIDE_RIGHT);
             }
