@@ -268,7 +268,10 @@ class WingFg {
         var far = Application.Storage.getValue("farAt");
         if (far != null && now >= far && now - far < 3600) { return false; }
         var here = lastPosition();
-        if (here == null) { return false; }
+        if (here == null) {
+            if (spotMissing()) { setSpotSource("aucun : pas de position"); }
+            return false;
+        }
         if (legacy && distanceKm(here, DEFAULT_LAT, DEFAULT_LON) <= KEEP_KM) {
             Application.Storage.deleteValue("legacy");
             return false;
@@ -281,8 +284,18 @@ class WingFg {
             return false;
         }
         var sp = nearestSpot(here);
-        if (sp == null || (lat != null && lon != null && distanceKm([lat, lon],
-                (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat()) <= MOVE_KM)) {
+        var km = (sp == null) ? null : distanceKm(here, (sp[1] as Number or Float).toFloat(),
+                (sp[2] as Number or Float).toFloat());
+        if (km == null || km > AUTO_KM) {
+            // pour les statistiques : de combien la montre est hors de la zone couverte, par tranche
+            if (km != null && spotMissing()) {
+                setSpotSource("aucun : " + (km <= 300 ? "150-300 km" : (km <= 1000 ? "300-1000 km" : "plus de 1000 km")));
+            }
+            Application.Storage.setValue("farAt", now);
+            return false;
+        }
+        if (lat != null && lon != null && distanceKm([lat, lon],
+                (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat()) <= MOVE_KM) {
             Application.Storage.setValue("farAt", now);
             return false;
         }
@@ -345,7 +358,8 @@ function spotMissing() as Boolean {
 }
 
 // Origine du spot pour les statistiques : « choisi », « auto » (premier choix),
-// « suivi » (la montre a voyage, le spot a change tout seul) ou « aucun »
+// « suivi » (la montre a voyage, le spot a change tout seul) ou « aucun », suivi de la raison quand le
+// choix automatique n'a rien donne (pas de position, ou distance du spot le plus proche par tranche)
 function setSpotSource(src as String) as Void {
     try {
         Application.Properties.setValue("spotSrc", src);

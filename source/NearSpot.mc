@@ -57,7 +57,7 @@ function validPosition(loc) as Array? {
     return d;
 }
 
-// Spot le plus proche [nom, lat, lon, numero], ou null au-dela de AUTO_KM. Distances comparees au
+// Spot le plus proche [nom, lat, lon, numero], quelle que soit la distance. Distances comparees au
 // carre, en degres de latitude : un seul cosinus, la recherche tient dans le temps de calcul permis
 function nearestSpot(here as Array) as Array? {
     var best = [null, 1000000.0];
@@ -65,10 +65,7 @@ function nearestSpot(here as Array) as Array? {
     for (var n = 0; n < SPOT_GROUP_COUNT; n++) {
         nearestIn(WatchUi.loadResource(spotGroupResource(n)) as Array, here, k, best);
     }
-    var sp = best[0] as Array?;
-    if (sp == null) { return null; }
-    var d = distanceKm(here, (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat());
-    return d <= AUTO_KM ? sp : null;
+    return best[0] as Array?;
 }
 
 function nearestIn(items as Array, here as Array, k, best as Array) as Void {

@@ -4,7 +4,7 @@ title: Windspot – Confidentialité / Privacy
 
 # Windspot – Confidentialité
 
-*Dernière mise à jour : 13 décembre 2026*
+*Dernière mise à jour : 14 décembre 2026*
 
 Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune donnée personnelle** : ni nom, ni adresse e-mail, ni position GPS, ni donnée de santé ou d'activité.
 
@@ -23,7 +23,8 @@ Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d
 - un identifiant anonyme fourni par Garmin, propre à l'application sur cette montre (il ne permet pas d'identifier la personne) ;
 - le modèle de montre ;
 - la version de l'application (et la précédente lors d'une mise à jour) ;
-- le nom du spot, et s'il a été choisi à la main, automatiquement, ou changé automatiquement après un déplacement.
+- le nom du spot, et s'il a été choisi à la main, automatiquement, ou changé automatiquement après un déplacement ;
+- si aucun spot n'a été trouvé, la raison : pas de position connue, ou la distance du spot le plus proche par grande tranche (150 à 300 km, 300 à 1000 km, plus de 1000 km).
 
 Ces données servent uniquement à savoir combien de montres utilisent Windspot et à améliorer l'application. Elles ne sont ni vendues ni partagées, et sont conservées selon la durée de conservation de Google Analytics (2 mois pour les données détaillées).
 
@@ -35,7 +36,7 @@ amau96@gmail.com
 
 # Windspot – Privacy
 
-*Last updated: December 13, 2026*
+*Last updated: December 14, 2026*
 
 Windspot is a Garmin wind forecast watch face. It collects **no personal data**: no name, no email address, no GPS location, no health or activity data.
 
@@ -54,7 +55,8 @@ Once a day, as well as on install, on update and when the spot is changed, if th
 - an anonymous identifier provided by Garmin, specific to the app on this watch (it does not identify the person);
 - the watch model;
 - the app version (and the previous one on update);
-- the name of the spot, and whether it was chosen manually, automatically, or changed automatically after the watch moved.
+- the name of the spot, and whether it was chosen manually, automatically, or changed automatically after the watch moved;
+- if no spot was found, the reason: no known location, or the distance to the nearest spot in broad ranges (150 to 300 km, 300 to 1000 km, over 1000 km).
 
 This data is only used to know how many watches use Windspot and to improve the app. It is neither sold nor shared, and is kept according to Google Analytics data retention (2 months for detailed data).
 

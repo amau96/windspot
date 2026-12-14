@@ -151,7 +151,7 @@ def installs(auth, args):
 
 
 def spots(auth, args):
-    # origine : auto (le plus proche), suivi (a suivi la montre, 1.0.26), choisi, aucun ; envoyee depuis la 1.0.25
+    # origine : auto (le plus proche), suivi (a suivi la montre, 1.0.26), choisi, aucun (+ raison : pas de position ou distance, 1.0.30) ; envoyee depuis la 1.0.25
     table(auth, args, "Origine du spot", ["origine", "version"], ["daily_active"])
     table(auth, args, "Spots par montre", ["spot", "montre", "version"], ["daily_active"])
     table(auth, args, "Changements de spot", ["date", "origine", "spot", "montre", "version"], ["spot_change"], reverse=True)
