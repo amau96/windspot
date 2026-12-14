@@ -126,23 +126,63 @@ def xy(lon, lat):
 ROWS = sorted(((count(g), n) for n, g in TREE.items()), reverse=True)
 
 
-def view(pts):
+def view(pts, least=0):
     """Cadre carre autour d'une cote, avec une marge."""
     xs, ys = zip(*pts)
-    side = max(max(xs) - min(xs), max(ys) - min(ys)) * 1.14 + 24
+    side = max(max(max(xs) - min(xs), max(ys) - min(ys)) * 1.14 + 24, least)
     return "%.0f %.0f %.0f %.0f" % ((min(xs) + max(xs) - side) / 2, (min(ys) + max(ys) - side) / 2, side, side)
 
 
+# Zones cliquables de la carte, dans l'ordre de t["zones"], avec la place de leur etiquette (lon, lat) :
+# Manche, Bretagne, Atlantique, Mediterranee ouest, Mediterranee est, Corse, lacs
+ZONES = [(0.0, 50.15), (-3.6, 46.85), (-3.1, 45.0), (3.7, 42.55), (6.5, 42.45), (7.6, 41.6), (2.3, 46.7)]
+LAKES = len(ZONES) - 1
+
+
+def zone(coast, department):
+    code = department.rsplit("(", 1)[-1].rstrip(")")
+    if coast == "Lacs":
+        return LAKES
+    if code in ("2A", "2B"):
+        return 5
+    if code in ("22", "29", "35", "56"):
+        return 1
+    if coast == "Manche":
+        return 0
+    if coast == "Atlantique":
+        return 2
+    return 4 if code in ("83", "06") else 3
+
+
 def carte(t):
-    """Tous les spots sur le contour de data/france.py. Un trait de longueur nulle par spot : sa taille ne change pas au zoom."""
+    """Tous les spots sur le contour de data/france.py. Un trait de longueur nulle par spot : sa taille ne change pas au zoom.
+    Les zones du littoral sont un halo autour de leurs spots, les lacs l'interieur des terres."""
     land = "".join("M" + "L".join("%g %g" % xy(*p) for p in ring) + "Z" for ring in france.rings())
-    dots, data = "", []
-    for _, name in ROWS:
-        pts = [(*xy(s[2], s[1]), s[0]) for s in leaves(TREE[name])]
-        dots += '<path class="dots" d="%s"/>' % "".join("M%g %gh0" % p[:2] for p in pts)
-        data.append({"v": view([p[:2] for p in pts]), "s": pts})
-    js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f"""<div class="map"><svg viewBox="-5 -5 730 710" role="img" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{dots}<path class="on" d=""/></svg><output hidden></output></div><script type="application/json" id="spots-data">{js}</script>"""
+    dots, groups, coast_views, names, dep_views = "", [], [], [], []
+    spots = [[] for _ in ZONES]
+    for i, (_, name) in enumerate(ROWS):
+        coast_points = []
+        for dep in TREE[name][1]:
+            z = zone(name, dep[0])
+            pts = [(*xy(x[2], x[1]), x[0]) for x in leaves(dep)]
+            dots += '<path class="dots" d="%s"/>' % "".join("M%g %gh0" % p[:2] for p in pts)
+            groups.append({"c": i, "z": z, "d": len(names), "s": pts})
+            names.append(dep[0])
+            dep_views.append(view([p[:2] for p in pts], 60))
+            spots[z] += pts
+            coast_points += pts
+        coast_views.append(view([p[:2] for p in coast_points]))
+    halos = "".join('<path class="zone" data-z="%d" d="%s"/>' % (z, "".join("M%g %gh0" % p[:2] for p in pts))
+                    for z, pts in enumerate(spots[:LAKES]))
+    tags = ""
+    for z, (lon, lat) in enumerate(ZONES):
+        x, y = xy(lon, lat)
+        w = len(t["zones"][z]) * 11
+        tags += '<g class="tag" data-z="%d" tabindex="0" role="button"><path d="M%g %gh%d"/><text x="%g" y="%g">%s</text></g>' % (
+            z, x - w / 2, y, w, x, y, t["zones"][z])
+    js = json.dumps({"g": groups, "n": names, "d": dep_views, "c": coast_views, "z": [view([p[:2] for p in pts]) for pts in spots]},
+                    ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"""<div class="map"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
 
 
 def coasts(t):
@@ -158,23 +198,59 @@ SCRIPT = """<script>
 (function(){
 var D=JSON.parse(document.getElementById("spots-data").textContent),box=document.querySelector(".map"),svg=box.querySelector("svg"),
 dots=svg.querySelectorAll(".dots"),on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
-full=svg.getAttribute("viewBox"),cur=full.split(" ").map(Number),sel=-1,run=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+areas=svg.querySelectorAll("[data-z]"),back=box.querySelector(".back"),list=box.querySelector(".names"),
+full=svg.getAttribute("viewBox"),cur=full.split(" ").map(Number),sel=null,run=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function hide(){tip.hidden=true;on.setAttribute("d","")}
 function go(v){var a=cur.slice(),b=v.split(" ").map(Number),t0=performance.now(),id=++run;
 (function f(t){if(id!==run)return;var k=calm?1:Math.min(1,Math.max(0,(t-t0)/450)),e=1-Math.pow(1-k,3);cur=a.map(function(x,i){return x+(b[i]-x)*e});
 svg.setAttribute("viewBox",cur.join(" "));if(k<1)requestAnimationFrame(f)})(t0)}
-function pick(i){sel=i===sel?-1:i;hide();btn.forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.c===sel)});
-dots.forEach(function(d,k){d.classList.toggle("off",sel>=0&&k!==sel)});go(sel<0?full:D[sel].v);
-if(box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
-btn.forEach(function(b){b.addEventListener("click",function(){pick(+b.dataset.c)})});
-function near(e){var m=svg.getScreenCTM(),r=box.getBoundingClientRect(),best=e.pointerType==="touch"?30:18,hit=null;
-D.forEach(function(c,k){if(sel>=0&&k!==sel)return;c.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;hit=s}})});
-if(!hit)return hide();
-on.setAttribute("d","M"+hit[0]+" "+hit[1]+"h0");tip.textContent=hit[2];tip.hidden=false;
-var x=m.a*hit[0]+m.e-r.left,y=m.d*hit[1]+m.f-r.top,w=tip.offsetWidth,h=tip.offsetHeight;
+function shown(g){return !sel||g[sel.k]===sel.i}
+// Trois niveaux : la France, une cote ("c", boutons de la liste) ou une zone ("z", carte), un departement ("d")
+function label(v){return v.k==="c"?btn[v.i].querySelector("span").textContent:svg.querySelector(".tag[data-z='"+v.i+"']").textContent}
+function mark(x,y){on.setAttribute("d","M"+x+" "+y+"h0")}
+function bubble(s,text){var m=svg.getScreenCTM(),r=box.getBoundingClientRect();tip.textContent=text;tip.hidden=false;
+var x=m.a*s[0]+m.e-r.left,y=m.d*s[1]+m.f-r.top,w=tip.offsetWidth,h=tip.offsetHeight;
 tip.style.left=Math.max(0,Math.min(r.width-w,x-w/2))+"px";tip.style.top=(y-h-14<0?y+14:y-h-14)+"px"}
+function dim(test){dots.forEach(function(d,n){d.classList.toggle("off",!test(D.g[n]))})}
+// liste des spots du departement, sous la carte
+function names(){list.textContent="";list.hidden=!sel||sel.k!=="d";if(list.hidden)return;
+D.g.filter(shown).reduce(function(a,g){return a.concat(g.s)},[]).sort(function(a,b){return a[2].localeCompare(b[2])}).forEach(function(s){
+var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=s[2];
+["pointerenter","focus","click"].forEach(function(t){b.addEventListener(t,function(){mark(s[0],s[1]);bubble(s,s[2])})});
+["pointerleave","blur"].forEach(function(t){b.addEventListener(t,hide)});li.appendChild(b);list.appendChild(li)})}
+function show(v){sel=v;hide();hot(-1);
+btn.forEach(function(b){b.setAttribute("aria-pressed",!!sel&&sel.k==="c"&&+b.dataset.c===sel.i)});
+dim(shown);svg.classList.toggle("zoomed",!!sel);svg.classList.toggle("deep",!!sel&&sel.k==="d");back.hidden=!sel;
+if(sel)back.textContent="\u2190 "+(sel.from?label(sel.from):back.dataset.all);
+names();go(sel?D[sel.k][sel.i]:full);
+if(box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
+// une cote ou une zone ; le meme choix une seconde fois revient a la France
+function pick(k,i){show(sel&&sel.k===k&&sel.i===i?null:{k:k,i:i})}
+btn.forEach(function(b){b.addEventListener("click",function(){pick("c",+b.dataset.c)})});
+back.addEventListener("click",function(){show(sel.from||null)});
+function hot(z){areas.forEach(function(a){a.classList.toggle("hot",+a.getAttribute("data-z")===z)});
+if(!sel)dim(function(g){return z<0||g.z===z})}
+// zone sous le pointeur : etiquette, sinon spot le plus proche, sinon halo du littoral, sinon terres (lacs)
+function under(e,hit){var a=e.target.closest("[data-z]");if(a&&a.classList.contains("tag"))return +a.getAttribute("data-z");
+if(hit)return hit.z;if(a)return +a.getAttribute("data-z");return e.target.classList.contains("land")?D.z.length-1:-1}
+function near(e){var m=svg.getScreenCTM(),best=e.pointerType==="touch"?30:18,hit=null;
+var z=-1,dep=-1;
+D.g.forEach(function(g){if(!shown(g))return;g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;hit=s;z=g.z;dep=g.d}})});
+if(!sel)hot(under(e,hit&&{z:z}));
+// dans une cote ou une zone : on met en avant le departement pointe
+if(sel&&sel.k!=="d"){dim(function(g){return shown(g)&&(!hit||g.d===dep)});on.setAttribute("d","");
+if(!hit)tip.hidden=true;else bubble(hit,D.n[dep]);return}
+if(!hit||e.target.closest(".tag"))return hide();
+mark(hit[0],hit[1]);bubble(hit,hit[2])}
 svg.addEventListener("pointermove",near);svg.addEventListener("pointerdown",near);
-svg.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch")hide()});
+svg.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch"){hide();hot(-1);if(sel)dim(shown)}});
+svg.addEventListener("click",function(e){var m=svg.getScreenCTM(),best=18,z=-1;
+if(sel){if(sel.k==="d")return;var dep=-1;best=40;
+D.g.forEach(function(g){if(shown(g))g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;dep=g.d}})});
+if(dep>=0)show({k:"d",i:dep,from:sel});return}
+D.g.forEach(function(g){g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;z=g.z}})});
+z=under(e,z<0?null:{z:z});if(z>=0)pick("z",z)});
+svg.addEventListener("keydown",function(e){var a=e.target.closest(".tag");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick("z",+a.getAttribute("data-z"))}});
 })();
 </script>"""
 
@@ -236,12 +312,16 @@ nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;t
 #changer-de-spot .note{{margin-top:22px;max-width:1240px}}#changer-de-spot ol+p,#changer-de-spot p+p{{margin-top:10px}}ol{{margin:0;padding-left:20px}}li+li{{margin-top:4px}}.scale li+li{{margin-top:0}}
 .sea{{background:var(--deep);color:#fff}}.two{{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(32px,6vw,90px)}}.two p+p{{margin-top:14px}}
 .spots{{row-gap:26px;grid-template-rows:auto 1fr}}.spots .map{{grid-column:2;grid-row:1/3}}.coasts li{{padding:6px 0}}.coasts p{{font-size:15px;padding-left:112px}}
-.coasts button{{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:6px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}}
+.coasts button{{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:6px 12px;border:1px solid #3d7f93;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}}
 .coasts b{{font-size:38px;line-height:1;font-weight:800}}.coasts span{{font-size:20px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 .coasts button:hover{{background:#0f5a72}}.coasts button[aria-pressed=true]{{background:#ffd9a0;color:#06202a}}.coasts button:focus-visible{{outline:3px solid #ffd9a0;outline-offset:3px}}
 .map{{position:sticky;top:20px;align-self:start}}.map svg{{display:block;background:#0a5269;border-radius:12px;width:100%;aspect-ratio:73/71;touch-action:pan-y;cursor:crosshair}}
 .land{{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}}
 .dots,.on{{fill:none;stroke:#ff9a70;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:opacity .3s}}.dots.off{{opacity:.15}}.on{{stroke:#fff;stroke-width:14}}
+.zone{{fill:none;stroke:#ffd9a0;stroke-width:30;stroke-linecap:round;opacity:.16;cursor:pointer;transition:opacity .2s}}.zone.hot{{opacity:.45}}
+.tag{{cursor:pointer;outline:none}}.tag path{{stroke:#fff;stroke-width:32;stroke-linecap:round}}.tag text{{fill:#06202a;font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:central}}.tag.hot path,.tag:focus-visible path{{stroke:#ffd9a0}}
+.zoomed .zone,.zoomed .tag{{display:none}}.map svg:not(.deep) .land,.map svg.zoomed:not(.deep){{cursor:pointer}}
+.names{{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto}}.names[hidden]{{display:none}}.names button{{padding:4px 10px;border:1px solid #3d7f93;border-radius:16px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}}.names button:hover,.names button:focus-visible{{background:#ffd9a0;color:#06202a}}\n.map .back{{position:absolute;top:10px;left:10px;padding:8px 14px;border:0;border-radius:20px;background:#fff;color:#06202a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}}.map .back[hidden]{{display:none}}
 .map output{{position:absolute;max-width:100%;padding:5px 11px;border-radius:6px;background:#fff;color:#06202a;font-size:15px;font-weight:700;pointer-events:none}}.map output[hidden]{{display:none}}
 .shots img{{display:block;width:100%;height:auto;border-radius:12px}}figcaption{{margin-top:10px;font-size:15px}}
 .sun{{background:#ffd9a0}}dl{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}}dt{{font-weight:800;font-size:20px}}
@@ -295,6 +375,7 @@ FR = dict(
     spots="<p>En réglage « Automatique », Windspot prend le spot le plus proche de la dernière position connue de ta montre. Tu pars en vacances ? Il change quand le plus proche est à plus de 50 km du spot actuel.</p><p>Tu préfères toujours le même ? Choisis-le dans la liste, il ne bougera plus.</p>",
     coast={"Atlantique": "Atlantique", "Méditerranée": "Méditerranée", "Manche": "Manche", "Lacs": "Lacs et plans d'eau"},
     map_alt=f"Carte de France des {SPOTS} spots de Windspot",
+    all="Toute la France", zones=["Manche", "Bretagne", "Atlantique", "Méd. ouest", "Méd. est", "Corse", "Lacs"],
     h_shots="Sur la montre",
     shots=[("cadran-forerunner-970.jpg", "Cadran Windspot sur Garmin Forerunner 970", "Forerunner 970, écran AMOLED (données d'essai)"), ("cadran-fenix-6.jpg", "Cadran Windspot sur Garmin fenix 6", "fēnix 6, écran toujours allumé (données d'essai)"), ("choix-spot.jpg", "Choix du spot sur la montre : Atlantique, Manche, Méditerranée", "Choix du spot, par côte et département")],
     h_watch=f"{WATCHES} modèles Garmin compatibles", watch="Les principales gammes sont ci-dessous. La liste exacte, taille par taille, est sur la fiche du Connect IQ Store.", fams=FAMS,
@@ -335,6 +416,7 @@ EN = dict(
     spots="<p>On the “Automatique” setting, Windspot uses the spot nearest to your watch's last known location. Going on a trip? It switches when the nearest spot is more than 50 km from the current one.</p><p>Always ride the same place? Pick it in the list and it stays put.</p>",
     coast={"Atlantique": "Atlantic coast", "Méditerranée": "Mediterranean coast", "Manche": "English Channel", "Lacs": "Lakes"},
     map_alt=f"Map of France showing the {SPOTS} Windspot spots",
+    all="All of France", zones=["Channel", "Brittany", "Atlantic", "West Med", "East Med", "Corsica", "Lakes"],
     h_shots="On the watch",
     shots=[("cadran-forerunner-970.jpg", "Windspot watch face on a Garmin Forerunner 970", "Forerunner 970, AMOLED screen (test data)"), ("cadran-fenix-6.jpg", "Windspot watch face on a Garmin fenix 6", "fēnix 6, always-on screen (test data)"), ("choix-spot.jpg", "Choosing a spot on the watch by coast", "Choosing a spot, by coast and area")],
     h_watch=f"{WATCHES} compatible Garmin models", watch="The main ranges are below. The exact list, size by size, is on the Connect IQ Store page.", fams=FAMS,
