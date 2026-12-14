@@ -52,7 +52,7 @@ nav b{font-size:22px;font-weight:800;margin-right:auto}nav a{padding:10px 0;text
 .zone{fill:none;stroke:#ffd9a0;stroke-width:30;stroke-linecap:round;opacity:.16;cursor:pointer;transition:opacity .2s}.zone.hot{opacity:.45}
 .tag{cursor:pointer;outline:none}.tag path{stroke:#fff;stroke-width:32;stroke-linecap:round}.tag text{fill:#06202a;font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:central}.tag.hot path,.tag:focus-visible path{stroke:#ffd9a0}
 .zoomed .zone,.zoomed .tag{display:none}.map svg:not(.deep) .land,.map svg.zoomed:not(.deep){cursor:pointer}
-.dep{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}.dep.lit{fill:#43a0b5}
+.dep{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}.dep.lit{fill:#43a0b5}.dep.next{fill:#358da3;cursor:pointer}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto}.names[hidden]{display:none}.names button{padding:4px 10px;border:1px solid #3d7f93;border-radius:16px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}.names button:hover,.names button:focus-visible{background:#ffd9a0;color:#06202a}
 .map .back{position:absolute;top:10px;left:10px;padding:8px 14px;border:0;border-radius:20px;background:#fff;color:#06202a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.map .back[hidden]{display:none}
 .map output{position:absolute;max-width:100%;padding:5px 11px;border-radius:6px;background:#fff;color:#06202a;font-size:15px;font-weight:700;pointer-events:none}.map output[hidden]{display:none}
@@ -156,7 +156,15 @@ if(deps){deps.style.display=sel?"":"none";land.style.display=sel?"none":""}light
 function matches(d,code){var n=/\((\w+)\)$/.exec(D.n[d]);return n?n[1]===code:/^(75|77|78|91|92|93|94|95)$/.test(code)}
 // eclaire le departement pointe, ou celui qui est ouvert
 function light(d){if(!deps)return;if(d===undefined)d=sel&&sel.k==="d"?sel.i:-1;
-[].forEach.call(deps.children,function(p){p.classList.toggle("lit",d>=0&&matches(d,p.dataset.code))})}
+[].forEach.call(deps.children,function(p){p.classList.remove("next");p.classList.toggle("lit",d>=0&&matches(d,p.dataset.code))})}
+// au niveau departement : un voisin qui a des spots, sauf si le pointeur est sur un point du departement ouvert.
+// Un departement present dans deux cotes (Var, Aude) : d'abord celui de la zone d'ou l'on vient
+function neighbour(e){var code=e.target.dataset&&e.target.dataset.code;if(!code||matches(sel.i,code))return -1;
+var m=svg.getScreenCTM(),found=-1,rank=0,coast=D.g.filter(shown)[0].c;
+if(D.g.some(function(g){return shown(g)&&g.s.some(function(s){return Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY)<18})}))return -1;
+D.g.forEach(function(g){if(!matches(g.d,code))return;var r=sel.from&&g[sel.from.k]===sel.from.i?3:(g.c===coast?2:1);if(r>rank){rank=r;found=g.d}});return found}
+// niveau d'ou l'on vient pour un voisin : le meme s'il le contient, sinon sa zone
+function parent(d){var g=D.g.filter(function(g){return g.d===d})[0];return sel.from&&g[sel.from.k]===sel.from.i?sel.from:{k:"z",i:g.z}}
 // departement sous le pointeur, dans une cote ou une zone : un point tout proche, sinon la surface, sinon un point voisin
 function depAt(e){var m=svg.getScreenCTM(),best=30,dep=-1,spot=null,code=e.target.dataset&&e.target.dataset.code,area=-1;
 D.g.forEach(function(g){if(!shown(g))return;if(code&&matches(g.d,code))area=g.d;
@@ -182,6 +190,9 @@ function near(e){
 // dans une cote ou une zone : tout le departement reagit
 if(sel&&sel.k!=="d"){var t=depAt(e);light(t.d);dim(function(g){return shown(g)&&(t.d<0||g.d===t.d)});on.setAttribute("d","");
 if(t.d<0)tip.hidden=true;else bubble(t.at,D.n[t.d]);return}
+if(sel&&sel.k==="d"&&deps){var n=neighbour(e),c=svg.getScreenCTM();
+[].forEach.call(deps.children,function(p){p.classList.toggle("next",n>=0&&matches(n,p.dataset.code))});
+if(n>=0){on.setAttribute("d","");bubble([(e.clientX-c.e)/c.a,(e.clientY-c.f)/c.d],D.n[n]);return}}
 var m=svg.getScreenCTM(),best=e.pointerType==="touch"?30:18,hit=null;
 var z=-1,dep=-1;
 D.g.forEach(function(g){if(!shown(g))return;g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;hit=s;z=g.z;dep=g.d}})});
@@ -191,7 +202,7 @@ mark(hit[0],hit[1]);bubble(hit,hit[2])}
 svg.addEventListener("pointermove",near);svg.addEventListener("pointerdown",near);
 svg.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch"){hide();hot(-1);light();if(sel)dim(shown)}});
 svg.addEventListener("click",function(e){var m=svg.getScreenCTM(),best=18,z=-1;
-if(sel){if(sel.k==="d")return;var t=depAt(e);if(t.d>=0)show({k:"d",i:t.d,from:sel});return}
+if(sel){if(sel.k==="d"){var n=deps?neighbour(e):-1;if(n>=0)show({k:"d",i:n,from:parent(n)});return}var t=depAt(e);if(t.d>=0)show({k:"d",i:t.d,from:sel});return}
 D.g.forEach(function(g){g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;z=g.z}})});
 z=under(e,z<0?null:{z:z});if(z>=0)pick("z",z)});
 svg.addEventListener("keydown",function(e){var a=e.target.closest(".tag");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick("z",+a.getAttribute("data-z"))}});
