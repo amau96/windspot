@@ -279,7 +279,11 @@ FR = dict(
          ("Aucune prévision ne s'affiche ?", "Ouvre Garmin Connect sur ton téléphone. Sur Android, règle aussi sa batterie sur « Non restreinte » pour qu'elle ne soit pas fermée en arrière-plan."),
          ("Comment changer de spot ?", "Dans l'app Connect IQ, réglages de Windspot. Sur la plupart des montres, aussi dans le menu du cadran, avec « Près de moi ». Les modèles plus anciens utilisent le <a href=\"spots\">numéro du spot</a>."),
          ("Ma position est-elle envoyée ?", "Non. Elle est comparée à la liste des spots sur la montre, sans être enregistrée ni envoyée. <a href=\"privacy\">Confidentialité</a>"),
-         ("Et hors de France ?", "Pas encore : tous les spots sont en France métropolitaine.")],
+         ("Et hors de France ?", "Pas encore : tous les spots sont en France métropolitaine, Corse comprise."),
+         ("Quelle application Garmin pour le wingfoil ?", "Windspot est un cadran qui montre le vent de ton spot sans ouvrir d'application : vent actuel, maximum de la journée et 5 jours de prévisions. Il sert aussi au kitesurf et au windsurf."),
+         ("Comment voir le vent en nœuds sur une Garmin ?", "Installe Windspot depuis le Connect IQ Store et choisis-le comme cadran : le vent est affiché en nœuds, rien à régler."),
+         ("Existe-t-il un cadran Garmin gratuit pour le kitesurf ?", "Oui, Windspot est gratuit, sans compte ni abonnement."),
+         ("Comment voir les prévisions AROME sur une Garmin fēnix ?", "Windspot utilise le modèle AROME HD de Météo-France, complété par ARPEGE et ICON au-delà de son échéance. La liste des fēnix compatibles est sur la fiche du Connect IQ Store.")],
     links='<a href="spots">Numéros des spots</a><a href="privacy">Confidentialité</a><a href="https://github.com/amau96/windspot">Code source</a>',
     legal=f"Données météo : <a href=\"https://open-meteo.com\">Open-Meteo.com</a> (CC BY 4.0). Windspot est un projet indépendant, sans lien avec Garmin. {SOFT} et les noms de montres sont des marques de Garmin.")
 EN = dict(
@@ -310,7 +314,11 @@ EN = dict(
          ("No forecast showing?", "Open Garmin Connect on your phone. On Android, also set its battery usage to “Unrestricted” so it isn't closed in the background."),
          ("Is the watch face in English?", "Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm."),
          ("Is my location sent anywhere?", "No. It is compared with the list of spots on the watch, and is neither stored nor sent. <a href=\"../privacy\">Privacy</a>"),
-         ("Does it work outside France?", "Not yet: all spots are in mainland France.")],
+         ("Does it work outside France?", "Not yet: all spots are in mainland France and Corsica."),
+         ("Which Garmin app is there for wing foiling?", "Windspot is a watch face showing the wind at your spot without opening any app: current wind, the day's maximum and a 5-day forecast. It works for kitesurfing and windsurfing too."),
+         ("How do I see the wind in knots on a Garmin watch?", "Install Windspot from the Connect IQ Store and select it as your watch face: wind is shown in knots, with nothing to set up."),
+         ("Is there a free Garmin watch face for kitesurfing?", "Yes, Windspot is free, with no account or subscription."),
+         ("How do I get AROME forecasts on a Garmin fēnix?", "Windspot uses Météo-France's AROME HD model, extended with ARPEGE and ICON beyond its range. The compatible fēnix models are listed on the Connect IQ Store page.")],
     links='<a href="../spots">Spot numbers</a><a href="../privacy">Privacy</a><a href="https://github.com/amau96/windspot">Source code</a>',
     legal=f"Weather data: <a href=\"https://open-meteo.com\">Open-Meteo.com</a> (CC BY 4.0). Windspot is an independent project, not affiliated with Garmin. {SOFT} and watch names are Garmin trademarks.")
 

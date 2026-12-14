@@ -29,18 +29,25 @@
                 <listEntry value="29">@Strings.Spot29</listEntry>
                 <listEntry value="31">@Strings.Spot31</listEntry>
                 <listEntry value="42">@Strings.Spot42</listEntry>
-                <listEntry value="43">@Strings.Spot43</listEntry>
                 <listEntry value="44">@Strings.Spot44</listEntry>
                 <listEntry value="34">@Strings.Spot34</listEntry>
                 <listEntry value="35">@Strings.Spot35</listEntry>
                 <listEntry value="36">@Strings.Spot36</listEntry>
                 <listEntry value="38">@Strings.Spot38</listEntry>
+                <listEntry value="427">@Strings.Spot427</listEntry>
+                <listEntry value="428">@Strings.Spot428</listEntry>
+                <listEntry value="429">@Strings.Spot429</listEntry>
+                <listEntry value="430">@Strings.Spot430</listEntry>
+                <listEntry value="431">@Strings.Spot431</listEntry>
+                <listEntry value="432">@Strings.Spot432</listEntry>
+                <listEntry value="433">@Strings.Spot433</listEntry>
+                <listEntry value="434">@Strings.Spot434</listEntry>
+                <listEntry value="436">@Strings.Spot436</listEntry>
+                <listEntry value="437">@Strings.Spot437</listEntry>
                 <listEntry value="48">@Strings.Spot48</listEntry>
-                <listEntry value="50">@Strings.Spot50</listEntry>
                 <listEntry value="51">@Strings.Spot51</listEntry>
                 <listEntry value="55">@Strings.Spot55</listEntry>
                 <listEntry value="56">@Strings.Spot56</listEntry>
-                <listEntry value="57">@Strings.Spot57</listEntry>
                 <listEntry value="58">@Strings.Spot58</listEntry>
                 <listEntry value="60">@Strings.Spot60</listEntry>
                 <listEntry value="61">@Strings.Spot61</listEntry>
@@ -65,7 +72,6 @@
                 <listEntry value="105">@Strings.Spot105</listEntry>
                 <listEntry value="107">@Strings.Spot107</listEntry>
                 <listEntry value="108">@Strings.Spot108</listEntry>
-                <listEntry value="109">@Strings.Spot109</listEntry>
                 <listEntry value="114">@Strings.Spot114</listEntry>
                 <listEntry value="118">@Strings.Spot118</listEntry>
                 <listEntry value="125">@Strings.Spot125</listEntry>
@@ -73,10 +79,11 @@
                 <listEntry value="131">@Strings.Spot131</listEntry>
                 <listEntry value="135">@Strings.Spot135</listEntry>
                 <listEntry value="136">@Strings.Spot136</listEntry>
+                <listEntry value="440">@Strings.Spot440</listEntry>
+                <listEntry value="441">@Strings.Spot441</listEntry>
                 <listEntry value="137">@Strings.Spot137</listEntry>
                 <listEntry value="140">@Strings.Spot140</listEntry>
                 <listEntry value="141">@Strings.Spot141</listEntry>
-                <listEntry value="142">@Strings.Spot142</listEntry>
                 <listEntry value="143">@Strings.Spot143</listEntry>
                 <listEntry value="144">@Strings.Spot144</listEntry>
                 <listEntry value="146">@Strings.Spot146</listEntry>
@@ -149,7 +156,6 @@
                 <listEntry value="383">@Strings.Spot383</listEntry>
                 <listEntry value="384">@Strings.Spot384</listEntry>
                 <listEntry value="385">@Strings.Spot385</listEntry>
-                <listEntry value="387">@Strings.Spot387</listEntry>
                 <listEntry value="388">@Strings.Spot388</listEntry>
                 <listEntry value="389">@Strings.Spot389</listEntry>
                 <listEntry value="390">@Strings.Spot390</listEntry>
@@ -191,7 +197,6 @@
                 <listEntry value="403">@Strings.Spot403</listEntry>
                 <listEntry value="404">@Strings.Spot404</listEntry>
                 <listEntry value="405">@Strings.Spot405</listEntry>
-                <listEntry value="406">@Strings.Spot406</listEntry>
                 <listEntry value="407">@Strings.Spot407</listEntry>
                 <listEntry value="410">@Strings.Spot410</listEntry>
                 <listEntry value="411">@Strings.Spot411</listEntry>
@@ -211,7 +216,6 @@
                 <listEntry value="225">@Strings.Spot225</listEntry>
                 <listEntry value="226">@Strings.Spot226</listEntry>
                 <listEntry value="231">@Strings.Spot231</listEntry>
-                <listEntry value="234">@Strings.Spot234</listEntry>
                 <listEntry value="236">@Strings.Spot236</listEntry>
                 <listEntry value="239">@Strings.Spot239</listEntry>
                 <listEntry value="242">@Strings.Spot242</listEntry>
@@ -223,16 +227,12 @@
                 <listEntry value="259">@Strings.Spot259</listEntry>
                 <listEntry value="262">@Strings.Spot262</listEntry>
                 <listEntry value="263">@Strings.Spot263</listEntry>
-                <listEntry value="265">@Strings.Spot265</listEntry>
                 <listEntry value="266">@Strings.Spot266</listEntry>
                 <listEntry value="268">@Strings.Spot268</listEntry>
                 <listEntry value="272">@Strings.Spot272</listEntry>
-                <listEntry value="273">@Strings.Spot273</listEntry>
                 <listEntry value="276">@Strings.Spot276</listEntry>
                 <listEntry value="280">@Strings.Spot280</listEntry>
                 <listEntry value="281">@Strings.Spot281</listEntry>
-                <listEntry value="283">@Strings.Spot283</listEntry>
-                <listEntry value="287">@Strings.Spot287</listEntry>
                 <listEntry value="289">@Strings.Spot289</listEntry>
                 <listEntry value="290">@Strings.Spot290</listEntry>
                 <listEntry value="292">@Strings.Spot292</listEntry>
@@ -246,7 +246,7 @@
             </settingConfig>
         </setting>
         <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">
-            <settingConfig type="numeric" min="0" max="426" />
+            <settingConfig type="numeric" min="0" max="442" />
         </setting>
         <setting propertyKey="@Properties.stats" title="@Strings.StatsTitle">
             <settingConfig type="boolean" />

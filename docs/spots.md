@@ -73,6 +73,18 @@ ou tape son numéro dans **Numéro du spot**.
 | 47 | Pointe Saint-Gilles (Bénodet) | 29 |
 | 40 | Saint-Jean-Trolimon - Tronoën | 29 |
 | 41 | Tréguennec - Plage de Kermabec | 29 |
+| 427 | Hourtin-Plage | 33 |
+| 428 | Hourtin-Port (lac) | 33 |
+| 429 | Le Verdon | 33 |
+| 430 | Montalivet | 33 |
+| 431 | Soulac-sur-Mer | 33 |
+| 432 | Andernos (Le Bétey) | 33 |
+| 433 | Cap Ferret (L'Horizon) | 33 |
+| 434 | Carcans-Maubuisson (lac) | 33 |
+| 435 | Carcans-Plage | 33 |
+| 436 | La Hume | 33 |
+| 437 | Lac de Lacanau (Moutchic) | 33 |
+| 438 | Lacanau Océan | 33 |
 | 48 | Biscarrosse Plage | 40 |
 | 49 | Biscarrosse Plage - Plage du Vivier | 40 |
 | 50 | Lac de Cazaux - Ispe | 40 |
@@ -161,6 +173,10 @@ ou tape son numéro dans **Numéro du spot**.
 | 134 | Suscinio | 56 |
 | 135 | Belle île - Les Grands Sables | 56 |
 | 136 | Île de Houat - Treac'h er Goured | 56 |
+| 439 | Anglet - La Madrague | 64 |
+| 440 | Bidart - L'Ouhabia | 64 |
+| 441 | Hendaye | 64 |
+| 442 | Saint-Jean-de-Luz - Erromardie | 64 |
 | 137 | Fromentine | 85 |
 | 138 | Noirmoutier - Barbâtre | 85 |
 | 139 | Noirmoutier - La Digue | 85 |
