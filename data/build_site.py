@@ -77,9 +77,11 @@ WING = '''<path fill="#35cfc0" d="M-78-234C-30-246 6-248 22-240C54-204 62-160 58
 <circle cx="14" cy="-140" r="16" fill="#06303f"/>
 <path fill="none" stroke="#06303f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M10-112L-8-96-20-115M16-112L34-98 42-123"/>'''
 # en petit : kitesurfeur eclairci et planche orange, pour ressortir sur la mer
+KITE_WAKE = '''<path fill="none" stroke="#d8f6f4" stroke-width="4" stroke-linecap="round" opacity=".8" d="M350 606c-50 10-96 8-150 22M356 614c-36 10-60 10-96 22"/>'''
+WING_WAKE = '''<path fill="none" stroke="#d8f6f4" stroke-width="7" stroke-linecap="round" opacity=".8" d="M-60 36c-30 6-70 4-110 16M-42 48c-24 8-50 8-80 18"/>'''
 MINI = ('<g class="mini"><g transform="translate(-268 160) scale(.5) translate(-618 -300)">' + KITE +
-        '<g transform="translate(286 22)">' + RIDER.replace("#06303f", "#7fbfc8").replace('<path d="M352', '<path fill="#f2552c" d="M352') +
-        '</g></g><g transform="translate(180 190) scale(.48) translate(110 250)">' + WING + '</g></g>')
+        '<g transform="translate(286 22)">' + KITE_WAKE + RIDER.replace("#06303f", "#7fbfc8").replace('<path d="M352', '<path fill="#f2552c" d="M352') +
+        '</g></g><g transform="translate(180 190) scale(.48) translate(110 250)">' + WING_WAKE + WING + '</g></g>')
 
 
 def hero(t):
@@ -93,7 +95,7 @@ def hero(t):
 <g class="kite">{KITE}</g>
 <path fill="url(#sea)" d="M0 548c120-22 230 16 360 4s220-34 380-8 250 18 360-4 230-10 340 6v214H0z"/>
 <g class="kite" transform="translate(286 22)">{RIDER}
-<path fill="none" stroke="#d8f6f4" stroke-width="4" stroke-linecap="round" opacity=".8" d="M350 606c-50 10-96 8-150 22M356 614c-36 10-60 10-96 22"/></g>
+{KITE_WAKE}</g>
 <path fill="#0b5a70" d="M0 640c170-34 300 24 480 8s300-40 470-8 320 26 490-10v130H0z"/><path fill="#073f53" d="M0 700c200-28 330 22 560 6s420-30 880 2v52H0z"/>
 <g class="kite" transform="translate(448 706) scale(.62)">
 <path fill="none" stroke="#d8f6f4" stroke-width="4" stroke-linecap="round" opacity=".8" d="M-56 2c-34 6-66 4-104 14M-50 10c-24 8-42 8-66 16"/>
@@ -105,7 +107,7 @@ def hero(t):
 <circle cx="-36" cy="-86" r="10" fill="#06303f"/>
 <path fill="none" stroke="#06303f" stroke-width="6" stroke-linecap="round" d="M-38-68l16 14 10-8M-38-68l-6 16"/></g>
 <g class="kite" transform="translate(238 724) scale(.47)">
-<path fill="none" stroke="#d8f6f4" stroke-width="7" stroke-linecap="round" opacity=".8" d="M-60 36c-30 6-70 4-110 16M-42 48c-24 8-50 8-80 18"/>
+{WING_WAKE}
 {WING}</g>
 </svg>
 <div class="first"><div class="say"><h1>{t["h1"]}</h1><p>{t["lead"]}</p><a class="go" href="{t["store"]}">{t["cta"]}</a><small>{t["free"]}</small></div>
