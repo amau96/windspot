@@ -101,8 +101,8 @@ def hero(t):
 <div class="first"><div class="say"><h1>{t["h1"]}</h1><p>{t["lead"]}</p><a class="go" href="{t["store"]}">{t["cta"]}</a><small>{t["free"]}</small></div>
 <figure><svg class="watch" viewBox="-260 -330 520 660" role="img" aria-label="{html.escape(t["alt"])}">
 <path fill="#17272e" d="M-120-330h240l26 160h-292zM-120 330h240l26-160h-292z"/><path fill="#24383f" d="M-120-330h60v150h-82zM-120 330h60v-150h-82z"/>
-<path fill="#3c4d53" d="M222-104h26v48h-26zM222 56h26v48h-26zM-248-104h26v48h-26zM-252-22h26v44h-26zM-248 56h26v48h-26z"/>
-<circle r="238" fill="#57686e"/><circle r="230" fill="#26343a"/><circle r="212" fill="#0d1417"/><circle r="205" fill="#000"/>
+<g fill="#3c4d53"><rect x="222" y="-22" width="33" height="44" rx="7" transform="rotate(150)"/><rect x="222" y="-22" width="33" height="44" rx="7" transform="rotate(180)"/><rect x="222" y="-22" width="33" height="44" rx="7" transform="rotate(210)"/><rect x="222" y="-22" width="33" height="44" rx="7" transform="rotate(-30)"/><rect x="222" y="-22" width="33" height="44" rx="7" transform="rotate(30)"/></g>
+<circle r="238" fill="#57686e"/><circle r="230" fill="#26343a"/><circle r="212" fill="#0d1417"/><circle r="205" fill="#000"/><path id="bezel" fill="none" d="M-160.5 160.5A227 227 0 0 0 160.5 160.5"/><text font-size="17" font-weight="700" letter-spacing="4" fill="#aebbc0" text-anchor="middle"><textPath href="#bezel" startOffset="50%">GARMIN</textPath></text>
 {ring}<g text-anchor="middle" fill="#fff" font-weight="700" font-size="17"><text y="-162">0</text><text x="166" y="6">6</text><text y="174">12</text><text x="-164" y="6">18</text></g>
 <g text-anchor="middle" fill="#e6e4dc" font-size="25"><text y="-112">{t["date"]}</text><text y="-82" font-size="22" fill="#c8c6be">76 %&#160;&#160; 6 240 {t["steps"]}</text></g>
 <g font-weight="800" font-size="92"><text x="-118" y="6" textLength="102" lengthAdjust="spacingAndGlyphs" fill="#e3dcf7">14</text><text x="-8" y="0" text-anchor="middle" font-size="80" fill="#e3dcf7">:</text><text x="12" y="6" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#35cfc0">23</text></g>
