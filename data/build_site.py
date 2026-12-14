@@ -4,6 +4,7 @@
   python3 data/build_site.py
 
 Les nombres de spots viennent de data/spots_tree.json, celui des montres de manifest-public.xml."""
+import hashlib
 import html
 import json
 import math
@@ -166,6 +167,11 @@ def contour():
     return "window.CONTOUR=%s;\n" % json.dumps(deps, separators=(",", ":"))
 
 
+def contour_url(up):
+    """Le numero change avec le contenu : un navigateur ne melange pas une page neuve et un ancien fichier garde en cache."""
+    return "%scontour.js?v=%s" % (up, hashlib.md5(contour().encode()).hexdigest()[:8])
+
+
 def carte(t):
     """Tous les spots sur le contour de data/france.py. Un trait de longueur nulle par spot : sa taille ne change pas au zoom.
     Les zones du littoral sont un halo autour de leurs spots, les lacs l'interieur des terres."""
@@ -194,7 +200,7 @@ def carte(t):
             z, x - w / 2, y, w, x, y, t["zones"][z])
     js = json.dumps({"g": groups, "n": names, "d": dep_views, "c": coast_views, "z": [view([p[:2] for p in pts]) for pts in spots]},
                     ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f"""<div class="map" data-contour="{t["up"]}contour.js"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
+    return f"""<div class="map" data-contour="{contour_url(t["up"])}"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
 
 
 def coasts(t):
