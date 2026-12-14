@@ -58,7 +58,7 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 
 ## Choix du spot
 
-441 spots (France), numérotés de 1 à 442 (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
+482 spots (France), numérotés de 1 à 483 (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
 à partir de `data/spots_clean.csv` (nettoyé par `data/clean_spots.py`) et `data/spots_extra.csv`.
 Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settings/` : ne pas les modifier à la main.
 
