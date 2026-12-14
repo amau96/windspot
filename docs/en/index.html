@@ -52,6 +52,7 @@ nav b{font-size:22px;font-weight:800;margin-right:auto}nav a{padding:10px 0;text
 .zone{fill:none;stroke:#ffd9a0;stroke-width:30;stroke-linecap:round;opacity:.16;cursor:pointer;transition:opacity .2s}.zone.hot{opacity:.45}
 .tag{cursor:pointer;outline:none}.tag path{stroke:#fff;stroke-width:32;stroke-linecap:round}.tag text{fill:#06202a;font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:central}.tag.hot path,.tag:focus-visible path{stroke:#ffd9a0}
 .zoomed .zone,.zoomed .tag{display:none}.map svg:not(.deep) .land,.map svg.zoomed:not(.deep){cursor:pointer}
+.dep{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}.dep.lit{fill:#43a0b5}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto}.names[hidden]{display:none}.names button{padding:4px 10px;border:1px solid #3d7f93;border-radius:16px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}.names button:hover,.names button:focus-visible{background:#ffd9a0;color:#06202a}
 .map .back{position:absolute;top:10px;left:10px;padding:8px 14px;border:0;border-radius:20px;background:#fff;color:#06202a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.map .back[hidden]{display:none}
 .map output{position:absolute;max-width:100%;padding:5px 11px;border-radius:6px;background:#fff;color:#06202a;font-size:15px;font-weight:700;pointer-events:none}.map output[hidden]{display:none}
@@ -123,7 +124,7 @@ footer{background:#052f3f;color:#fff;font-size:15px}footer .links{display:flex;f
 <script>
 (function(){
 var D=JSON.parse(document.getElementById("spots-data").textContent),box=document.querySelector(".map"),svg=box.querySelector("svg"),
-dots=svg.querySelectorAll(".dots"),land=svg.querySelector(".land"),rough=land.getAttribute("d"),loading=false,on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
+dots=svg.querySelectorAll(".dots"),land=svg.querySelector(".land"),rough=land.getAttribute("d"),loading=false,deps=null,on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
 areas=svg.querySelectorAll("[data-z]"),back=box.querySelector(".back"),list=box.querySelector(".names"),
 full=svg.getAttribute("viewBox"),cur=full.split(" ").map(Number),sel=null,run=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function hide(){tip.hidden=true;on.setAttribute("d","")}
@@ -147,7 +148,21 @@ var li=document.createElement("li"),b=document.createElement("button");b.type="b
 // contour precis des departements des qu'on zoome, contour simplifie pour la France entiere
 function outline(){if(sel&&!window.CONTOUR&&!loading){loading=true;var j=document.createElement("script");j.src=box.dataset.contour;
 j.onload=outline;j.onerror=function(){loading=false};document.head.appendChild(j)}
-land.setAttribute("d",sel&&window.CONTOUR?window.CONTOUR:rough)}
+if(window.CONTOUR&&!deps){var ns="http://www.w3.org/2000/svg";deps=document.createElementNS(ns,"g");
+Object.keys(window.CONTOUR).forEach(function(c){var p=document.createElementNS(ns,"path");p.setAttribute("class","dep");p.setAttribute("data-code",c);p.setAttribute("d",window.CONTOUR[c]);deps.appendChild(p)});
+svg.insertBefore(deps,land.nextSibling)}
+if(deps){deps.style.display=sel?"":"none";land.style.display=sel?"none":""}light()}
+// departement d'apres son contour : le meme numero que dans son nom (« Vendee (85) »), Paris et sa couronne pour la region
+function matches(d,code){var n=/\((\w+)\)$/.exec(D.n[d]);return n?n[1]===code:/^(75|77|78|91|92|93|94|95)$/.test(code)}
+// eclaire le departement pointe, ou celui qui est ouvert
+function light(d){if(!deps)return;if(d===undefined)d=sel&&sel.k==="d"?sel.i:-1;
+[].forEach.call(deps.children,function(p){p.classList.toggle("lit",d>=0&&matches(d,p.dataset.code))})}
+// departement sous le pointeur, dans une cote ou une zone : un point tout proche, sinon la surface, sinon un point voisin
+function depAt(e){var m=svg.getScreenCTM(),best=30,dep=-1,spot=null,code=e.target.dataset&&e.target.dataset.code,area=-1;
+D.g.forEach(function(g){if(!shown(g))return;if(code&&matches(g.d,code))area=g.d;
+g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;dep=g.d;spot=s}})});
+if(best>=10&&area>=0){dep=area;spot=null}
+return {d:dep,at:spot||[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]}}
 function show(v){sel=v;hide();hot(-1);
 btn.forEach(function(b){b.setAttribute("aria-pressed",!!sel&&sel.k==="c"&&+b.dataset.c===sel.i)});
 dim(shown);svg.classList.toggle("zoomed",!!sel);svg.classList.toggle("deep",!!sel&&sel.k==="d");back.hidden=!sel;
@@ -163,21 +178,20 @@ if(!sel)dim(function(g){return z<0||g.z===z})}
 // zone sous le pointeur : etiquette, sinon spot le plus proche, sinon halo du littoral, sinon terres (lacs)
 function under(e,hit){var a=e.target.closest("[data-z]");if(a&&a.classList.contains("tag"))return +a.getAttribute("data-z");
 if(hit)return hit.z;if(a)return +a.getAttribute("data-z");return e.target.classList.contains("land")?D.z.length-1:-1}
-function near(e){var m=svg.getScreenCTM(),best=e.pointerType==="touch"?30:18,hit=null;
+function near(e){
+// dans une cote ou une zone : tout le departement reagit
+if(sel&&sel.k!=="d"){var t=depAt(e);light(t.d);dim(function(g){return shown(g)&&(t.d<0||g.d===t.d)});on.setAttribute("d","");
+if(t.d<0)tip.hidden=true;else bubble(t.at,D.n[t.d]);return}
+var m=svg.getScreenCTM(),best=e.pointerType==="touch"?30:18,hit=null;
 var z=-1,dep=-1;
 D.g.forEach(function(g){if(!shown(g))return;g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;hit=s;z=g.z;dep=g.d}})});
 if(!sel)hot(under(e,hit&&{z:z}));
-// dans une cote ou une zone : on met en avant le departement pointe
-if(sel&&sel.k!=="d"){dim(function(g){return shown(g)&&(!hit||g.d===dep)});on.setAttribute("d","");
-if(!hit)tip.hidden=true;else bubble(hit,D.n[dep]);return}
 if(!hit||e.target.closest(".tag"))return hide();
 mark(hit[0],hit[1]);bubble(hit,hit[2])}
 svg.addEventListener("pointermove",near);svg.addEventListener("pointerdown",near);
-svg.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch"){hide();hot(-1);if(sel)dim(shown)}});
+svg.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch"){hide();hot(-1);light();if(sel)dim(shown)}});
 svg.addEventListener("click",function(e){var m=svg.getScreenCTM(),best=18,z=-1;
-if(sel){if(sel.k==="d")return;var dep=-1;best=40;
-D.g.forEach(function(g){if(shown(g))g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;dep=g.d}})});
-if(dep>=0)show({k:"d",i:dep,from:sel});return}
+if(sel){if(sel.k==="d")return;var t=depAt(e);if(t.d>=0)show({k:"d",i:t.d,from:sel});return}
 D.g.forEach(function(g){g.s.forEach(function(s){var d=Math.hypot(m.a*s[0]+m.e-e.clientX,m.d*s[1]+m.f-e.clientY);if(d<best){best=d;z=g.z}})});
 z=under(e,z<0?null:{z:z});if(z>=0)pick("z",z)});
 svg.addEventListener("keydown",function(e){var a=e.target.closest(".tag");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick("z",+a.getAttribute("data-z"))}});
