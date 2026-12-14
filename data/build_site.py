@@ -100,7 +100,7 @@ def hero(t):
 <div class="first"><div class="say"><h1>{t["h1"]}</h1><p>{t["lead"]}</p><a class="go" href="{t["store"]}">{t["cta"]}</a><small>{t["free"]}</small></div>
 <figure><svg class="watch" viewBox="-260 -330 520 660" role="img" aria-label="{html.escape(t["alt"])}">
 <path fill="#17272e" d="M-120-330h240l26 160h-292zM-120 330h240l26-160h-292z"/><path fill="#24383f" d="M-120-330h60v150h-82zM-120 330h60v-150h-82z"/>
-<path fill="#3c4d53" d="M222-104h26v48h-26zM226-22h26v44h-26zM222 56h26v48h-26zM-248-104h26v48h-26zM-252 56h26v48h-26z"/>
+<path fill="#3c4d53" d="M222-104h26v48h-26zM222 56h26v48h-26zM-248-104h26v48h-26zM-252-22h26v44h-26zM-248 56h26v48h-26z"/>
 <circle r="238" fill="#57686e"/><circle r="230" fill="#26343a"/><circle r="212" fill="#0d1417"/><circle r="205" fill="#000"/>
 {ring}<g text-anchor="middle" fill="#fff" font-weight="700" font-size="17"><text y="-162">0</text><text x="166" y="6">6</text><text y="174">12</text><text x="-164" y="6">18</text></g>
 <g text-anchor="middle" fill="#e6e4dc" font-size="25"><text y="-112">{t["date"]}</text><text y="-82" font-size="22" fill="#c8c6be">76 %&#160;&#160; 6 240 {t["steps"]}</text></g>
@@ -154,6 +154,18 @@ def zone(coast, department):
     return 4 if code in ("83", "06") else 3
 
 
+def contour():
+    """Contour precis des departements, charge par la carte au premier zoom (docs/contour.js).
+    data/departements.geojson : IGN Admin Express simplifie, github.com/gregoiredavid/france-geojson."""
+    land = ""
+    for f in json.load(open(path("data", "departements.geojson"), encoding="utf-8"))["features"]:
+        g = f["geometry"]
+        for polygon in g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]:
+            for ring in polygon:
+                land += "M" + "L".join("%.2f %.2f" % ((lon + 5.3) * 48.2, (51.2 - lat) * 70) for lon, lat in ring) + "Z"
+    return 'window.CONTOUR="%s";\n' % land
+
+
 def carte(t):
     """Tous les spots sur le contour de data/france.py. Un trait de longueur nulle par spot : sa taille ne change pas au zoom.
     Les zones du littoral sont un halo autour de leurs spots, les lacs l'interieur des terres."""
@@ -182,7 +194,7 @@ def carte(t):
             z, x - w / 2, y, w, x, y, t["zones"][z])
     js = json.dumps({"g": groups, "n": names, "d": dep_views, "c": coast_views, "z": [view([p[:2] for p in pts]) for pts in spots]},
                     ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f"""<div class="map"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
+    return f"""<div class="map" data-contour="{t["up"]}contour.js"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
 
 
 def coasts(t):
@@ -197,7 +209,7 @@ def coasts(t):
 SCRIPT = """<script>
 (function(){
 var D=JSON.parse(document.getElementById("spots-data").textContent),box=document.querySelector(".map"),svg=box.querySelector("svg"),
-dots=svg.querySelectorAll(".dots"),on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
+dots=svg.querySelectorAll(".dots"),land=svg.querySelector(".land"),rough=land.getAttribute("d"),loading=false,on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
 areas=svg.querySelectorAll("[data-z]"),back=box.querySelector(".back"),list=box.querySelector(".names"),
 full=svg.getAttribute("viewBox"),cur=full.split(" ").map(Number),sel=null,run=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function hide(){tip.hidden=true;on.setAttribute("d","")}
@@ -218,11 +230,15 @@ D.g.filter(shown).reduce(function(a,g){return a.concat(g.s)},[]).sort(function(a
 var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=s[2];
 ["pointerenter","focus","click"].forEach(function(t){b.addEventListener(t,function(){mark(s[0],s[1]);bubble(s,s[2])})});
 ["pointerleave","blur"].forEach(function(t){b.addEventListener(t,hide)});li.appendChild(b);list.appendChild(li)})}
+// contour precis des departements des qu'on zoome, contour simplifie pour la France entiere
+function outline(){if(sel&&!window.CONTOUR&&!loading){loading=true;var j=document.createElement("script");j.src=box.dataset.contour;
+j.onload=outline;j.onerror=function(){loading=false};document.head.appendChild(j)}
+land.setAttribute("d",sel&&window.CONTOUR?window.CONTOUR:rough)}
 function show(v){sel=v;hide();hot(-1);
 btn.forEach(function(b){b.setAttribute("aria-pressed",!!sel&&sel.k==="c"&&+b.dataset.c===sel.i)});
 dim(shown);svg.classList.toggle("zoomed",!!sel);svg.classList.toggle("deep",!!sel&&sel.k==="d");back.hidden=!sel;
 if(sel)back.textContent="\u2190 "+(sel.from?label(sel.from):back.dataset.all);
-names();go(sel?D[sel.k][sel.i]:full);
+names();outline();go(sel?D[sel.k][sel.i]:full);
 if(box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
 // une cote ou une zone ; le meme choix une seconde fois revient a la France
 function pick(k,i){show(sel&&sel.k===k&&sel.i===i?null:{k:k,i:i})}
@@ -344,7 +360,7 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 <section class="band" id="changer-de-spot"><h2>{t["h_how"]}</h2><p>{t["how_lead"]}</p><div class="three">{how}</div><p class="note">{t["how_note"]}</p></section>
 <section class="band"><h2>{t["h_faq"]}</h2><div class="faq">{faq}</div></section>
 </main>
-<footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p></div></footer>
+<footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p><p>{t["map_credit"]}</p></div></footer>
 {SCRIPT}
 </body>
 </html>
@@ -375,6 +391,7 @@ FR = dict(
     spots="<p>En réglage « Automatique », Windspot prend le spot le plus proche de la dernière position connue de ta montre. Tu pars en vacances ? Il change quand le plus proche est à plus de 50 km du spot actuel.</p><p>Tu préfères toujours le même ? Choisis-le dans la liste, il ne bougera plus.</p>",
     coast={"Atlantique": "Atlantique", "Méditerranée": "Méditerranée", "Manche": "Manche", "Lacs": "Lacs et plans d'eau"},
     map_alt=f"Carte de France des {SPOTS} spots de Windspot",
+    map_credit="Contours de la carte zoomée : IGN Admin Express, via france-geojson.",
     all="Toute la France", zones=["Manche", "Bretagne", "Atlantique", "Méd. ouest", "Méd. est", "Corse", "Lacs"],
     h_shots="Sur la montre",
     shots=[("cadran-forerunner-970.jpg", "Cadran Windspot sur Garmin Forerunner 970", "Forerunner 970, écran AMOLED (données d'essai)"), ("cadran-fenix-6.jpg", "Cadran Windspot sur Garmin fenix 6", "fēnix 6, écran toujours allumé (données d'essai)"), ("choix-spot.jpg", "Choix du spot sur la montre : Atlantique, Manche, Méditerranée", "Choix du spot, par côte et département")],
@@ -416,6 +433,7 @@ EN = dict(
     spots="<p>On the “Automatique” setting, Windspot uses the spot nearest to your watch's last known location. Going on a trip? It switches when the nearest spot is more than 50 km from the current one.</p><p>Always ride the same place? Pick it in the list and it stays put.</p>",
     coast={"Atlantique": "Atlantic coast", "Méditerranée": "Mediterranean coast", "Manche": "English Channel", "Lacs": "Lakes"},
     map_alt=f"Map of France showing the {SPOTS} Windspot spots",
+    map_credit="Zoomed map outlines: IGN Admin Express, via france-geojson.",
     all="All of France", zones=["Channel", "Brittany", "Atlantic", "West Med", "East Med", "Corsica", "Lakes"],
     h_shots="On the watch",
     shots=[("cadran-forerunner-970.jpg", "Windspot watch face on a Garmin Forerunner 970", "Forerunner 970, AMOLED screen (test data)"), ("cadran-fenix-6.jpg", "Windspot watch face on a Garmin fenix 6", "fēnix 6, always-on screen (test data)"), ("choix-spot.jpg", "Choosing a spot on the watch by coast", "Choosing a spot, by coast and area")],
@@ -443,6 +461,7 @@ EN = dict(
 if __name__ == "__main__":
     for t, f in ((FR, "index.html"), (EN, "en/index.html")):
         open(path("docs", f), "w", encoding="utf-8").write(page(t))
+    open(path("docs", "contour.js"), "w").write(contour())
     urls = "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in ("", "en/", "spots.html", "privacy.html"))
     open(path("docs", "sitemap.xml"), "w").write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
