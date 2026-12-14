@@ -61,6 +61,27 @@ def watch():
         '<path d="M-120 82H120" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 5"/>' % (bars, line)
 
 
+# Kite et wing : dessines dans le decor sur grand ecran, et en petit dans les coins de la montre sur mobile
+KITE = '''<path d="M624 368Q636 480 708 572M764 312Q756 446 714 560" stroke="#eafcff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>
+<g transform="translate(0 200)"><path fill="#f2552c" d="M618 176C612 108 676 62 772 100 716 98 662 120 646 180 636 170 626 168 618 176z"/><path fill="#b93616" d="M646 180C662 120 716 98 772 100 722 112 678 132 646 180z"/><path fill="#ffd9a0" d="M662 88l20-10 10 26-16 14z"/></g>'''
+RIDER = '''<g fill="#06303f"><path d="M352 596l92-12c8-1 10 6 2 9l-70 14c-12 2-24-4-24-11z"/><path d="M372 590l14-34 12-22 10 4-6 24 16 28-9 4-18-24-8 22z"/><path d="M398 538l26 8 1-6-24-11z"/><circle cx="404" cy="522" r="8"/></g>
+<path d="M421 551l8-15" stroke="#06303f" stroke-width="4" stroke-linecap="round" fill="none"/>'''
+WING = '''<path fill="#35cfc0" d="M-78-234C-30-246 6-248 22-240C54-204 62-160 58-124L-96-106C-86-150-80-192-78-234z"/>
+<path fill="#f4fbfa" d="M-78-234C-30-246 6-248 22-240L34-214-80-198zM-70-99L58-116C54-88 40-64 22-52L-68-52z"/>
+<path fill="#35cfc0" d="M-70-99L58-116 54-98-69-82z"/>
+<path fill="none" stroke="#f2552c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M-78-234C-30-246 6-248 22-240C54-214 66-170 63-128C60-92 46-62 22-52L-68-52"/>
+<path fill="none" stroke="#06303f" stroke-width="11" stroke-linecap="round" d="M-96-106L60-125"/>
+<path d="M-44 6l-3 32" stroke="#06303f" stroke-width="10" fill="none"/>
+<path fill="#ff9a70" d="M-68-9C-40-17 48-17 74-11C68 3 40 9-48 9C-64 7-72 0-68-9z"/>
+<path fill="none" stroke="#06303f" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M-16-14L-6-46 6-72 24-42 30-14M6-72l6-40"/>
+<circle cx="14" cy="-140" r="16" fill="#06303f"/>
+<path fill="none" stroke="#06303f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M10-112L-8-96-20-115M16-112L34-98 42-123"/>'''
+# en petit : kitesurfeur eclairci et planche orange, pour ressortir sur la mer
+MINI = ('<g class="mini"><g transform="translate(-268 160) scale(.5) translate(-618 -300)">' + KITE +
+        '<g transform="translate(286 22)">' + RIDER.replace("#06303f", "#7fbfc8").replace('<path d="M352', '<path fill="#f2552c" d="M352') +
+        '</g></g><g transform="translate(180 190) scale(.48) translate(110 250)">' + WING + '</g></g>')
+
+
 def hero(t):
     ring, curve = watch()
     days = "".join('<text x="%d" y="137">%s</text>' % (-72 + i * 48, d) for i, d in enumerate(t["days"]))
@@ -69,11 +90,9 @@ def hero(t):
 <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#12798c"/><stop offset="1" stop-color="#07485e"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0h1440v760H0z"/>
 <path fill="#62c0c6" opacity=".55" d="M0 470c150-50 260-64 420-30 130 28 250-34 420-30 220 6 380 52 600 10v140H0z"/>
-<g class="kite"><path d="M624 368Q636 480 708 572M764 312Q756 446 714 560" stroke="#eafcff" stroke-opacity=".75" stroke-width="1.6" fill="none"/>
-<g transform="translate(0 200)"><path fill="#f2552c" d="M618 176C612 108 676 62 772 100 716 98 662 120 646 180 636 170 626 168 618 176z"/><path fill="#b93616" d="M646 180C662 120 716 98 772 100 722 112 678 132 646 180z"/><path fill="#ffd9a0" d="M662 88l20-10 10 26-16 14z"/></g></g>
+<g class="kite">{KITE}</g>
 <path fill="url(#sea)" d="M0 548c120-22 230 16 360 4s220-34 380-8 250 18 360-4 230-10 340 6v214H0z"/>
-<g class="kite" transform="translate(286 22)"><g fill="#06303f"><path d="M352 596l92-12c8-1 10 6 2 9l-70 14c-12 2-24-4-24-11z"/><path d="M372 590l14-34 12-22 10 4-6 24 16 28-9 4-18-24-8 22z"/><path d="M398 538l26 8 1-6-24-11z"/><circle cx="404" cy="522" r="8"/></g>
-<path d="M421 551l8-15" stroke="#06303f" stroke-width="4" stroke-linecap="round" fill="none"/>
+<g class="kite" transform="translate(286 22)">{RIDER}
 <path fill="none" stroke="#d8f6f4" stroke-width="4" stroke-linecap="round" opacity=".8" d="M350 606c-50 10-96 8-150 22M356 614c-36 10-60 10-96 22"/></g>
 <path fill="#0b5a70" d="M0 640c170-34 300 24 480 8s300-40 470-8 320 26 490-10v130H0z"/><path fill="#073f53" d="M0 700c200-28 330 22 560 6s420-30 880 2v52H0z"/>
 <g class="kite" transform="translate(448 706) scale(.62)">
@@ -87,16 +106,7 @@ def hero(t):
 <path fill="none" stroke="#06303f" stroke-width="6" stroke-linecap="round" d="M-38-68l16 14 10-8M-38-68l-6 16"/></g>
 <g class="kite" transform="translate(238 724) scale(.47)">
 <path fill="none" stroke="#d8f6f4" stroke-width="7" stroke-linecap="round" opacity=".8" d="M-60 36c-30 6-70 4-110 16M-42 48c-24 8-50 8-80 18"/>
-<path fill="#35cfc0" d="M-78-234C-30-246 6-248 22-240C54-204 62-160 58-124L-96-106C-86-150-80-192-78-234z"/>
-<path fill="#f4fbfa" d="M-78-234C-30-246 6-248 22-240L34-214-80-198zM-70-99L58-116C54-88 40-64 22-52L-68-52z"/>
-<path fill="#35cfc0" d="M-70-99L58-116 54-98-69-82z"/>
-<path fill="none" stroke="#f2552c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M-78-234C-30-246 6-248 22-240C54-214 66-170 63-128C60-92 46-62 22-52L-68-52"/>
-<path fill="none" stroke="#06303f" stroke-width="11" stroke-linecap="round" d="M-96-106L60-125"/>
-<path d="M-44 6l-3 32" stroke="#06303f" stroke-width="10" fill="none"/>
-<path fill="#ff9a70" d="M-68-9C-40-17 48-17 74-11C68 3 40 9-48 9C-64 7-72 0-68-9z"/>
-<path fill="none" stroke="#06303f" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M-16-14L-6-46 6-72 24-42 30-14M6-72l6-40"/>
-<circle cx="14" cy="-140" r="16" fill="#06303f"/>
-<path fill="none" stroke="#06303f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M10-112L-8-96-20-115M16-112L34-98 42-123"/></g>
+{WING}</g>
 </svg>
 <div class="first"><div class="say"><h1>{t["h1"]}</h1><p>{t["lead"]}</p><a class="go" href="{t["store"]}">{t["cta"]}</a><small>{t["free"]}</small></div>
 <figure><svg class="watch" viewBox="-260 -330 520 660" role="img" aria-label="{html.escape(t["alt"])}">
@@ -107,7 +117,7 @@ def hero(t):
 <g text-anchor="middle" fill="#e6e4dc" font-size="25"><text y="-112">{t["date"]}</text><text y="-82" font-size="22" fill="#c8c6be">76 %&#160;&#160; 6 240 {t["steps"]}</text></g>
 <g font-weight="800" font-size="92"><text x="-118" y="6" textLength="102" lengthAdjust="spacingAndGlyphs" fill="#e3dcf7">14</text><text x="-8" y="0" text-anchor="middle" font-size="80" fill="#e3dcf7">:</text><text x="12" y="6" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#35cfc0">23</text></g>
 <text text-anchor="middle" y="38" font-size="21" fill="#b8b6ae"><tspan fill="#f08a24" font-weight="700">20 {t["kn"]} &#8600;</tspan> · max 21 {t["kn"]} {t["at"]}</text>
-{curve}<g text-anchor="middle" fill="#d0cec6" font-size="19">{days}</g></svg></figure></div>'''
+{curve}<g text-anchor="middle" fill="#d0cec6" font-size="19">{days}</g>{MINI}</svg></figure></div>'''
 
 
 def scale(t):
@@ -383,8 +393,9 @@ nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;t
 .sun{{background:#ffd9a0}}dl{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}}dt{{font-weight:800;font-size:20px}}
 .faq{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px;margin-top:26px}}
 footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:flex;flex-wrap:wrap;gap:4px 26px;margin-bottom:14px}}footer .links a{{padding:8px 0}}footer .go{{margin-bottom:28px}}
+.mini{{display:none}}
 @media(max-width:1180px){{.kite{{display:none}}}}
-@media(max-width:800px){{.say{{max-width:none}}.go{{font-size:16px;padding:14px 18px}}.first,.two,.three,.faq,dl{{grid-template-columns:minmax(0,1fr)}}.say{{padding-top:20px}}.say p{{max-width:none}}.watch{{width:min(84%,360px)}}.dots{{stroke-width:5}}.spots .map{{position:relative;top:0;grid-column:1;grid-row:auto}}.spots{{grid-template-rows:none}}.scale{{grid-template-columns:repeat(3,minmax(0,1fr))}}.first{{padding-bottom:20px}}}}
+@media(max-width:800px){{.say{{max-width:none}}.go{{font-size:16px;padding:14px 18px}}.first,.two,.three,.faq,dl{{grid-template-columns:minmax(0,1fr)}}.say{{padding-top:20px}}.say p{{max-width:none}}.watch{{width:min(84%,360px);overflow:visible}}.mini{{display:inline}}.dots{{stroke-width:5}}.spots .map{{position:relative;top:0;grid-column:1;grid-row:auto}}.spots{{grid-template-rows:none}}.scale{{grid-template-columns:repeat(3,minmax(0,1fr))}}.first{{padding-bottom:20px}}}}
 </style>
 </head>
 <body>
