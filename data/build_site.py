@@ -188,6 +188,7 @@ def page(t):
     faq = "".join(f"<div><h3>{q}</h3><p>{a}</p></div>" for q, a in t["faq"])
     shots = "".join(f'<figure><img src="{t["up"]}img/{f}" width="400" height="400" loading="lazy" alt="{html.escape(a)}"><figcaption>{c}</figcaption></figure>'
                     for f, a, c in t["shots"])
+    how = "".join(f"<div><h3>{h}</h3>{p}</div>" for h, p in t["how"])
     reads = "".join(f"<div><h3>{h}</h3><p>{p}</p></div>" for h, p in t["reads"])
     fams = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["fams"])
     return f'''<!DOCTYPE html>
@@ -232,6 +233,7 @@ nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;t
 .scale{{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:44px;border-radius:10px;overflow:hidden}}
 .scale li{{padding:20px 14px;color:#06202a;font-size:15px;line-height:1.3}}.scale li:first-child{{color:#fff}}.scale b{{display:block;font-size:24px}}
 .note{{margin-top:12px;font-size:15px}}
+#changer-de-spot .note{{margin-top:22px;max-width:1240px}}#changer-de-spot ol+p,#changer-de-spot p+p{{margin-top:10px}}ol{{margin:0;padding-left:20px}}li+li{{margin-top:4px}}.scale li+li{{margin-top:0}}
 .sea{{background:var(--deep);color:#fff}}.two{{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(32px,6vw,90px)}}.two p+p{{margin-top:14px}}
 .spots{{row-gap:26px;grid-template-rows:auto 1fr}}.spots .map{{grid-column:2;grid-row:1/3}}.coasts li{{padding:6px 0}}.coasts p{{font-size:15px;padding-left:112px}}
 .coasts button{{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:6px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}}
@@ -259,6 +261,7 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 <section class="band sea" id="spots"><div class="two spots"><div><h2>{t["h_spots"]}</h2>{t["spots"]}</div>{carte(t)}<ul class="coasts">{coasts(t)}</ul></div></section>
 <section class="band"><h2>{t["h_shots"]}</h2><div class="three shots">{shots}</div></section>
 <section class="band sun" id="montres"><h2>{t["h_watch"]}</h2><p>{t["watch"]}</p><dl>{fams}</dl></section>
+<section class="band" id="changer-de-spot"><h2>{t["h_how"]}</h2><p>{t["how_lead"]}</p><div class="three">{how}</div><p class="note">{t["how_note"]}</p></section>
 <section class="band"><h2>{t["h_faq"]}</h2><div class="faq">{faq}</div></section>
 </main>
 <footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p></div></footer>
@@ -295,11 +298,16 @@ FR = dict(
     h_shots="Sur la montre",
     shots=[("cadran-forerunner-970.jpg", "Cadran Windspot sur Garmin Forerunner 970", "Forerunner 970, écran AMOLED (données d'essai)"), ("cadran-fenix-6.jpg", "Cadran Windspot sur Garmin fenix 6", "fēnix 6, écran toujours allumé (données d'essai)"), ("choix-spot.jpg", "Choix du spot sur la montre : Atlantique, Manche, Méditerranée", "Choix du spot, par côte et département")],
     h_watch=f"{WATCHES} modèles Garmin compatibles", watch="Les principales gammes sont ci-dessous. La liste exacte, taille par taille, est sur la fiche du Connect IQ Store.", fams=FAMS,
+    h_how="Changer de spot", how_lead="Au départ, Windspot prend le spot le plus proche (à moins de 150 km). Tu peux en choisir un autre depuis la montre ou le téléphone.",
+    how=[("Sur la montre", "<ol><li>Depuis le cadran, maintiens le bouton UP pendant 2 secondes.</li><li>Va sur Cadran de montre › Windspot.</li><li>Appuie sur START › Personnaliser.</li><li>Choisis le spot, puis Sauvegarder.</li></ol>"),
+         ("Sur le téléphone", "<ol><li>Ouvre l'app Connect IQ et touche <b>Appareil</b>, en bas.</li><li>Ouvre <b>Mes cadrans de montre</b>, puis <b>Windspot</b>.</li><li>Touche <b>Paramètres</b> et choisis dans la liste <b>Spot</b>.</li><li>Touche <b>Enregistrer</b>.</li></ol><p>« Automatique (le plus proche) » revient au choix automatique.</p>"),
+         ("Selon ta montre", "<p><b>Montre seulement</b> : fēnix 5 Plus et 6, Forerunner 245, 745 et 945, la première Venu, vívoactive 4… La liste n'apparaît pas sur le téléphone.</p><p><b>Téléphone seulement</b> : fēnix 5, Forerunner 645 et 935, vívoactive 3… Si ton spot n'est pas dans la liste, tape son <a href=\"spots\">numéro</a> dans « Numéro du spot ».</p>")],
+    how_note="Les boutons décrits sont ceux de la Forerunner 970 : sur une autre montre, leur nom ou leur place change.",
     h_faq="Questions fréquentes",
     faq=[("D'où viennent les prévisions ?", "Des modèles AROME HD et ARPEGE de Météo-France et ICON du service météo allemand, combinés heure par heure et reçus via Open-Meteo."),
          ("Faut-il avoir son téléphone ?", "Oui, pour recevoir les nouvelles prévisions : la montre passe par l'app Garmin Connect. Celles déjà reçues restent affichées sans lui."),
          ("Aucune prévision ne s'affiche ?", "Ouvre Garmin Connect sur ton téléphone. Sur Android, règle aussi sa batterie sur « Non restreinte » pour qu'elle ne soit pas fermée en arrière-plan."),
-         ("Comment changer de spot ?", "Dans l'app Connect IQ, réglages de Windspot. Sur la plupart des montres, aussi dans le menu du cadran, avec « Près de moi ». Les modèles plus anciens utilisent le <a href=\"spots\">numéro du spot</a>."),
+         ("Comment changer de spot ?", "Depuis la montre ou l'app Connect IQ, selon le modèle. <a href=\"#changer-de-spot\">Voir les étapes</a>"),
          ("Ma position est-elle envoyée ?", "Non. Elle est comparée à la liste des spots sur la montre, sans être enregistrée ni envoyée. <a href=\"privacy\">Confidentialité</a>"),
          ("Et hors de France ?", "Pas encore : tous les spots sont en France métropolitaine, Corse comprise."),
          ("Quelle application Garmin pour le wingfoil ?", "Windspot est un cadran qui montre le vent de ton spot sans ouvrir d'application : vent actuel, maximum de la journée et 5 jours de prévisions. Il sert aussi au kitesurf et au windsurf."),
@@ -330,11 +338,17 @@ EN = dict(
     h_shots="On the watch",
     shots=[("cadran-forerunner-970.jpg", "Windspot watch face on a Garmin Forerunner 970", "Forerunner 970, AMOLED screen (test data)"), ("cadran-fenix-6.jpg", "Windspot watch face on a Garmin fenix 6", "fēnix 6, always-on screen (test data)"), ("choix-spot.jpg", "Choosing a spot on the watch by coast", "Choosing a spot, by coast and area")],
     h_watch=f"{WATCHES} compatible Garmin models", watch="The main ranges are below. The exact list, size by size, is on the Connect IQ Store page.", fams=FAMS,
+    h_how="Changing spot", how_lead="Out of the box, Windspot uses the nearest spot (within 150 km). You can pick another one on the watch or on your phone.",
+    how=[("On the watch", "<ol><li>From the watch face, hold the UP button for 2 seconds.</li><li>Go to Watch Face › Windspot.</li><li>Press START › Customize.</li><li>Pick your spot, then save.</li></ol><p>The spot menu is in French: “Près de moi” means near me, “Récents” means recent.</p>"),
+         ("On your phone", "<ol><li>Open the Connect IQ app and tap <b>Device</b>, at the bottom.</li><li>Open <b>My Watch Faces</b>, then <b>Windspot</b>.</li><li>Tap <b>Settings</b> and choose from the <b>Spot</b> list.</li><li>Tap <b>Save</b>.</li></ol><p>“Automatique (le plus proche)” goes back to the nearest spot.</p>"),
+         ("Depending on your watch", "<p><b>Watch only</b>: fēnix 5 Plus and 6, Forerunner 245, 745 and 945, the first Venu, vívoactive 4… The list does not show up on the phone.</p><p><b>Phone only</b>: fēnix 5, Forerunner 645 and 935, vívoactive 3… If your spot is not in the list, enter its <a href=\"../spots\">number</a> in “Numéro du spot”.</p>")],
+    how_note="Button names are those of the Forerunner 970: on other watches, their name or position differs.",
     h_faq="Common questions",
     faq=[("Where do the forecasts come from?", "From Météo-France's AROME HD and ARPEGE models and the German weather service's ICON model, combined hour by hour and received through Open-Meteo."),
          ("Do I need my phone?", "Yes, to receive new forecasts: the watch goes through the Garmin Connect app. Forecasts already received stay on screen without it."),
          ("No forecast showing?", "Open Garmin Connect on your phone. On Android, also set its battery usage to “Unrestricted” so it isn't closed in the background."),
          ("Is the watch face in English?", "Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm."),
+         ("How do I change spot?", "On the watch or in the Connect IQ app, depending on the model. <a href=\"#changer-de-spot\">See the steps</a>"),
          ("Is my location sent anywhere?", "No. It is compared with the list of spots on the watch, and is neither stored nor sent. <a href=\"../privacy\">Privacy</a>"),
          ("Does it work outside France?", "Not yet: all spots are in mainland France and Corsica."),
          ("Which Garmin app is there for wing foiling?", "Windspot is a watch face showing the wind at your spot without opening any app: current wind, the day's maximum and a 5-day forecast. It works for kitesurfing and windsurfing too."),
