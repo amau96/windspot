@@ -226,7 +226,7 @@ def carte(t):
             z, x - w / 2, y, w, x, y, t["zones"][z])
     js = json.dumps({"g": groups, "n": names, "d": dep_views, "c": coast_views, "z": [view([p[:2] for p in pts]) for pts in spots]},
                     ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f"""<div class="map" data-contour="{contour_url(t["up"])}"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
+    return f"""<div class="map" data-contour="{contour_url(t["up"])}"><svg viewBox="-5 -5 730 710" role="group" aria-label="{html.escape(t["map_alt"])}"><path class="land" d="{land}"/>{halos}{dots}<path class="on" d=""/>{tags}</svg><button type="button" class="back" data-all="{t["all"]}" hidden></button><p class="dname" hidden></p><output hidden></output><ul class="names" hidden></ul></div><script type="application/json" id="spots-data">{js}</script>"""
 
 
 def coasts(t):
@@ -242,7 +242,7 @@ SCRIPT = """<script>
 (function(){
 var D=JSON.parse(document.getElementById("spots-data").textContent),box=document.querySelector(".map"),svg=box.querySelector("svg"),
 dots=svg.querySelectorAll(".dots"),land=svg.querySelector(".land"),rough=land.getAttribute("d"),loading=false,deps=null,on=svg.querySelector(".on"),tip=box.querySelector("output"),btn=document.querySelectorAll(".coasts button"),
-areas=svg.querySelectorAll("[data-z]"),back=box.querySelector(".back"),list=box.querySelector(".names"),
+areas=svg.querySelectorAll("[data-z]"),back=box.querySelector(".back"),dname=box.querySelector(".dname"),list=box.querySelector(".names"),
 full=svg.getAttribute("viewBox"),cur=full.split(" ").map(Number),sel=null,run=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function hide(){tip.hidden=true;on.setAttribute("d","")}
 function go(v){var a=cur.slice(),b=v.split(" ").map(Number),t0=performance.now(),id=++run;
@@ -291,6 +291,7 @@ return {d:dep,at:spot||[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]}}
 function show(v){sel=v;hide();hot(-1);
 btn.forEach(function(b){b.setAttribute("aria-pressed",!!sel&&sel.k==="c"&&+b.dataset.c===sel.i)});
 dim(shown);svg.classList.toggle("zoomed",!!sel);svg.classList.toggle("deep",!!sel&&sel.k==="d");back.hidden=!sel;
+dname.hidden=!sel||sel.k!=="d";if(!dname.hidden)dname.textContent=D.n[sel.i];
 if(sel)back.textContent="\u2190 "+(sel.from?label(sel.from):back.dataset.all);
 names();outline();go(sel?D[sel.k][sel.i]:full);
 if(box.getBoundingClientRect().top<0)box.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
@@ -429,7 +430,7 @@ nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;t
 .zone{{fill:none;stroke:#ffd9a0;stroke-width:30;stroke-linecap:round;opacity:.16;cursor:pointer;transition:opacity .2s}}.zone.hot{{opacity:.45}}
 .tag{{cursor:pointer;outline:none}}.tag path{{stroke:#fff;stroke-width:32;stroke-linecap:round}}.tag text{{fill:#06202a;font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:central}}.tag.hot path,.tag:focus-visible path{{stroke:#ffd9a0}}
 .zoomed .zone,.zoomed .tag{{display:none}}.map svg:not(.deep) .land,.map svg.zoomed:not(.deep){{cursor:pointer}}
-.dep{{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}}.dep.lit{{fill:#43a0b5}}.dep.next{{fill:#358da3;cursor:pointer}}\n.names{{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto}}.names[hidden]{{display:none}}.names button{{padding:4px 10px;border:1px solid #3d7f93;border-radius:16px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}}.names button:hover,.names button:focus-visible{{background:#ffd9a0;color:#06202a}}\n.map .back{{position:absolute;top:10px;left:10px;padding:8px 14px;border:0;border-radius:20px;background:#fff;color:#06202a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}}.map .back[hidden]{{display:none}}
+.dep{{fill:#2a7f95;stroke:#8fd3d6;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}}.dep.lit{{fill:#43a0b5}}.dep.next{{fill:#358da3;cursor:pointer}}\n.names{{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto}}.names[hidden]{{display:none}}.names button{{padding:4px 10px;border:1px solid #3d7f93;border-radius:16px;background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer}}.names button:hover,.names button:focus-visible{{background:#ffd9a0;color:#06202a}}\n.map .back{{position:absolute;top:10px;left:10px;padding:8px 14px;border:0;border-radius:20px;background:#fff;color:#06202a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}}.map .back[hidden]{{display:none}}.map .dname{{position:absolute;top:10px;right:10px;margin:0;max-width:calc(100% - 170px);padding:8px 14px;border:1px solid #8fd3d6;border-radius:20px;background:#052f3f;color:#fff;font-size:15px;font-weight:700;line-height:1.2;pointer-events:none}}.map .dname[hidden]{{display:none}}
 .map output{{position:absolute;max-width:100%;padding:5px 11px;border-radius:6px;background:#fff;color:#06202a;font-size:15px;font-weight:700;pointer-events:none}}.map output[hidden]{{display:none}}
 .shots img{{display:block;width:100%;height:auto;border-radius:12px}}figcaption{{margin-top:10px;font-size:15px}}
 .sun{{background:#ffd9a0}}dl{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}}dt{{font-weight:800;font-size:20px}}
