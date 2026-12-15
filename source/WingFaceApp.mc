@@ -194,7 +194,13 @@ class WingFg {
         var part = System.getDeviceSettings().partNumber;
         var known = Application.Properties.getValue("model");
         if (known != null && !known.equals("") && part.equals(Application.Storage.getValue("modelPart"))) { return; }
-        var table = WatchUi.loadResource(Rez.JsonData.Models) as Dictionary;
+        // table decoupee en 8 fichiers (tools/make_models.py) : on ne charge que celui du numero de piece
+        var sum = 0;
+        var chars = part.toCharArray();
+        for (var i = 0; i < chars.size(); i++) { sum += chars[i].toNumber(); }
+        var ids = [Rez.JsonData.Models0, Rez.JsonData.Models1, Rez.JsonData.Models2, Rez.JsonData.Models3,
+            Rez.JsonData.Models4, Rez.JsonData.Models5, Rez.JsonData.Models6, Rez.JsonData.Models7];
+        var table = WatchUi.loadResource(ids[sum % 8]) as Dictionary;
         var name = table[part];
         Application.Properties.setValue("model", name == null ? part : name);
         Application.Storage.setValue("modelPart", part);

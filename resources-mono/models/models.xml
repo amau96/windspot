@@ -1,3 +1,10 @@
 <resources>
-    <jsonData id="Models" filename="models.json"/>
+    <jsonData id="Models0" filename="models0.json"/>
+    <jsonData id="Models1" filename="models1.json"/>
+    <jsonData id="Models2" filename="models2.json"/>
+    <jsonData id="Models3" filename="models3.json"/>
+    <jsonData id="Models4" filename="models4.json"/>
+    <jsonData id="Models5" filename="models5.json"/>
+    <jsonData id="Models6" filename="models6.json"/>
+    <jsonData id="Models7" filename="models7.json"/>
 </resources>
