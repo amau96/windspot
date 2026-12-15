@@ -29,7 +29,11 @@ Windspot est un projet indépendant, sans lien avec Garmin. / Independent projec
 ## Affichage
 
 - Anneau sur la lunette : aujourd'hui en 24 h (minuit en haut, 6 h a droite, midi en bas, 18 h a gauche),
-  heures passees eteintes, trait blanc = heure actuelle. Couleurs a 55 % de luminosite sur ecran AMOLED (`RING_LEVEL`), pleines sur ecran MIP (fenix 6).
+  heures passees eteintes, trait blanc = heure actuelle (l'heure en cours est coupee au trait : la partie ecoulee passe tout de suite en style « passe »).
+  Couleurs a 55 % de luminosite sur ecran AMOLED (`RING_LEVEL`), pleines sur ecran MIP (fenix 6).
+- Mini soleil (lever) et mini lune (coucher) sur l'anneau, a l'heure exacte au spot courant (`drawSunMoon`, formules de `Sun.mc`).
+  Seulement sur les ecrans de plus de 240 px (pas sur les petits ecrans ni sur l'Instinct 3 Solar). Une icone qui tombe sur un repere
+  (0, 6, 12, 18) ou sur le trait de l'heure actuelle est poussee vers l'interieur du cadran, sans changer son heure.
 - Mode matin (avant l'heure réglée, 10 h par défaut) : heure, date, vent actuel et max de la journée sur une ligne (« 5 nd · max 8 nd à 15h », minuit à minuit),
   courbe sur 5 jours colorée par tranche, ligne pointillée à 12 nd, séparations de jours, curseur.
 - Reste de la journée : heure en grand, date, vent actuel, anneau.

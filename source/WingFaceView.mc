@@ -466,15 +466,53 @@ class WingFaceView extends WatchUi.WatchFace {
             } else if (dim) {
                 continue;
             }
-            dc.setColor(c, Graphics.COLOR_TRANSPARENT);
             var st = (89 - 15 * h + 360) % 360;
             var en = (76 - 15 * h + 360) % 360;
+            if (h == h0 && !dim && !lost && idx < size) {
+                // heure en cours : la partie deja ecoulee (avant le trait blanc) passe tout de suite en
+                // style « passe », seule la suite reste coloree. L'arc couvre 13 des 15 degres de l'heure.
+                var f = (clockNow().min * 15.0 / 60.0 - 1) / 13.0;
+                if (f >= 0.92) {
+                    drawPastArc(dc, cx, cy, r, u, pen, idx, st, en);
+                    continue;
+                } else if (f > 0.08) {
+                    var sp = (st - (13 * f).toNumber() + 360) % 360;
+                    drawPastArc(dc, cx, cy, r, u, pen, idx, st, sp);
+                    dc.setPenWidth(pen);
+                    dc.setColor(c, Graphics.COLOR_TRANSPARENT);
+                    dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, sp, en);
+                    continue;
+                }
+            }
+            dc.setColor(c, Graphics.COLOR_TRANSPARENT);
             dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, st, en);
         }
         dc.setPenWidth(1);
         if (!dim) {
             drawRingLabels(dc, cx, cy, u, r);
         }
+    }
+
+    // Morceau d'arc en style « heure passee » (meme regles que les heures deja ecoulees de drawRing)
+    (:nomono)
+    function drawPastArc(dc, cx, cy, r, u, pen, idx, st, en) {
+        var c = PAST_COLOR;
+        dc.setPenWidth(pen);
+        if (PAST_STYLE == 1) {
+            if (idx >= 0 && idx < vals.size()) {
+                c = lerpColor(0x000000, colors[band(vals[idx])], PAST_LEVEL);
+            }
+        } else if (PAST_STYLE == 3) {
+            if (idx >= 0 && idx < vals.size()) {
+                c = lerpColor(0x000000, colors[band(vals[idx])], 0.35);
+            }
+            dc.setPenWidth((3 * u).toNumber());
+        } else {
+            c = 0x555555;
+            dc.setPenWidth((2 * u).toNumber());
+        }
+        dc.setColor(c, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, st, en);
     }
 
     // Reperes 0, 6, 12, 18 dans des pastilles noires posees sur l'anneau
@@ -515,6 +553,55 @@ class WingFaceView extends WatchUi.WatchFace {
         dc.setPenWidth(1);
     }
 
+    // Mini soleil au lever et mini lune au coucher, sur l'anneau 24 h (pas sur les petits ecrans), pastille noire dessous
+    (:nomono)
+    function drawSunMoon(dc, cx, cy, u) {
+        var c = spotCoords();
+        var now = nowSec();
+        var tz = System.getClockTime().timeZoneOffset;
+        for (var i = 0; i < 2; i++) {
+            var t = sunTime(c[0], c[1], now, i == 0);
+            var hrs = ((t + tz) % 86400) / 3600.0;
+            // heure exacte conservee ; si l'icone recouvrirait un repere (0, 6, 12, 18) ou le trait de
+            // l'heure actuelle, elle est poussee vers l'interieur du cadran juste assez pour les degager
+            var nowH = clockNow().hour + clockNow().min / 60.0;
+            var rad = 164.0 * u;
+            var need = 18.5 * u;
+            for (var j = 0; j < 5; j++) {
+                var tg = j < 4 ? j * 6.0 : nowH;
+                var d = hrs - tg;
+                if (d > 12) { d -= 24; }
+                if (d < -12) { d += 24; }
+                var dt = (d < 0 ? -d : d) * 15.0 * Math.PI / 180.0 * 164.0 * u;
+                if (dt < need) {
+                    var rr = 164.0 * u - Math.sqrt(need * need - dt * dt);
+                    if (rr < rad) { rad = rr; }
+                }
+            }
+            var a = Math.toRadians(hrs * 15.0);
+            var x = cx + (rad * Math.sin(a)).toNumber();
+            var y = cy - (rad * Math.cos(a)).toNumber();
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y, (9.5 * u).toNumber());
+            if (i == 0) {
+                dc.setColor(amoled ? lerpColor(0x000000, 0xFFC800, 0.8) : 0xFFAA00, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x, y, (3 * u).toNumber());
+                dc.setPenWidth((1.5 * u).toNumber());
+                for (var k = 0; k < 8; k++) {
+                    var b = k * Math.PI / 4;
+                    dc.drawLine(x + (5 * u * Math.sin(b)).toNumber(), y - (5 * u * Math.cos(b)).toNumber(),
+                        x + (7.5 * u * Math.sin(b)).toNumber(), y - (7.5 * u * Math.cos(b)).toNumber());
+                }
+                dc.setPenWidth(1);
+            } else {
+                dc.setColor(amoled ? lerpColor(0x000000, 0xFFFFFF, 0.8) : 0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x, y, (6 * u).toNumber());
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x + (3 * u).toNumber(), y - (2 * u).toNumber(), (5 * u).toNumber());
+            }
+        }
+    }
+
     (:nomono)
     function drawMain(dc, cx, cy, u, clock, off, n) {
         var info = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT);
@@ -523,6 +610,7 @@ class WingFaceView extends WatchUi.WatchFace {
 
         drawRing(dc, cx, cy, u, off, false);
         drawNowTick(dc, cx, cy, u, clock);
+        if (dc.getWidth() > 240) { drawSunMoon(dc, cx, cy, u); }
 
         dc.setColor(cDate, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, cy - ((small ? 104 : 120) * u).toNumber(), Graphics.FONT_XTINY, mainDateText(dc, u), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
