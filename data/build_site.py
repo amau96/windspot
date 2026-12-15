@@ -42,11 +42,26 @@ def watch():
     """Le cadran dessine en SVG : anneau 24 h, vent actuel, courbe sur 5 jours (donnees d'exemple)."""
     o = []
     day = [5, 5, 4, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 21, 20, 18, 15, 13, 11, 9, 8, 7]
+    def arc(d0, d1, col, width):
+        a, b = [math.radians(d - 90) for d in (d0, d1)]
+        return '<path d="M%.1f %.1fA186 186 0 0 1 %.1f %.1f" stroke="%s" stroke-width="%s"/>' % (
+            186 * math.cos(a), 186 * math.sin(a), 186 * math.cos(b), 186 * math.sin(b), col, width)
+
+    def dark(col):
+        # heures passees : la couleur du vent a 35 % sur le noir, comme sur la montre
+        return "#%02x%02x%02x" % tuple(round(int(col[i:i + 2], 16) * .35) for i in (1, 3, 5))
+
+    tick = 14.4 * 15
     for h, kn in enumerate(day):
-        a, b = [math.radians(h * 15 + d - 90) for d in (1.2, 13.8)]
-        o.append('<path d="M%.1f %.1fA186 186 0 0 1 %.1f %.1f" stroke="%s" stroke-width="13"%s/>' % (
-            186 * math.cos(a), 186 * math.sin(a), 186 * math.cos(b), 186 * math.sin(b), color(kn),
-            ' opacity=".3"' if h < 14 else ""))
+        d0, d1 = h * 15 + 1.2, h * 15 + 13.8
+        if h < 14:
+            o.append(arc(d0, d1, dark(color(kn)), 5))
+        elif h == 14:
+            # heure en cours : la partie deja passee est fine, jusqu'au trait blanc
+            o.append(arc(d0, tick, dark(color(kn)), 5))
+            o.append(arc(tick, d1, color(kn), 13))
+        else:
+            o.append(arc(d0, d1, color(kn), 13))
     ring = '<g fill="none">' + "".join(o) + "</g>"
     a = math.radians(14.4 * 15 - 90)
     ring += '<path d="M%.1f %.1fL%.1f %.1f" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' % (
