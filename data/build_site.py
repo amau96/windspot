@@ -51,6 +51,19 @@ def watch():
     a = math.radians(14.4 * 15 - 90)
     ring += '<path d="M%.1f %.1fL%.1f %.1f" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' % (
         174 * math.cos(a), 174 * math.sin(a), 199 * math.cos(a), 199 * math.sin(a))
+    # soleil (lever) et lune (coucher) sur l'anneau, comme sur la montre
+    for hh, sun in ((8.1, True), (19.8, False)):
+        a = math.radians(hh * 15 - 90)
+        x, y = 186 * math.cos(a), 186 * math.sin(a)
+        ring += '<circle cx="%.1f" cy="%.1f" r="11.7" fill="#000"/>' % (x, y)
+        if sun:
+            rays = "".join('M%.1f %.1fL%.1f %.1f' % (x + 6 * math.cos(k * math.pi / 4), y + 6 * math.sin(k * math.pi / 4),
+                                                    x + 9.2 * math.cos(k * math.pi / 4), y + 9.2 * math.sin(k * math.pi / 4))
+                           for k in range(8))
+            ring += '<circle cx="%.1f" cy="%.1f" r="3.7" fill="#ffc800"/><path d="%s" stroke="#ffc800" stroke-width="2"/>' % (x, y, rays)
+        else:
+            ring += ('<circle cx="%.1f" cy="%.1f" r="7.4" fill="#fff"/><circle cx="%.1f" cy="%.1f" r="6.2" fill="#000"/>'
+                     % (x, y, x + 3.7, y - 2.7))
     peaks = [21, 14, 9, 17, 26]
     kns = [max(4, 5 + (p - 5) * math.exp(-((h - 15) / 4.2) ** 2) + 1.1 * math.sin(h * 1.3 + d))
            for d, p in enumerate(peaks) for h in range(24)]
@@ -463,7 +476,7 @@ FR = dict(
     alt="Le cadran Windspot (exemple) : 14 h 23, vent actuel 20 nœuds, maximum 21 nœuds à 15 h, anneau de 24 heures et courbe sur 5 jours",
     date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
     h_read="Tu regardes l'heure, tu sais si ça souffle",
-    reads=[("L'anneau : ta journée", "Le vent d'aujourd'hui heure par heure, de minuit à minuit. Chaque couleur est une force de vent, et le trait blanc marque l'heure actuelle."),
+    reads=[("L'anneau : ta journée", "Le vent d'aujourd'hui heure par heure, de minuit à minuit. Chaque couleur est une force de vent, le trait blanc marque l'heure actuelle, et le soleil et la lune marquent le lever et le coucher du soleil."),
            ("Le chiffre : maintenant", "Le vent actuel en nœuds avec sa direction, puis le maximum de la journée et son heure. Avant le coucher du soleil, il passe au lendemain."),
            ("La courbe : 5 jours", "Les prochains jours d'un coup d'œil, pour repérer les créneaux. La ligne pointillée marque 12 nœuds.")],
     winds=["très faible", "léger", "modéré", "soutenu", "fort", "très fort"],
@@ -505,7 +518,7 @@ EN = dict(
     alt="The Windspot watch face (example): 14:23, current wind 20 knots, maximum 21 knots at 15:00, 24-hour ring and 5-day chart",
     date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
     h_read="Check the time, know if it's windy",
-    reads=[("The ring: your day", "Today's wind hour by hour, midnight to midnight. Each colour is a wind strength, and the white mark is the current time."),
+    reads=[("The ring: your day", "Today's wind hour by hour, midnight to midnight. Each colour is a wind strength, the white mark is the current time, and the sun and moon mark sunrise and sunset."),
            ("The number: right now", "Current wind in knots with its direction, then the day's maximum and when it comes. Before sunset it switches to tomorrow."),
            ("The chart: 5 days", "The days ahead at a glance, to spot your next session. The dashed line marks 12 knots.")],
     winds=["very light", "light", "moderate", "fresh", "strong", "very strong"],
