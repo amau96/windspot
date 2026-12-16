@@ -21,11 +21,12 @@ input{box-sizing:border-box;width:100%;padding:9px 12px;border:0;border-radius:8
 .new small{color:#456;user-select:all}
 #m{flex:1}.leaflet-popup-content{color:#06202a;font-size:15px}.num{font-size:26px;font-weight:700;display:block;margin:2px 0}
 </style>
-<header><a id="home" href="./">← Windspot</a><b id="t"></b><form><input id="q" type="search" autocomplete="off"><ul id="r"></ul></form><button id="add" type="button"></button></header>
+<header><a id="home" href="./">← Windspot</a><b id="t"></b><a id="lang" href="?en">English</a><form><input id="q" type="search" autocomplete="off"><ul id="r"></ul></form><button id="add" type="button"></button></header>
 <div id="tip" hidden></div>
 <div id="m"></div>
 <script>
-var en=/[?&]en/.test(location.search);
+var en=/[?&]en/.test(location.search)||(!/[?&]fr/.test(location.search)&&!/^fr/i.test(navigator.language||"fr"));
+var lang=document.getElementById("lang");lang.textContent=en?"Français":"English";lang.href=en?"?fr":"?en";
 var T=en?{t:" spots outside France",q:"Search a spot or a number",n:"Spot number",h:"Enter it in Connect IQ › Windspot › Settings › “Numéro du spot”"}
         :{t:" spots hors de France",q:"Chercher un spot ou un numéro",n:"Numéro du spot",h:"À taper dans Connect IQ › Windspot › Paramètres › « Numéro du spot »"};
 if(en){document.documentElement.lang="en";document.getElementById("home").href="en/";document.title="Windspot: wind spots around the world"}
