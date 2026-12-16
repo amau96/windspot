@@ -293,9 +293,11 @@ class WingFg {
         var km = (sp == null) ? null : distanceKm(here, (sp[1] as Number or Float).toFloat(),
                 (sp[2] as Number or Float).toFloat());
         if (km == null || km > AUTO_KM) {
-            // pour les statistiques : de combien la montre est hors de la zone couverte, par tranche
+            // pour les statistiques : de combien la montre est hors de la zone couverte, par tranche,
+            // et ou elle est a 0,1 degre pres (environ 10 km), pour savoir ou ajouter des spots
             if (km != null && spotMissing()) {
-                setSpotSource("aucun : " + (km <= 300 ? "150-300 km" : (km <= 1000 ? "300-1000 km" : "plus de 1000 km")));
+                setSpotSource("aucun : " + (km <= 300 ? "150-300 km" : (km <= 1000 ? "300-1000 km" : "plus de 1000 km"))
+                        + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f"));
             }
             Application.Storage.setValue("farAt", now);
             return false;
@@ -365,7 +367,8 @@ function spotMissing() as Boolean {
 
 // Origine du spot pour les statistiques : « choisi », « auto » (premier choix),
 // « suivi » (la montre a voyage, le spot a change tout seul) ou « aucun », suivi de la raison quand le
-// choix automatique n'a rien donne (pas de position, ou distance du spot le plus proche par tranche)
+// choix automatique n'a rien donne (pas de position, ou distance du spot le plus proche par tranche
+// et position de la montre a 0,1 degre pres)
 function setSpotSource(src as String) as Void {
     try {
         Application.Properties.setValue("spotSrc", src);

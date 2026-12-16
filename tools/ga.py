@@ -16,6 +16,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -155,6 +156,13 @@ def spots(auth, args):
     table(auth, args, "Origine du spot", ["origine", "version"], ["daily_active"])
     table(auth, args, "Spots par montre", ["spot", "montre", "version"], ["daily_active"])
     table(auth, args, "Changements de spot", ["date", "origine", "spot", "montre", "version"], ["spot_change"], reverse=True)
+    rows = []
+    for src, model, version, _, users_ in report(auth, args, ["origine", "montre", "version"], events=["daily_active"]):
+        m = re.fullmatch(r"aucun : (.+), (-?[\d.]+)/(-?[\d.]+)", src)
+        if m:
+            km, lat, lon = m.groups()
+            rows.append([model, version, km, f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=9/{lat}/{lon}"])
+    show("Montres sans spot, position a 10 km pres (1.0.33)", ["montre", "version", "spot le plus proche", "carte"], sorted(rows))
 
 
 def users(auth, args):
