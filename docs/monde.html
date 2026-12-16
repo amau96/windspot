@@ -52,7 +52,7 @@ Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetc
   var marks=S.map(function(s){
     var d=document.createElement("div");
     d.append(el("b",s[1]),el("span",s[0],"num"),el("small",T.n+". "+T.h));
-    return L.circleMarker([s[2],s[3]],{radius:6,color:"#fff",weight:1,fillColor:"#1668d8",fillOpacity:.9}).bindPopup(d).addTo(m)});
+    return L.circleMarker([s[2],s[3]],{radius:6,color:"#fff",weight:1,fillColor:"#1668d8",fillOpacity:.9}).bindPopup(d).bindTooltip(el("span",s[1]),{direction:"top",offset:[0,-6]}).on("popupopen",function(){this.closeTooltip()}).addTo(m)});
   var idx=S.map(function(s){return fold(s[1])});
   function show(i){r.textContent="";q.blur();m.setView([S[i][2],S[i][3]],11);marks[i].openPopup()}
   function find(){r.textContent="";var v=fold(q.value.trim());if(v.length<2)return;
