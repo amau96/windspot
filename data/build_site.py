@@ -462,7 +462,7 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 </head>
 <body>
 <header>
-{hero(t).split('<div class="first">')[0]}<nav><b>Windspot</b><a href="#spots">{t["nav"][0]}</a><a href="#montres">{t["nav"][1]}</a><a href="{t["other"][0]}" hreflang="{t["other"][2]}" lang="{t["other"][2]}">{t["other"][1]}</a></nav>
+{hero(t).split('<div class="first">')[0]}<nav><b>Windspot</b><a href="#spots">{t["nav"][0]}</a><a href="{t["world"][0]}">{t["world"][1]}</a><a href="#montres">{t["nav"][1]}</a><a href="{t["other"][0]}" hreflang="{t["other"][2]}" lang="{t["other"][2]}">{t["other"][1]}</a></nav>
 <div class="first">{hero(t).split('<div class="first">')[1]}
 </header>
 <main>
@@ -490,7 +490,7 @@ FR = dict(
     lang="fr", up="", url=SITE, store="https://apps.garmin.com/fr-FR/" + APP, other=("en/", "English", "en"),
     title="Windspot : cadran Garmin de prévisions de vent (kite, wing, windsurf)",
     desc=f"Cadran gratuit pour montres Garmin : le vent de ton spot en nœuds, heure par heure et sur 5 jours. Kitesurf, wingfoil, windsurf. {TOTAL_FR} spots en France et dans le monde, {WATCHES} modèles de montres.",
-    nav=("Spots", "Montres"), h1="Le vent de ton spot, sur ta montre Garmin",
+    world=("monde.html", "Carte du monde"), nav=("Spots", "Montres"), h1="Le vent de ton spot, sur ta montre Garmin",
     lead="Windspot est un cadran de prévisions de vent pour le kitesurf, le wingfoil et le windsurf.",
     cta="Installer depuis le Connect IQ Store", free=f"Gratuit · {TOTAL_FR} spots · {WATCHES} modèles de montres",
     alt="Le cadran Windspot (exemple) : 14 h 23, vent actuel 20 nœuds, maximum 21 nœuds à 15 h, anneau de 24 heures et courbe sur 5 jours",
@@ -532,7 +532,7 @@ EN = dict(
     lang="en", up="../", url=SITE + "en/", store="https://apps.garmin.com/en-US/" + APP, other=("../", "Français", "fr"),
     title="Windspot: wind forecast watch face for Garmin (kite, wing, windsurf)",
     desc=f"Free Garmin watch face showing the wind at your spot in knots, hour by hour and over 5 days. For kitesurfing, wing foiling and windsurfing. {TOTAL_EN} spots in France and worldwide, {WATCHES} watch models.",
-    nav=("Spots", "Watches"), h1="The wind at your spot, on your Garmin watch",
+    world=("../monde.html?en", "World map"), nav=("Spots", "Watches"), h1="The wind at your spot, on your Garmin watch",
     lead="Windspot is a wind forecast watch face for kitesurfing, wing foiling and windsurfing.",
     cta="Get it on the Connect IQ Store", free=f"Free · {TOTAL_EN} spots · {WATCHES} watch models",
     alt="The Windspot watch face (example): 14:23, current wind 20 knots, maximum 21 knots at 15:00, 24-hour ring and 5-day chart",
