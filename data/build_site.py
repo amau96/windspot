@@ -30,6 +30,25 @@ def count(node):
 
 
 TREE = {g[0]: g for g in json.load(open(path("data", "spots_tree.json"), encoding="utf-8"))}
+
+
+def write_france_spots():
+    """docs/spots/france.json : les spots francais de la carte du monde (docs/monde.html)."""
+    out = []
+
+    def walk(n):
+        if isinstance(n, list):
+            if len(n) == 4 and isinstance(n[0], str) and isinstance(n[1], float):
+                out.append([n[3], n[0], round(n[1], 3), round(n[2], 3)])
+            else:
+                for c in n:
+                    walk(c)
+    walk(list(TREE.values()))
+    with open(path("docs", "spots", "france.json"), "w", encoding="utf-8") as f:
+        json.dump(sorted(out), f, ensure_ascii=False, separators=(",", ":"))
+
+
+write_france_spots()
 SPOTS = sum(count(g) for g in TREE.values())
 WORLD = sum(1 for _ in open(path("data", "spots_monde.csv"), encoding="utf-8")) - 1
 TOTAL = SPOTS + WORLD
