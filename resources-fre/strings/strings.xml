@@ -1,0 +1,8 @@
+<resources>
+    <string id="AppName">Windspot</string>
+    <string id="SpotIdTitle">Spot</string>
+    <string id="SpotAuto">Automatique (le plus proche)</string>
+    <string id="StatsTitle">Statistiques anonymes</string>
+    <string id="SpotNumTitle">Numéro du spot</string>
+    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur le site Windspot (0 = liste)</string>
+</resources>

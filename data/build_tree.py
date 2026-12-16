@@ -287,8 +287,8 @@ def write_phone_settings(out, flat, top):
         tpl.replace("<!--SPOTS-->", "\n                ".join(lite)))
     open("settings/lite/spots.xml", "w", encoding="utf-8").write("\n".join(
         ["<resources>",
-         '    <string id="SpotNumTitle">Numéro du spot</string>',
-         '    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur le site Windspot (0 = liste)</string>']
+         '    <string id="SpotNumTitle">Spot number</string>',
+         '    <string id="SpotNumPrompt">Spot not in the list: find its number on the Windspot website (0 = list)</string>']
         + [f'    <string id="Spot{n}">{escape(t)}</string>' for n, t in labels if n in keep]
         + ["</resources>"]) + "\n")
     write_numbers_page(labels, flat)

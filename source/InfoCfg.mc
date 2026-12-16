@@ -81,7 +81,7 @@ function infoText(id as Complications.Id) as String? {
         // certaines montres donnent les pas en milliers (Float 1.4 -> « 1.400000 ») : compteur exact de la montre
         var steps = ActivityMonitor.getInfo().steps;
         if (steps == null) { steps = (v instanceof Lang.Float || v instanceof Lang.Double) ? (v * 1000).toNumber() : v; }
-        return steps.toString() + " pas";
+        return steps.toString() + tr(" pas", " steps");
     }
     if (type == Complications.COMPLICATION_TYPE_HEART_RATE) { return v.format("%d") + " bpm"; }
     if (type == Complications.COMPLICATION_TYPE_BODY_BATTERY) { return "BB " + v.format("%d"); }

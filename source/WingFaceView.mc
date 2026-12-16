@@ -41,10 +41,11 @@ class WingFaceView extends WatchUi.WatchFace {
     const PAST_LEVEL = 0.2;
     const CAP = 400;
     const HORIZON = 113;
-    const DAYS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
-    const DAYS2 = ["di", "lu", "ma", "me", "je", "ve", "sa"];
-    const DAYS1 = ["D", "L", "M", "M", "J", "V", "S"];
-    const MONTHS = ["janv.", "fevr.", "mars", "avr.", "mai", "juin", "juil.", "aout", "sept.", "oct.", "nov.", "dec."];
+    var DAYS = isFrench() ? ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var DAYS2 = isFrench() ? ["di", "lu", "ma", "me", "je", "ve", "sa"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+    var DAYS1 = isFrench() ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
+    var MONTHS = isFrench() ? ["janv.", "fevr.", "mars", "avr.", "mai", "juin", "juil.", "aout", "sept.", "oct.", "nov.", "dec."]
+        : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const GENERIC = ["Nord", "Sud", "Est", "Ouest", "Plage"]; // fin de nom trop vague pour etre affichee seule
 
     var inSleep = false;
@@ -227,7 +228,7 @@ class WingFaceView extends WatchUi.WatchFace {
 
     (:nomono)
     function knots(t) {
-        return ((t + 5) / 10).toString() + " nd";
+        return ((t + 5) / 10).toString() + tr(" nd", " kn");
     }
 
     // ---------- affichage ----------
@@ -387,7 +388,7 @@ class WingFaceView extends WatchUi.WatchFace {
 
     function dateString() {
         var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        return DAYS[info.day_of_week - 1] + ". " + info.day.toString() + " " + MONTHS[info.month - 1];
+        return DAYS[info.day_of_week - 1] + tr(". ", " ") + info.day.toString() + " " + MONTHS[info.month - 1];
     }
 
     // Ligne du haut : donnees choisies, puis « MAJ 5h » si les donnees vent sont anciennes.
@@ -399,7 +400,7 @@ class WingFaceView extends WatchUi.WatchFace {
         var tail = "";
         if (stale && !lost) {
             // age des donnees, par ex. « MAJ 5h » (le vent est aussi affiche en gris)
-            tail = "MAJ " + ((now - fetchedAt) / 3600).toString() + "h";
+            tail = tr("MAJ ", "upd ") + ((now - fetchedAt) / 3600).toString() + "h";
         } else if (testMode) {
             tail = "TEST";
         }
@@ -641,15 +642,15 @@ class WingFaceView extends WatchUi.WatchFace {
         var hl = dc.getFontHeight(fontLostLine);
         // en jours au-dela de 48 h : « 120 h » deborde sur les ecrans a grande police (vivoactive 5)
         var hours = (nowSec() - fetchedAt) / 3600;
-        var age = hours < 48 ? hours.toString() + " h" : (hours / 24).toString() + " j";
-        var title = small ? "Météo vieille de " + age : "Pas de prévision depuis " + age;
+        var age = hours < 48 ? hours.toString() + " h" : (hours / 24).toString() + tr(" j", " d");
+        var title = small ? tr("Météo vieille de ", "Weather age ") + age : tr("Pas de prévision depuis ", "No forecast for ") + age;
         var err = Application.Storage.getValue("err");
         // largeurs verifiees sur toutes les montres (data/font_metrics.json) : deux lignes courtes
         // tiennent dans le cercle, une seule longue ligne touchait l'anneau (petits ecrans : pas
         // de nom de spot en dessous, la place ne manque pas)
-        var lines = ["ouvre Garmin Connect", "sur ton tél."];
+        var lines = [tr("ouvre Garmin Connect", "open Garmin Connect"), tr("sur ton tél.", "on phone")];
         if (err != null && !(err < 0 && err > -300)) {
-            lines = small ? ["météo injoignable"] : ["météo injoignable", "nouvel essai auto"];
+            lines = small ? [tr("météo injoignable", "weather offline")] : [tr("météo injoignable", "weather offline"), tr("nouvel essai auto", "will retry")];
         }
         var y = cy + (((Graphics has :getVectorFont) ? 30 : 28) * u).toNumber();
         dc.setColor(cInfo, Graphics.COLOR_TRANSPARENT);
@@ -746,12 +747,12 @@ class WingFaceView extends WatchUi.WatchFace {
         }
         if (best < 0) { return []; }
         var v = ((best + 5) / 10).toString();
-        var h = (bestIdx - day0).toString() + "h";
+        var h = hourText(bestIdx - day0);
         if (tomorrow) {
             var dow = Gregorian.info(new Time.Moment(nowSec() + 86400), Time.FORMAT_SHORT).day_of_week - 1;
-            return [DAYS[dow] + ". " + v + " nd " + h, DAYS2[dow] + " " + v + " nd " + h];
+            return [DAYS[dow] + tr(". ", " ") + v + tr(" nd ", " kn ") + h, DAYS2[dow] + " " + v + tr(" nd ", " kn ") + h];
         }
-        return ["max " + v + " nd " + h, "max " + v + " · " + h];
+        return ["max " + v + tr(" nd ", " kn ") + h, "max " + v + " · " + h];
     }
 
     // Coucher du soleil au spot, aujourd'hui (secondes epoch), calcule une fois par jour et par spot
@@ -952,7 +953,7 @@ class WingFaceView extends WatchUi.WatchFace {
         var hl = dc.getFontHeight(fontLostLine);
         var y = cy + (44 * u).toNumber();
         dc.setColor(cInfo, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, fontLostTitle, "Choisis ton spot", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(cx, y, fontLostTitle, tr("Choisis ton spot", "Pick your spot"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         y += (dc.getFontHeight(fontLostTitle) - hl) / 2;
         dc.setColor(cSoft2, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < lines.size(); i++) {
@@ -972,9 +973,9 @@ class WingFaceView extends WatchUi.WatchFace {
     // sur l'ecran, sinon reglages du telephone
     (:nomono)
     function chooseSteps() as Array {
-        if (!hasSpotMenu()) { return ["sur ton tél. :", "app Connect IQ"]; }
+        if (!hasSpotMenu()) { return [tr("sur ton tél. :", "on phone:"), "app Connect IQ"]; }
         var up = (System.getDeviceSettings().inputButtons & System.BUTTON_INPUT_UP) != 0;
-        return [up ? "maintiens UP" : "appui long écran", "puis Personnaliser"];
+        return [up ? tr("maintiens UP", "hold UP") : tr("appui long écran", "hold the screen"), tr("puis Personnaliser", "then Customize")];
     }
 
     // Pas encore de donnees (premier lancement ou changement de spot) : la prevision arrive
@@ -986,22 +987,22 @@ class WingFaceView extends WatchUi.WatchFace {
         var hl = dc.getFontHeight(fontLabel);
         // derniere requete en echec : on dit pourquoi au lieu de « Chargement… »
         var err = Application.Storage.getValue("err");
-        var title = small ? "Chargement…" : "Chargement des prévisions…";
-        var lines = small ? ["sous 5 min", "téléphone à côté"] : ["sous 5 min · téléphone", "Bluetooth à côté"];
+        var title = small ? tr("Chargement…", "Loading…") : tr("Chargement des prévisions…", "Loading forecast…");
+        var lines = small ? [tr("sous 5 min", "in 5 min"), tr("téléphone à côté", "phone nearby")] : [tr("sous 5 min · téléphone", "in 5 min · phone"), tr("Bluetooth à côté", "nearby")];
         if (err == null && noReply()) {
             // service reveille mais rien n'est revenu : requete restee sans reponse (Garmin Connect
             // endormi sur le telephone) ou service arrete avant la fin
-            title = "Pas de réponse";
-            lines = small ? ["Garmin Connect ?", "essai auto"] : ["ouvre Garmin Connect", "nouvel essai auto"];
+            title = tr("Pas de réponse", "No response");
+            lines = small ? [tr("Garmin Connect ?", "Garmin Connect?"), tr("essai auto", "will retry")] : [tr("ouvre Garmin Connect", "open Garmin Connect"), tr("nouvel essai auto", "will retry")];
         } else if (err != null) {
             // codes Garmin -1 a -299 : liaison Bluetooth avec le telephone ; le reste : reseau ou service meteo
             var ble = err < 0 && err > -300;
             if (ble) {
-                title = small ? "Pas de téléphone" : "Téléphone non connecté";
-                lines = small ? ["Bluetooth ?", "essai auto · " + err] : ["Bluetooth et Garmin Connect", "nouvel essai auto · " + err];
+                title = small ? tr("Pas de téléphone", "No phone") : tr("Téléphone non connecté", "Phone not connected");
+                lines = small ? [tr("Bluetooth ?", "Bluetooth?"), tr("essai auto · ", "retry · ") + err] : [tr("Bluetooth et Garmin Connect", "Bluetooth, Garmin app"), tr("nouvel essai auto · ", "will retry · ") + err];
             } else {
-                title = small ? "Météo indisponible" : "Prévisions indisponibles";
-                lines = small ? ["service injoignable", "essai auto · " + err] : ["service météo injoignable", "nouvel essai auto · " + err];
+                title = small ? tr("Météo indisponible", "No weather") : tr("Prévisions indisponibles", "Forecast unavailable");
+                lines = small ? [tr("service injoignable", "service down"), tr("essai auto · ", "retry · ") + err] : [tr("service météo injoignable", "weather service down"), tr("nouvel essai auto · ", "will retry · ") + err];
             }
         }
         dc.setColor(cInfo, Graphics.COLOR_TRANSPARENT);
@@ -1054,13 +1055,13 @@ class WingFaceView extends WatchUi.WatchFace {
             dc.drawText(scx, scy - hx / 3, Graphics.FONT_NUMBER_MILD, num, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             var yl = scy + dc.getFontHeight(Graphics.FONT_NUMBER_MILD) / 2;
             if (n > 0 && !lost && curDir >= 0) {
-                var tw = dc.getTextWidthInPixels("nd", fx);
+                var tw = dc.getTextWidthInPixels(tr("nd", "kn"), fx);
                 var ar = hx * 0.35;
                 var x = scx - (tw + 3 + 2 * ar) / 2;
-                dc.drawText(x, yl, fx, "nd", Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(x, yl, fx, tr("nd", "kn"), Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
                 drawArrow(dc, x + tw + 3 + ar, yl, ar, curDir);
             } else {
-                dc.drawText(scx, yl, fx, "nd", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(scx, yl, fx, tr("nd", "kn"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             }
         }
 
@@ -1073,12 +1074,12 @@ class WingFaceView extends WatchUi.WatchFace {
         var dt = topDateText();
         if (dc.getTextWidthInPixels(dt, fx) > lw) {
             var gi = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-            dt = DAYS[gi.day_of_week - 1] + ". " + gi.day.toString();
+            dt = DAYS[gi.day_of_week - 1] + tr(". ", " ") + gi.day.toString();
         }
         dc.drawText(lcx, sh * 0.42, fx, dt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         var second = "";
         if (lost || (stale && n > 0)) {
-            second = "MAJ " + ((nowSec() - fetchedAt) / 3600).toString() + "h";
+            second = tr("MAJ ", "upd ") + ((nowSec() - fetchedAt) / 3600).toString() + "h";
         } else if (n > 0) {
             var info = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT);
             var peaks = peakTexts(off, info.hour);
@@ -1102,9 +1103,9 @@ class WingFaceView extends WatchUi.WatchFace {
         var top = yT + hT / 2 + 2;
         if (n == 0 || lost) {
             var none = spotMissing() && bgProp("tileReq", "").equals("");
-            var title = none ? "Choisis ton spot" : ((n == 0 && !lost) ? "Chargement…" : "Pas de prévision");
+            var title = none ? tr("Choisis ton spot", "Pick your spot") : ((n == 0 && !lost) ? tr("Chargement…", "Loading…") : tr("Pas de prévision", "No forecast"));
             // « ouvre Garmin Connect » fait 161 px : trop large
-            var line = none ? "maintiens UP" : ((n == 0 && !lost) ? "téléphone à côté" : "Garmin Connect ?");
+            var line = none ? tr("maintiens UP", "hold UP") : ((n == 0 && !lost) ? tr("téléphone à côté", "phone nearby") : tr("Garmin Connect ?", "Garmin Connect?"));
             dc.drawText(cx, (top + yb) / 2 - hx / 2, fx, title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.drawText(cx, (top + yb) / 2 + hx / 2, fx, line, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {

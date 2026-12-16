@@ -1,4 +1,4 @@
 <resources>
-    <string id="SpotNumTitle">Numéro du spot</string>
-    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur le site Windspot (0 = liste)</string>
+    <string id="SpotNumTitle">Spot number</string>
+    <string id="SpotNumPrompt">Spot not in the list: find its number on the Windspot website (0 = list)</string>
 </resources>

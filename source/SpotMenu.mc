@@ -29,22 +29,31 @@ function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
     if (data != null) { entries.add(data); }
     var recent = Application.Storage.getValue("recent");
     if (recent instanceof Array && recent.size() > 0) {
-        entries.add(["Récents", recentNames(recent), ENTRY_RECENT, recent]);
+        entries.add([tr("Récents", "Recent"), recentNames(recent), ENTRY_RECENT, recent]);
     }
     var here = lastPosition();
     if (here != null) {
         // seul moyen d'y revenir sur les montres sans liste des spots dans les reglages du telephone
         var auto = Application.Properties.getValue("spotId") == 0;
-        entries.add(["Automatique", auto ? "Activé" : "Le plus proche", ENTRY_AUTO, null]);
-        entries.add(["Près de moi", "10 spots les plus proches", ENTRY_NEAR, here]);
+        entries.add([tr("Automatique", "Automatic"), auto ? tr("Activé", "On") : tr("Le plus proche", "Nearest spot"), ENTRY_AUTO, null]);
+        entries.add([tr("Près de moi", "Near me"), tr("10 spots les plus proches", "10 nearest spots"), ENTRY_NEAR, here]);
     }
     var index = WatchUi.loadResource(Rez.JsonData.SpotIndex) as Array;
     for (var i = 0; i < index.size(); i++) {
         var f = index[i] as Array;
-        entries.add([f[0], (f[1] as Array).size().toString() + " zones", ENTRY_FACADE, f[1]]);
+        entries.add([facadeName(f[0] as String), (f[1] as Array).size().toString() + tr(" zones", " areas"), ENTRY_FACADE, f[1]]);
     }
     var cur = Application.Properties.getValue("curName");
-    return spotMenu("Spot : " + (cur == null || cur.toString().equals("") ? "à choisir" : cur.toString()), entries, 1);
+    return spotMenu(tr("Spot : ", "Spot: ") + (cur == null || cur.toString().equals("") ? tr("à choisir", "none") : cur.toString()), entries, 1);
+}
+
+function facadeName(name as String) as String {
+    if (isFrench()) { return name; }
+    if (name.equals("Atlantique")) { return "Atlantic"; }
+    if (name.equals("Manche")) { return "Channel"; }
+    if (name.equals("Méditerranée")) { return "Mediterranean"; }
+    if (name.equals("Lacs")) { return "Lakes"; }
+    return name;
 }
 
 function recentNames(recent as Array) as String {

@@ -21,8 +21,12 @@ enum {
 }
 
 (:nocfg)
-const DATA_NAMES = ["Rien", "Batterie", "Pas", "Cardio", "Calories", "Étages", "Distance du jour",
-    "Notifications", "Lever du soleil", "Coucher du soleil", "Date"];
+function dataName(k as Number) as String {
+    var names = isFrench()
+        ? ["Rien", "Batterie", "Pas", "Cardio", "Calories", "Étages", "Distance du jour", "Notifications", "Lever du soleil", "Coucher du soleil", "Date"]
+        : ["Nothing", "Battery", "Steps", "Heart rate", "Calories", "Floors", "Distance today", "Notifications", "Sunrise", "Sunset", "Date"];
+    return names[k] as String;
+}
 
 (:nocfg)
 function infoTexts() as Array<String> {
@@ -74,7 +78,7 @@ function dataText(k as Number) as String? {
     if (k == DATA_SUNRISE || k == DATA_SUNSET) {
         var c = spotCoords();
         var t = Gregorian.info(new Time.Moment(sunTime(c[0], c[1], Time.now().value(), k == DATA_SUNRISE)), Time.FORMAT_SHORT);
-        return (k == DATA_SUNRISE ? "lever " : "coucher ") + t.hour.toString() + ":" + t.min.format("%02d");
+        return (k == DATA_SUNRISE ? tr("lever ", "rise ") : tr("coucher ", "set ")) + t.hour.toString() + ":" + t.min.format("%02d");
     }
     if (k == DATA_NOTIFS) { return System.getDeviceSettings().notificationCount.toString() + " notif."; }
     if (k == DATA_HEART) {
@@ -86,13 +90,13 @@ function dataText(k as Number) as String? {
         return (hr == null) ? null : hr.toString() + " bpm";
     }
     var info = ActivityMonitor.getInfo();
-    if (k == DATA_STEPS) { return (info.steps == null) ? null : info.steps.toString() + " pas"; }
+    if (k == DATA_STEPS) { return (info.steps == null) ? null : info.steps.toString() + tr(" pas", " steps"); }
     if (k == DATA_CALORIES) { return (info.calories == null) ? null : info.calories.toString() + " kcal"; }
-    if (k == DATA_FLOORS) { return (info.floorsClimbed == null) ? null : info.floorsClimbed.toString() + " étages"; }
+    if (k == DATA_FLOORS) { return (info.floorsClimbed == null) ? null : info.floorsClimbed.toString() + tr(" étages", " floors"); }
     if (k == DATA_DISTANCE) {
         if (info.distance == null) { return null; }
         var d = info.distance / 10000;    // cm -> dixiemes de km
-        return (d / 10).toString() + "," + (d % 10).toString() + " km";
+        return (d / 10).toString() + tr(",", ".") + (d % 10).toString() + " km";
     }
     return null;
 }
@@ -102,7 +106,7 @@ function dataText(k as Number) as String? {
 // Entree du menu racine des reglages (voir SpotMenu.mc)
 (:nocfg)
 function dataMenuEntry() as Array? {
-    return ["Données affichées", null, ENTRY_DATA, null];
+    return [tr("Données affichées", "Data fields"), null, ENTRY_DATA, null];
 }
 
 // Emplacements visibles : la ligne du haut est masquee sur les petits ecrans sans police vectorielle
@@ -111,11 +115,11 @@ function openDataMenu() as Void {
     var ds = System.getDeviceSettings();
     var small = ds.screenWidth <= 240 && !(Graphics has :getVectorFont);
     var slots = small ? [3] : [1, 2, 3];
-    var menu = new WatchUi.Menu2({ :title => "Données affichées" });
+    var menu = new WatchUi.Menu2({ :title => tr("Données affichées", "Data fields") });
     for (var i = 0; i < slots.size(); i++) {
         var s = slots[i];
-        var label = (s == 3) ? "À la place de la date" : "Ligne du haut " + s;
-        menu.addItem(new WatchUi.MenuItem(label, DATA_NAMES[dataSlot(s)], s, {}));
+        var label = (s == 3) ? tr("À la place de la date", "Instead of the date") : tr("Ligne du haut ", "Top line ") + s;
+        menu.addItem(new WatchUi.MenuItem(label, dataName(dataSlot(s)), s, {}));
     }
     WatchUi.pushView(menu, new DataSlotsDelegate(), WatchUi.SLIDE_LEFT);
 }
@@ -137,7 +141,7 @@ class DataSlotsDelegate extends WatchUi.Menu2InputDelegate {
         codes.add(DATA_NONE);
         for (var i = 0; i < codes.size(); i++) {
             var k = codes[i] as Number;
-            menu.addItem(new WatchUi.MenuItem(DATA_NAMES[k], (k == dataSlot(s)) ? "actuel" : null, k, {}));
+            menu.addItem(new WatchUi.MenuItem(dataName(k), (k == dataSlot(s)) ? tr("actuel", "current") : null, k, {}));
         }
         WatchUi.pushView(menu, new DataChoiceDelegate(s, item), WatchUi.SLIDE_LEFT);
     }
@@ -162,7 +166,7 @@ class DataChoiceDelegate extends WatchUi.Menu2InputDelegate {
         } catch (e) {
             Application.Storage.setValue("data" + slot, k);
         }
-        parent.setSubLabel(DATA_NAMES[k]);
+        parent.setSubLabel(dataName(k));
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         WatchUi.requestUpdate();
     }

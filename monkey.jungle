@@ -162,3 +162,6 @@ marqcommander.excludeAnnotations = cfg;mono;nospotmenu;himem
 marqdriver.excludeAnnotations = cfg;mono;nospotmenu;himem
 marqexpedition.excludeAnnotations = cfg;mono;nospotmenu;himem
 marqgolfer.excludeAnnotations = cfg;mono;nospotmenu;himem
+
+# Textes des reglages en francais ; anglais par defaut (resources/strings)
+base.lang.fre = resources-fre
