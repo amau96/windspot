@@ -32,7 +32,7 @@ Yes, to receive new forecasts: the watch goes through the Garmin Connect app. Fo
 Open Garmin Connect on your phone. On Android, also set its battery usage to “Unrestricted” so it isn't closed in the background.
 
 ### Is the watch face in English?
-Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm.
+Yes. It is in English, and switches to French on watches set to French.
 
 ### How do I change spot?
 On the watch or in the Connect IQ app, depending on the model. See the steps
