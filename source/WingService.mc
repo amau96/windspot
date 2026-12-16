@@ -355,8 +355,10 @@ class WingService extends System.ServiceDelegate {
     // Une requete pour les trois modeles ; sur les montres ou le service n'a que 32 Ko (fenix 6,
     // vivoactive 3...), la reponse ne tient pas en memoire (-403) : une requete par modele,
     // enchainees dans le meme reveil, chacune ne remplissant que les heures encore vides.
-    const MODELS = ["meteofrance_arome_france_hd", "meteofrance_arpege_europe", "icon_seamless"];
-    const SHORT = ["arome", "arpege", "icon"];
+    (:himem) const MODELS = ["meteofrance_arome_france_hd", "meteofrance_arpege_europe", "icon_seamless", "gfs_seamless"];
+    (:himem) const SHORT = ["arome", "arpege", "icon", "gfs"];
+    (:lomem) const MODELS = ["meteofrance_arome_france_hd", "meteofrance_arpege_europe", "icon_seamless"];
+    (:lomem) const SHORT = ["arome", "arpege", "icon"];
     var groups = null;  // modeles de chaque requete
     var step = 0;       // requete en cours
     var t0 = 0;         // debut des donnees (minuit local, s)
@@ -408,6 +410,13 @@ class WingService extends System.ServiceDelegate {
             err = merge(data);
         }
         data = null;
+        // 400 : le lieu est hors de la zone du modele demande (AROME hors de France et ses voisins),
+        // on passe au suivant
+        if (err == 400 && step + 1 < groups.size() && elapsed() < FORECAST_LATE) {
+            step++;
+            fetchForecast();
+            return;
+        }
         if (err != 0) { noteError(err); }
         if (err != 0 && step == 0) {
             finish({ "err" => err });
@@ -474,8 +483,9 @@ class WingService extends System.ServiceDelegate {
         var models = groups[step] as Array;
         var found = false;
         for (var k = 0; k < models.size(); k++) {
-            // un seul modele demande : cles sans suffixe (« wind_speed_10m »)
-            var suffix = (models.size() == 1) ? "" : "_" + models[k];
+            // cles sans suffixe (« wind_speed_10m ») quand un seul modele est demande, ou quand un seul
+            // des modeles demandes couvre le lieu (ICON hors d'Europe)
+            var suffix = (models.size() == 1 || hourly.hasKey("wind_speed_10m")) ? "" : "_" + models[k];
             var s = hourly["wind_speed_10m" + suffix];
             if (s == null) { continue; }
             found = true;

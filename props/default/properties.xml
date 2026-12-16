@@ -12,6 +12,8 @@
         <property id="curName" type="string"></property>
         <property id="curLat" type="string"></property>
         <property id="curLon" type="string"></property>
+        <property id="tileReq" type="string"></property>
+        <property id="curModel" type="string"></property>
         <property id="runAt" type="number">0</property>
         <property id="stats" type="boolean">true</property>
         <property id="pingDay" type="number">0</property>

@@ -270,6 +270,11 @@ def write_phone_settings(out, flat, top):
     # settings/phone : reglages avec la liste des spots (970) ; settings/basic : sans la liste
     # (la fenix 6 refuse plus de 254 textes, et n'a de toute facon pas les reglages telephone en sideload)
     tpl = open("data/settings.template.xml", encoding="utf-8").read()
+    num = ('\n        <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">'
+           '\n            <settingConfig type="numeric" min="0" max="99999" />\n        </setting>')
+    i = tpl.index("</setting>") + len("</setting>")
+    full = tpl
+    tpl = tpl[:i] + num + tpl[i:]
     open("settings/phone/settings.xml", "w", encoding="utf-8").write(
         tpl.replace("<!--SPOTS-->", "\n                ".join(entries)))
     open("settings/phone/spots.xml", "w", encoding="utf-8").write("\n".join(strings) + "\n")
@@ -278,15 +283,12 @@ def write_phone_settings(out, flat, top):
     keep = thin(flat, LITE_MAX)
     os.makedirs("settings/lite", exist_ok=True)
     lite = [e for e, (n, _) in zip(entries, labels) if n in keep]
-    num = ('\n        <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">'
-           f'\n            <settingConfig type="numeric" min="0" max="{top}" />\n        </setting>')
-    i = tpl.index("</setting>") + len("</setting>")
     open("settings/lite/settings.xml", "w", encoding="utf-8").write(
-        (tpl[:i] + num + tpl[i:]).replace("<!--SPOTS-->", "\n                ".join(lite)))
+        tpl.replace("<!--SPOTS-->", "\n                ".join(lite)))
     open("settings/lite/spots.xml", "w", encoding="utf-8").write("\n".join(
         ["<resources>",
          '    <string id="SpotNumTitle">Numéro du spot</string>',
-         '    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur la page du Store (0 = liste)</string>']
+         '    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur le site Windspot (0 = liste)</string>']
         + [f'    <string id="Spot{n}">{escape(t)}</string>' for n, t in labels if n in keep]
         + ["</resources>"]) + "\n")
     write_numbers_page(labels, flat)

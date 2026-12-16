@@ -37,6 +37,11 @@ class WingFaceApp extends Application.AppBase {
         return rootSpotMenu();
     }
 
+    (:himem)
+    function getServiceDelegate() {
+        return [ new WingWorldService() ];
+    }
+    (:lomem)
     function getServiceDelegate() {
         return [ new WingService() ];
     }
@@ -59,6 +64,16 @@ class WingFg {
         // heure de la derniere reponse du service : sans reponse apres un reveil, le cadran le dit
         Application.Storage.setValue("rx", Time.now().value());
         if (data instanceof Dictionary) {
+            if (data.hasKey("tile") || data.hasKey("spot")) {
+                var req = bgProp("tileReq", "");
+                Application.Properties.setValue("tileReq", "");
+                Application.Storage.setValue("spotAt", Time.now().value());
+                if (data.hasKey("spot")) { onFound(data, req); }
+                if (data.hasKey("tile") || !(data.hasKey("v") || data.hasKey("s") || data.hasKey("err") || data.hasKey("same"))) {
+                    // sans meteo ; la suite note les statistiques envoyees pendant ce reveil
+                    registerRefresh();
+                }
+            }
             if (data.hasKey("ping")) {
                 // statistiques envoyees : [jour, version, spot] ; rien de plus avant demain,
                 // une nouvelle version ou un autre spot
@@ -101,11 +116,44 @@ class WingFg {
                 registerRefresh();
             } else if (data.hasKey("err")) {
                 Application.Storage.setValue("err", data["err"]);
+                // site des spots injoignable : la meteo du spot en cours ne doit pas l'attendre
+                if (!bgProp("tileReq", "").equals("") && !spotMissing()) {
+                    setTileReq("");
+                    Application.Storage.setValue("spotAt", Time.now().value() - 583200);    // relu dans 6 h
+                }
                 // nouvel essai dans 20 min (le reveil precedent pouvait etre unique)
                 Background.registerForTemporalEvent(new Time.Duration(20 * 60));
             }
         }
         WatchUi.requestUpdate();
+    }
+
+    // Spot hors de France recu du service : choisi par son numero (« #1149 »), ou le plus proche
+    function onFound(data as Dictionary, req as String) as Void {
+        var sp = data["spot"] as Array;
+        if (req.equals("")) { return; }
+        var byId = req.find(",") == null;
+        if (!byId && data["near"] != null) { Application.Storage.setValue("near", data["near"]); }
+        var cur = bgProp("curId", 0);
+        var lat = bgProp("curLat", "").toFloat();
+        var lon = bgProp("curLon", "").toFloat();
+        var here = (lat != null && lon != null && cur > 0);
+        if (byId) {
+            if (bgProp("spotId", 0) != sp[0]) { return; }
+            if (here && cur == sp[0] && bgProp("curLat", "").equals(sp[2].format("%.3f"))
+                    && bgProp("curLon", "").equals(sp[3].format("%.3f"))) {
+                Application.Properties.setValue("curName", sp[1]);
+                return;
+            }
+            setSpotSource("choisi");
+        } else {
+            if (bgProp("spotId", 0) != 0) { return; }
+            if (here && distanceKm([lat, lon], sp[2].toFloat(), sp[3].toFloat()) <= MOVE_KM) { return; }
+            setSpotSource(here ? "suivi" : "auto");
+            Application.Storage.setValue("autoAt", Time.now().value());
+        }
+        setCurrentSpot(sp[0], sp[1], sp[2], sp[3]);
+        Application.Properties.setValue("curModel", sp[4]);
     }
 
     // Etat lu par le service : Storage (proprietes ajoutees par une mise a jour parfois absentes)
@@ -136,6 +184,10 @@ class WingFg {
     // attendue du run suivant. Si les donnees sont perimees ou ne partent pas de minuit
     // (ancien format), des requetes repetees toutes les 5 min jusqu'a la prochaine reponse.
     function registerRefresh() {
+        if (!bgProp("tileReq", "").equals("")) {
+            Background.registerForTemporalEvent(new Time.Duration(5 * 60));
+            return;
+        }
         if (spotMissing()) {
             // rien a telecharger sans spot : un reveil par heure, pour les statistiques
             Background.registerForTemporalEvent(new Time.Duration(3600));
@@ -219,7 +271,7 @@ class WingFg {
         var seenNum = Application.Storage.getValue("seenNum");
         if (num != (seenNum == null ? 0 : seenNum)) {
             Application.Storage.setValue("seenNum", num);
-            if (num > 0 && num <= SPOT_COUNT) {
+            if ((num > 0 && num <= SPOT_COUNT) || num > 1000) {
                 id = num;
                 Application.Properties.setValue("spotId", id);
             }
@@ -254,6 +306,8 @@ class WingFg {
         if (sp == null) {
             setCurrentSpot(0, "", "", "");
             setSpotSource("aucun");
+            // numero hors de France : le service va le chercher sur le site
+            if (id > 1000) { setTileReq("#" + id); }
         } else {
             setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
             setSpotSource("choisi");
@@ -268,8 +322,17 @@ class WingFg {
         var legacy = Application.Storage.getValue("legacy") == true;
         var id = Application.Properties.getValue("curId");
         var follow = !legacy && id != null && id > 0 && Application.Properties.getValue("spotId") == 0;
-        if (!legacy && !follow && id != 0) { return false; }
         var now = Time.now().value();
+        // spot du site : relu une fois par semaine (position corrigee, nom change)
+        if (id != null && id > 1000 && bgProp("tileReq", "").equals("")) {
+            var at = Application.Storage.getValue("spotAt");
+            if (at == null || now - at > 604800) {
+                setTileReq("#" + id);
+                return true;
+            }
+        }
+        if (bgProp("tileReq", "").find("#") != null) { return false; }
+        if (!legacy && !follow && id != 0) { return false; }
         // derniere recherche ; plus tard que maintenant : la montre a change d'heure
         var far = Application.Storage.getValue("farAt");
         if (far != null && now >= far && now - far < 3600) { return false; }
@@ -300,6 +363,11 @@ class WingFg {
                         + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f"));
             }
             Application.Storage.setValue("farAt", now);
+            // hors de France : le service va chercher les spots autour de la montre
+            if (km != null && (spotMissing() || follow)) {
+                setTileReq(here[0].format("%.3f") + "," + here[1].format("%.3f"));
+                return true;
+            }
             return false;
         }
         if (lat != null && lon != null && distanceKm([lat, lon],
@@ -357,6 +425,8 @@ function setCurrentSpot(id, name, lat, lon) {
     Application.Storage.deleteValue("chk");
     Application.Storage.deleteValue("err");
     Application.Properties.setValue("runAt", 0);
+    Application.Properties.setValue("curModel", "");
+    Application.Properties.setValue("tileReq", "");
 }
 
 // Aucun spot : ni choisi, ni trouve automatiquement (curId 0 avec des coordonnees : ancien spot personnalise)
@@ -410,4 +480,13 @@ function findIn(items, id) {
         }
     }
     return null;
+}
+
+// Demande un spot au site (« lat,lon » ou « #numero ») ; rien sur les montres 32 Ko, France seule
+(:himem)
+function setTileReq(req as String) as Void {
+    Application.Properties.setValue("tileReq", req);
+}
+(:lomem)
+function setTileReq(req as String) as Void {
 }

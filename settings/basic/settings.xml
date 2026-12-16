@@ -1,5 +1,8 @@
 <resources>
     <settings>
+        <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">
+            <settingConfig type="numeric" min="0" max="99999" />
+        </setting>
         <setting propertyKey="@Properties.stats" title="@Strings.StatsTitle">
             <settingConfig type="boolean" />
         </setting>

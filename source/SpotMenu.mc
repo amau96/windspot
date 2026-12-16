@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 // Menu de choix du spot sur la montre (reglages du cadran) :
@@ -108,12 +109,36 @@ function nearEntries(here as Array) as Array {
     for (var n = 0; n < SPOT_GROUP_COUNT; n++) {
         collectNear(WatchUi.loadResource(spotGroupResource(n)) as Array, here, best);
     }
+    var world = Application.Storage.getValue("near");
+    if (world instanceof Array) {
+        var items = [];
+        for (var i = 0; i < world.size(); i++) {
+            var w = world[i] as Array;
+            items.add([w[1], w[2], w[3], w[0], w[4]]);
+        }
+        collectNear(items, here, best);
+    }
     var entries = [];
     var list = best[0] as Array;
     for (var i = 0; i < list.size(); i++) {
         var b = list[i] as Array;
         var sp = b[1] as Array;
         entries.add([spotLabels(sp[0] as String)[0], (b[0] as Float).format("%.0f") + " km", ENTRY_SPOT, sp]);
+    }
+    // deux spots coupes au meme nom (« Tarifa - Los Lances », « Tarifa - Valdevaqueros ») : la suite du nom
+    var same = [];
+    for (var i = 0; i < entries.size(); i++) {
+        for (var j = 0; j < entries.size(); j++) {
+            if (i != j && ((entries[i] as Array)[0] as String).equals((entries[j] as Array)[0])) {
+                same.add(i);
+                break;
+            }
+        }
+    }
+    for (var i = 0; i < same.size(); i++) {
+        var e = entries[same[i] as Number] as Array;
+        var rest = spotLabels((e[3] as Array)[0] as String)[1];
+        if (rest != null) { e[0] = rest; }
     }
     return entries;
 }
@@ -159,10 +184,15 @@ function chooseSpot(sp as Array) as Void {
 
     var recent = Application.Storage.getValue("recent");
     var list = [[name, sp[1], sp[2], id]];
+    if (sp.size() > 4) {
+        (list[0] as Array).add(sp[4]);
+        Application.Properties.setValue("curModel", sp[4]);
+        Application.Storage.setValue("spotAt", Time.now().value());
+    }
     if (recent instanceof Array) {
         for (var i = 0; i < recent.size() && list.size() < MAX_RECENT; i++) {
             var r = recent[i] as Array;
-            if (r.size() == 4 && (r[3] as Number) != id) {
+            if (r.size() >= 4 && (r[3] as Number) != id) {
                 list.add(r);
             }
         }

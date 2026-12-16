@@ -938,7 +938,7 @@ class WingFaceView extends WatchUi.WatchFace {
             drawTopLine(dc, cx, cy - (94 * u).toNumber(), nowSec());
         }
         drawTimeLine(dc, cx, cy - (26 * u).toNumber(), fontMid, clock);
-        if (spotMissing()) {
+        if (spotMissing() && bgProp("tileReq", "").equals("")) {
             drawNoSpot(dc, cx, cy, u);
         } else {
             drawLoading(dc, cx, cy + (44 * u).toNumber());
@@ -1101,7 +1101,7 @@ class WingFaceView extends WatchUi.WatchFace {
         var yb = h - 38;
         var top = yT + hT / 2 + 2;
         if (n == 0 || lost) {
-            var none = spotMissing();
+            var none = spotMissing() && bgProp("tileReq", "").equals("");
             var title = none ? "Choisis ton spot" : ((n == 0 && !lost) ? "Chargement…" : "Pas de prévision");
             // « ouvre Garmin Connect » fait 161 px : trop large
             var line = none ? "maintiens UP" : ((n == 0 && !lost) ? "téléphone à côté" : "Garmin Connect ?");

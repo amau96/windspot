@@ -91,7 +91,7 @@ function inRecent(id as Number) as Boolean {
     if (!(r instanceof Array)) { return false; }
     for (var i = 0; i < r.size(); i++) {
         var e = r[i] as Array;
-        if (e.size() == 4 && e[3] == id) { return true; }
+        if (e.size() >= 4 && e[3] == id) { return true; }
     }
     return false;
 }
