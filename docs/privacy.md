@@ -12,6 +12,8 @@ Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune do
 
 Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; Quand un spot est trouvé, seul ce spot est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre. **Si aucun spot n'est assez près**, une position approximative, à environ 10 km près, est jointe aux statistiques anonymes, pour savoir où ajouter des spots. La position précise n'est jamais envoyée. En réglage « Automatique », cette vérification est refaite au plus une fois par heure : le spot change si la montre s'est éloignée. Choisir un spot dans la liste arrête ce suivi.
 
+**Hors de France**, la liste des spots est sur ce site : le cadran y télécharge le fichier des spots de sa zone (une case d'environ 50 km). Le site, hébergé par GitHub Pages, reçoit donc cette zone et l'adresse IP de la connexion, comme pour toute page web.
+
 ## Prévisions météo
 
 Pour afficher les prévisions, le cadran envoie à [Open-Meteo](https://open-meteo.com) les **coordonnées du spot choisi** (celles du spot, pas la position de l'utilisateur). La requête passe par le téléphone via l'application Garmin Connect.
@@ -47,6 +49,8 @@ Windspot is a Garmin wind forecast watch face. It collects **no personal data**:
 ## Location
 
 To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; When a spot is found, only that spot is used, as described below: it may hint at the region where the watch was. **If no spot is close enough**, an approximate location, to within about 10 km, is added to the anonymous statistics, to know where to add spots. The precise location is never sent. With the "Automatique" setting, this check is repeated at most once an hour: the spot changes if the watch has moved far away. Choosing a spot in the list stops this.
+
+**Outside France**, the spot list is hosted on this website: the watch face downloads the spot file for its area (a cell about 50 km wide). The website, hosted by GitHub Pages, therefore receives that area and the connection's IP address, as for any web page.
 
 ## Weather forecasts
 
