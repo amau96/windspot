@@ -561,7 +561,7 @@ EN = dict(
     faq=[("Where do the forecasts come from?", "From Météo-France's AROME HD and ARPEGE models and the German weather service's ICON model, combined hour by hour and received through Open-Meteo."),
          ("Do I need my phone?", "Yes, to receive new forecasts: the watch goes through the Garmin Connect app. Forecasts already received stay on screen without it."),
          ("No forecast showing?", "Open Garmin Connect on your phone. On Android, also set its battery usage to “Unrestricted” so it isn't closed in the background."),
-         ("Is the watch face in English?", "Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm."),
+         ("Is the watch face in English?", "Yes. It is in English, and switches to French on watches set to French."),
          ("How do I change spot?", "On the watch or in the Connect IQ app, depending on the model. <a href=\"#changer-de-spot\">See the steps</a>"),
          ("Is my location sent anywhere?", "It is compared with the list of spots on the watch. Only if no spot is close enough, an approximate location (within 10 km) is added to the anonymous statistics, to know where to add spots. <a href=\"../privacy\">Privacy</a>"),
          ("Does it work outside France?", f"Yes, with {WORLD_EN} spots, from version 1.0.34 and except on the oldest watches (fēnix 5, fēnix 6…). <a href=\"../monde.html?en\">Map and spot numbers</a>"),
