@@ -9,6 +9,8 @@ Pour les montres sans menu de spot (fēnix 5, Forerunner 645 et 935, vívoactive
 dans l'app **Connect IQ** du téléphone, ouvre **Windspot › Paramètres**, choisis ton spot dans la liste
 ou tape son numéro dans **Numéro du spot**.
 
+Cette liste est celle des spots en France. **Hors de France**, les numéros sont sur la [carte du monde](monde.html).
+
 | Numéro | Spot | Zone |
 |---|---|---|
 | 1 | Banc du Bucheron | 17 |

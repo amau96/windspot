@@ -123,6 +123,8 @@ def build(dest):
         with open(os.path.join(base, 'id', f'{s[0]}.json'), 'w') as f:
             json.dump({'s': [[s[0], s[1], round(s[2], 3), round(s[3], 3), s[4]]]}, f,
                       ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(dest, 'spots', 'monde.json'), 'w') as f:   # carte du site (docs/monde.html)
+        json.dump([[s[0], s[1], round(s[2], 3), round(s[3], 3)] for s in spots], f, ensure_ascii=False, separators=(',', ':'))
     print(f'{len(spots)} spots -> {len(t)} fichiers dans {base}')
     print(f'taille : {sum(sizes) // len(sizes)} octets en moyenne, {max(sizes)} au maximum')
 

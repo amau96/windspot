@@ -34,6 +34,8 @@ Ces données servent uniquement à savoir combien de montres utilisent Windspot 
 
 Ce site utilise Google Analytics pour compter ses visites. Des cookies peuvent être déposés dès ton arrivée. Google reçoit l'adresse IP de la connexion, le type d'appareil et les pages vues.
 
+La page « carte du monde » charge en plus ses fonds de carte chez OpenStreetMap et la bibliothèque Leaflet chez unpkg, qui reçoivent l'adresse IP de la connexion.
+
 ## Contact
 
 amau96@gmail.com
@@ -71,6 +73,8 @@ This data is only used to know how many watches use Windspot and to improve the 
 ## This website
 
 This website uses Google Analytics to count its visits. Cookies may be set as soon as you arrive. Google receives the connection's IP address, your device type and the pages viewed.
+
+The "world map" page also loads its map tiles from OpenStreetMap and the Leaflet library from unpkg, which receive the connection's IP address.
 
 ## Contact
 

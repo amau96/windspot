@@ -31,6 +31,10 @@ def count(node):
 
 TREE = {g[0]: g for g in json.load(open(path("data", "spots_tree.json"), encoding="utf-8"))}
 SPOTS = sum(count(g) for g in TREE.values())
+WORLD = sum(1 for _ in open(path("data", "spots_monde.csv"), encoding="utf-8")) - 1
+TOTAL = SPOTS + WORLD
+TOTAL_FR, TOTAL_EN = f"{TOTAL:,}".replace(",", "\u202f"), f"{TOTAL:,}"
+WORLD_FR, WORLD_EN = f"{WORLD:,}".replace(",", "\u202f"), f"{WORLD:,}"
 WATCHES = len(re.findall(r"<iq:product ", open(path("manifest-public.xml"), encoding="utf-8").read()))
 
 
@@ -355,14 +359,14 @@ gtag('js', new Date());
 
 # Fiche pour les moteurs de recherche (JSON-LD) : description, fonctions, mots-cles
 LD = {
-    "fr": (f"Cadran gratuit pour montre Garmin qui affiche le vent de ton spot : force en nœuds, direction et prévisions à 5 jours. Pour le wingfoil (wing), le kitesurf et la planche à voile (windsurf), sur {SPOTS} spots en France.",
+    "fr": (f"Cadran gratuit pour montre Garmin qui affiche le vent de ton spot : force en nœuds, direction et prévisions à 5 jours. Pour le wingfoil (wing), le kitesurf et la planche à voile (windsurf), sur {TOTAL_FR} spots en France.",
            ["Vent actuel en nœuds avec sa direction", "Vent maximum de la journée et son heure", "Prévisions de vent sur 5 jours",
-            "Vent heure par heure autour du cadran", f"{SPOTS} spots en France, le plus proche choisi automatiquement",
+            "Vent heure par heure autour du cadran", f"{TOTAL_FR} spots, le plus proche choisi automatiquement",
             "Modèles météo AROME HD, ARPEGE et ICON", f"{WATCHES} modèles de montres Garmin compatibles"],
            "Garmin, Connect IQ, cadran, vent, prévisions de vent, wingfoil, wing, kitesurf, planche à voile, windsurf"),
-    "en": (f"Free watch face for Garmin watches showing the wind at your spot: speed in knots, direction and a 5-day forecast. For wing foiling, kitesurfing and windsurfing, with {SPOTS} spots in France.",
+    "en": (f"Free watch face for Garmin watches showing the wind at your spot: speed in knots, direction and a 5-day forecast. For wing foiling, kitesurfing and windsurfing, with {TOTAL_EN} spots in France and worldwide.",
            ["Current wind in knots with its direction", "Day's maximum wind and when it comes", "5-day wind forecast",
-            "Hour-by-hour wind around the dial", f"{SPOTS} spots in France, nearest one picked automatically",
+            "Hour-by-hour wind around the dial", f"{TOTAL_EN} spots, nearest one picked automatically",
             "AROME HD, ARPEGE and ICON weather models", f"{WATCHES} compatible Garmin watch models"],
            "Garmin, Connect IQ, watch face, wind, wind forecast, wing foil, wingfoil, kitesurfing, windsurfing"),
 }
@@ -485,10 +489,10 @@ SOFT = 'Garmin, Connect IQ'
 FR = dict(
     lang="fr", up="", url=SITE, store="https://apps.garmin.com/fr-FR/" + APP, other=("en/", "English", "en"),
     title="Windspot : cadran Garmin de prévisions de vent (kite, wing, windsurf)",
-    desc=f"Cadran gratuit pour montres Garmin : le vent de ton spot en nœuds, heure par heure et sur 5 jours. Kitesurf, wingfoil, windsurf. {SPOTS} spots en France, {WATCHES} modèles de montres.",
+    desc=f"Cadran gratuit pour montres Garmin : le vent de ton spot en nœuds, heure par heure et sur 5 jours. Kitesurf, wingfoil, windsurf. {TOTAL_FR} spots en France et dans le monde, {WATCHES} modèles de montres.",
     nav=("Spots", "Montres"), h1="Le vent de ton spot, sur ta montre Garmin",
     lead="Windspot est un cadran de prévisions de vent pour le kitesurf, le wingfoil et le windsurf.",
-    cta="Installer depuis le Connect IQ Store", free=f"Gratuit · {SPOTS} spots en France · {WATCHES} modèles de montres",
+    cta="Installer depuis le Connect IQ Store", free=f"Gratuit · {TOTAL_FR} spots · {WATCHES} modèles de montres",
     alt="Le cadran Windspot (exemple) : 14 h 23, vent actuel 20 nœuds, maximum 21 nœuds à 15 h, anneau de 24 heures et courbe sur 5 jours",
     date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
     h_read="Tu regardes l'heure, tu sais si ça souffle",
@@ -497,8 +501,8 @@ FR = dict(
            ("La courbe : 5 jours", "Les prochains jours d'un coup d'œil, pour repérer les créneaux. La ligne pointillée marque 12 nœuds.")],
     winds=["très faible", "léger", "modéré", "soutenu", "fort", "très fort"],
     scale_note="En nœuds. Vent moyen à 10 m : les rafales ne sont pas affichées.",
-    h_spots=f"{SPOTS} spots, et le plus proche choisi tout seul",
-    spots="<p>En réglage « Automatique », Windspot prend le spot le plus proche de la dernière position connue de ta montre. Tu pars en vacances ? Il change quand le plus proche est à plus de 50 km du spot actuel.</p><p>Tu préfères toujours le même ? Choisis-le dans la liste, il ne bougera plus.</p>",
+    h_spots=f"{TOTAL_FR} spots, et le plus proche choisi tout seul",
+    spots=f"<p><b>{SPOTS} en France</b>, sur la carte, et <b>{WORLD_FR} ailleurs dans le monde</b> : <a href=\"monde.html\">voir la carte du monde</a>.</p><p>En réglage « Automatique », Windspot prend le spot le plus proche de la dernière position connue de ta montre. Tu pars en vacances ? Il change quand le plus proche est à plus de 50 km du spot actuel.</p><p>Tu préfères toujours le même ? Choisis-le dans la liste, il ne bougera plus.</p>",
     coast={"Atlantique": "Atlantique", "Méditerranée": "Méditerranée", "Manche": "Manche", "Lacs": "Lacs et plans d'eau"},
     map_alt=f"Carte de France des {SPOTS} spots de Windspot",
     map_credit="Contours de la carte zoomée : IGN Admin Express, via france-geojson.",
@@ -517,7 +521,7 @@ FR = dict(
          ("Aucune prévision ne s'affiche ?", "Ouvre Garmin Connect sur ton téléphone. Sur Android, règle aussi sa batterie sur « Non restreinte » pour qu'elle ne soit pas fermée en arrière-plan."),
          ("Comment changer de spot ?", "Depuis la montre ou l'app Connect IQ, selon le modèle. <a href=\"#changer-de-spot\">Voir les étapes</a>"),
          ("Ma position est-elle envoyée ?", "Elle est comparée à la liste des spots sur la montre. Seulement si aucun spot n'est assez près, une position approximative (à 10 km près) est jointe aux statistiques anonymes, pour savoir où ajouter des spots. <a href=\"privacy\">Confidentialité</a>"),
-         ("Et hors de France ?", "Pas encore : tous les spots sont en France métropolitaine, Corse comprise."),
+         ("Et hors de France ?", f"Oui, avec {WORLD_FR} spots, à partir de la version 1.0.34 et sauf sur les montres les plus anciennes (fēnix 5, fēnix 6…). <a href=\"monde.html\">Carte et numéros des spots</a>"),
          ("Quelle application Garmin pour le wingfoil ?", "Windspot est un cadran qui montre le vent de ton spot sans ouvrir d'application : vent actuel, maximum de la journée et 5 jours de prévisions. Il sert aussi au kitesurf et au windsurf."),
          ("Comment voir le vent en nœuds sur une Garmin ?", "Installe Windspot depuis le Connect IQ Store et choisis-le comme cadran : le vent est affiché en nœuds, rien à régler."),
          ("Existe-t-il un cadran Garmin gratuit pour le kitesurf ?", "Oui, Windspot est gratuit, sans compte ni abonnement."),
@@ -527,10 +531,10 @@ FR = dict(
 EN = dict(
     lang="en", up="../", url=SITE + "en/", store="https://apps.garmin.com/en-US/" + APP, other=("../", "Français", "fr"),
     title="Windspot: wind forecast watch face for Garmin (kite, wing, windsurf)",
-    desc=f"Free Garmin watch face showing the wind at your spot in knots, hour by hour and over 5 days. For kitesurfing, wing foiling and windsurfing. {SPOTS} spots in France, {WATCHES} watch models.",
+    desc=f"Free Garmin watch face showing the wind at your spot in knots, hour by hour and over 5 days. For kitesurfing, wing foiling and windsurfing. {TOTAL_EN} spots in France and worldwide, {WATCHES} watch models.",
     nav=("Spots", "Watches"), h1="The wind at your spot, on your Garmin watch",
-    lead="Windspot is a wind forecast watch face for kitesurfing, wing foiling and windsurfing in France.",
-    cta="Get it on the Connect IQ Store", free=f"Free · {SPOTS} spots in France · {WATCHES} watch models",
+    lead="Windspot is a wind forecast watch face for kitesurfing, wing foiling and windsurfing.",
+    cta="Get it on the Connect IQ Store", free=f"Free · {TOTAL_EN} spots · {WATCHES} watch models",
     alt="The Windspot watch face (example): 14:23, current wind 20 knots, maximum 21 knots at 15:00, 24-hour ring and 5-day chart",
     date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
     h_read="Check the time, know if it's windy",
@@ -539,8 +543,8 @@ EN = dict(
            ("The chart: 5 days", "The days ahead at a glance, to spot your next session. The dashed line marks 12 knots.")],
     winds=["very light", "light", "moderate", "fresh", "strong", "very strong"],
     scale_note="In knots. Average wind at 10 m: gusts are not shown.",
-    h_spots=f"{SPOTS} spots, with the nearest picked for you",
-    spots="<p>On the “Automatique” setting, Windspot uses the spot nearest to your watch's last known location. Going on a trip? It switches when the nearest spot is more than 50 km from the current one.</p><p>Always ride the same place? Pick it in the list and it stays put.</p>",
+    h_spots=f"{TOTAL_EN} spots, with the nearest picked for you",
+    spots=f"<p><b>{SPOTS} in France</b>, on this map, and <b>{WORLD_EN} around the world</b>: <a href=\"../monde.html?en\">see the world map</a>.</p><p>On the “Automatique” setting, Windspot uses the spot nearest to your watch's last known location. Going on a trip? It switches when the nearest spot is more than 50 km from the current one.</p><p>Always ride the same place? Pick it in the list and it stays put.</p>",
     coast={"Atlantique": "Atlantic coast", "Méditerranée": "Mediterranean coast", "Manche": "English Channel", "Lacs": "Lakes"},
     map_alt=f"Map of France showing the {SPOTS} Windspot spots",
     map_credit="Zoomed map outlines: IGN Admin Express, via france-geojson.",
@@ -560,7 +564,7 @@ EN = dict(
          ("Is the watch face in English?", "Not yet. Its few words are in French: “nd” means knots, “max 21 nd à 15h” means a maximum of 21 knots at 3 pm."),
          ("How do I change spot?", "On the watch or in the Connect IQ app, depending on the model. <a href=\"#changer-de-spot\">See the steps</a>"),
          ("Is my location sent anywhere?", "It is compared with the list of spots on the watch. Only if no spot is close enough, an approximate location (within 10 km) is added to the anonymous statistics, to know where to add spots. <a href=\"../privacy\">Privacy</a>"),
-         ("Does it work outside France?", "Not yet: all spots are in mainland France and Corsica."),
+         ("Does it work outside France?", f"Yes, with {WORLD_EN} spots, from version 1.0.34 and except on the oldest watches (fēnix 5, fēnix 6…). <a href=\"../monde.html?en\">Map and spot numbers</a>"),
          ("Which Garmin app is there for wing foiling?", "Windspot is a watch face showing the wind at your spot without opening any app: current wind, the day's maximum and a 5-day forecast. It works for kitesurfing and windsurfing too."),
          ("How do I see the wind in knots on a Garmin watch?", "Install Windspot from the Connect IQ Store and select it as your watch face: wind is shown in knots, with nothing to set up."),
          ("Is there a free Garmin watch face for kitesurfing?", "Yes, Windspot is free, with no account or subscription."),
@@ -575,7 +579,7 @@ if __name__ == "__main__":
     today = datetime.date.today().isoformat()
     alt = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{u}"/>' for l, u in (("fr", ""), ("en", "en/")))
     urls = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod>{alt if u in ('', 'en/') else ''}</url>"
-                   for u in ("", "en/", "spots.html", "privacy.html"))
+                   for u in ("", "en/", "monde.html", "spots.html", "privacy.html"))
     open(path("docs", "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n')
