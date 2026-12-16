@@ -3,7 +3,7 @@
 <title>Windspot : les spots de vent dans le monde</title>
 <meta name="description" content="Carte des spots de kitesurf, wingfoil et windsurf hors de France du cadran Garmin Windspot, avec le numéro de chaque spot.">
 <link rel="icon" href="img/windspot.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
 html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:#06303f;color:#fff;font:16px/1.4 system-ui,sans-serif}
@@ -14,20 +14,38 @@ input{box-sizing:border-box;width:100%;padding:9px 12px;border:0;border-radius:8
 #r{position:absolute;z-index:1000;left:0;right:0;top:100%;margin:4px 0 0;padding:0;list-style:none;background:#fff;border-radius:8px;overflow:hidden}
 #r button{display:block;width:100%;padding:9px 12px;border:0;background:none;text-align:left;font-size:15px;color:#06202a;cursor:pointer}
 #r button:hover,#r button:focus{background:#e3f1f4}
+#add{padding:9px 14px;border:0;border-radius:8px;background:#f07800;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+#tip{padding:8px 14px;background:#f07800;font-weight:600;text-align:center}#tip[hidden]{display:none}
+.new{display:flex;flex-direction:column;gap:8px;width:230px;max-width:62vw}.new input{border:1px solid #9ab;padding:8px}
+.new a{padding:10px;border-radius:8px;background:#1668d8;color:#fff!important;text-align:center;font-weight:600;text-decoration:none}
+.new small{color:#456;user-select:all}
 #m{flex:1}.leaflet-popup-content{color:#06202a;font-size:15px}.num{font-size:26px;font-weight:700;display:block;margin:2px 0}
 </style>
-<header><a id="home" href="./">← Windspot</a><b id="t"></b><form><input id="q" type="search" autocomplete="off"><ul id="r"></ul></form></header>
+<header><a id="home" href="./">← Windspot</a><b id="t"></b><form><input id="q" type="search" autocomplete="off"><ul id="r"></ul></form><button id="add" type="button"></button></header>
+<div id="tip" hidden></div>
 <div id="m"></div>
 <script>
 var en=/[?&]en/.test(location.search);
 var T=en?{t:" spots outside France",q:"Search a spot or a number",n:"Spot number",h:"Enter it in Connect IQ › Windspot › Settings › “Numéro du spot”"}
         :{t:" spots hors de France",q:"Chercher un spot ou un numéro",n:"Numéro du spot",h:"À taper dans Connect IQ › Windspot › Paramètres › « Numéro du spot »"};
 if(en){document.documentElement.lang="en";document.getElementById("home").href="en/";document.title="Windspot: wind spots around the world"}
+var A=en?{b:"My spot is missing",c:"Cancel",tip:"Tap the map where you launch",ph:"Name of the spot",go:"Send by email",or:"No email app? Write to amau96@gmail.com with:",s:"Windspot: missing spot",n:"Spot"}
+        :{b:"Il manque mon spot",c:"Annuler",tip:"Touche la carte là où tu te mets à l'eau",ph:"Nom du spot",go:"Envoyer par e-mail",or:"Pas d'app mail ? Écris à amau96@gmail.com avec :",s:"Windspot : il manque un spot",n:"Spot"};
 var q=document.getElementById("q"),r=document.getElementById("r");q.placeholder=T.q;
 var m=L.map("m",{preferCanvas:true,worldCopyJump:true}).setView([30,0],2);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
 function fold(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+var adding=false,pin=null,add=document.getElementById("add"),tip=document.getElementById("tip");
+function mode(on){adding=on;add.textContent=on?A.c:A.b;tip.hidden=!on;tip.textContent=A.tip;m.getPane("overlayPane").style.pointerEvents=on?"none":"";m.getContainer().style.cursor=on?"crosshair":"";m.invalidateSize();if(on){m.closePopup();r.textContent=""}}
+add.onclick=function(){mode(!adding)};mode(false);
+m.on("click",function(e){if(!adding)return;var p=e.latlng.wrap(),pos=p.lat.toFixed(4)+", "+p.lng.toFixed(4);mode(false);
+  var box=document.createElement("div"),name=document.createElement("input"),go=el("a",A.go),alt=el("small","");box.className="new";name.placeholder=A.ph;
+  function link(){var body=A.n+" : "+name.value+"\n"+pos+"\nhttps://www.google.com/maps?t=k&q="+pos.replace(" ","");
+    go.href="mailto:amau96@gmail.com?subject="+encodeURIComponent(A.s)+"&body="+encodeURIComponent(body);alt.textContent=(name.value?name.value+" · ":"")+pos}
+  name.oninput=link;link();box.append(name,go,el("span",A.or),alt);
+  if(pin)pin.remove();pin=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:2,fillColor:"#f07800",fillOpacity:1,interactive:false}).addTo(m);
+  L.popup({closeOnClick:false}).setLatLng(e.latlng).setContent(box).on("remove",function(){if(pin){pin.remove();pin=null}}).openOn(m)});
 fetch("spots/monde.json").then(function(x){return x.json()}).then(function(S){
   document.getElementById("t").textContent=S.length.toLocaleString(en?"en":"fr")+T.t;
   var marks=S.map(function(s){
