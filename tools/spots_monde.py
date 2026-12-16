@@ -16,7 +16,7 @@ COLS = ['id', 'nom', 'lat', 'lon', 'pays', 'pratique', 'modele']
 FIRST_ID = 1001
 CELL = 0.5          # degres
 MAX_KM = 150        # AUTO_KM de la montre
-MAX_SPOTS = 30      # par fichier
+MAX_SPOTS = 12      # par fichier : au-dela les fichiers grossissent sans changer le spot choisi
 
 
 def km(a, b, c, d):
