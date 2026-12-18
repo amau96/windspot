@@ -1,8 +1,5 @@
 <resources>
     <settings>
-        <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">
-            <settingConfig type="numeric" min="0" max="99999" />
-        </setting>
         <setting propertyKey="@Properties.spotId" title="@Strings.SpotIdTitle">
             <settingConfig type="list">
                 <listEntry value="0">@Strings.SpotAuto</listEntry>
@@ -69,6 +66,8 @@
                 <listEntry value="47">@Strings.Spot47</listEntry>
                 <listEntry value="40">@Strings.Spot40</listEntry>
                 <listEntry value="41">@Strings.Spot41</listEntry>
+                <listEntry value="434">@Strings.Spot434</listEntry>
+                <listEntry value="435">@Strings.Spot435</listEntry>
                 <listEntry value="427">@Strings.Spot427</listEntry>
                 <listEntry value="428">@Strings.Spot428</listEntry>
                 <listEntry value="429">@Strings.Spot429</listEntry>
@@ -76,11 +75,10 @@
                 <listEntry value="431">@Strings.Spot431</listEntry>
                 <listEntry value="432">@Strings.Spot432</listEntry>
                 <listEntry value="433">@Strings.Spot433</listEntry>
-                <listEntry value="434">@Strings.Spot434</listEntry>
-                <listEntry value="435">@Strings.Spot435</listEntry>
                 <listEntry value="436">@Strings.Spot436</listEntry>
                 <listEntry value="437">@Strings.Spot437</listEntry>
                 <listEntry value="438">@Strings.Spot438</listEntry>
+                <listEntry value="484">@Strings.Spot484</listEntry>
                 <listEntry value="48">@Strings.Spot48</listEntry>
                 <listEntry value="49">@Strings.Spot49</listEntry>
                 <listEntry value="50">@Strings.Spot50</listEntry>
@@ -489,6 +487,9 @@
                 <listEntry value="483">@Strings.Spot483</listEntry>
                 <listEntry value="301">@Strings.Spot301</listEntry>
             </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.spotNum" title="@Strings.SpotNumTitle" prompt="@Strings.SpotNumPrompt">
+            <settingConfig type="numeric" min="0" max="99999" />
         </setting>
         <setting propertyKey="@Properties.stats" title="@Strings.StatsTitle">
             <settingConfig type="boolean" />

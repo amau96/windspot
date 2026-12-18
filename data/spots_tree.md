@@ -1,6 +1,6 @@
 # Arbre des spots (menu montre)
 
-502 spots dans le fichier nettoyé, 483 après fusion des spots à moins de 1 km.
+503 spots dans le fichier nettoyé, 484 après fusion des spots à moins de 1 km.
 
 ## Atlantique
 
@@ -19,10 +19,10 @@
 - **Bénodet - Concarneau** (5) : Kerambigorn, Kerleven, Kerouini (Trégunc), Kersidan, Mousterlin
 - **La Torche - Bigouden** (8) : Ile Tudy, La Torche et Tronoën, Lesconil, Loctudy, Plage du Ster, Pointe Saint-Gilles (Bénodet), Saint-Jean-Trolimon - Tronoën, Tréguennec - Plage de Kermabec
 
-### Gironde (33) — 12 spots, 2 secteurs
+### Gironde (33) — 13 spots, 2 secteurs
 
-- **Pointe de Grave - Médoc** (5) : Hourtin-Plage, Hourtin-Port (lac), Le Verdon, Montalivet, Soulac-sur-Mer
-- **Arcachon - Lacanau** (7) : Andernos (Le Bétey), Cap Ferret (L'Horizon), Carcans-Maubuisson (lac), Carcans-Plage, La Hume, Lac de Lacanau (Moutchic), Lacanau Océan
+- **Pointe de Grave - Médoc** (7) : Carcans-Maubuisson (lac), Carcans-Plage, Hourtin-Plage, Hourtin-Port (lac), Le Verdon, Montalivet, Soulac-sur-Mer
+- **Arcachon - Lacanau** (6) : Andernos (Le Bétey), Cap Ferret (L'Horizon), La Hume, Lac de Lacanau (Moutchic), Lacanau Océan, Le Grand Crohot
 
 ### Landes (40) — 21 spots, 3 secteurs
 

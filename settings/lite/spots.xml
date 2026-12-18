@@ -28,6 +28,7 @@
     <string id="Spot44">29 · Kerouini (Trégunc)</string>
     <string id="Spot34">29 · Ile Tudy</string>
     <string id="Spot35">29 · La Torche et Tronoën</string>
+    <string id="Spot434">33 · Carcans-Maubuisson (lac)</string>
     <string id="Spot427">33 · Hourtin-Plage</string>
     <string id="Spot428">33 · Hourtin-Port (lac)</string>
     <string id="Spot429">33 · Le Verdon</string>
@@ -35,9 +36,9 @@
     <string id="Spot431">33 · Soulac-sur-Mer</string>
     <string id="Spot432">33 · Andernos (Le Bétey)</string>
     <string id="Spot433">33 · Cap Ferret (L'Horizon)</string>
-    <string id="Spot434">33 · Carcans-Maubuisson (lac)</string>
     <string id="Spot436">33 · La Hume</string>
     <string id="Spot437">33 · Lac de Lacanau (Moutchic)</string>
+    <string id="Spot484">33 · Le Grand Crohot</string>
     <string id="Spot48">40 · Biscarrosse Plage</string>
     <string id="Spot51">40 · Cazaux - Les Aigrettes</string>
     <string id="Spot55">40 · Mimizan-Plage</string>
@@ -172,7 +173,6 @@
     <string id="Spot411">2B · Barcaggio</string>
     <string id="Spot412">2B · Calvi</string>
     <string id="Spot414">2B · Malfalcu</string>
-    <string id="Spot416">2B · Saleccia</string>
     <string id="Spot417">2B · Algajola</string>
     <string id="Spot418">2B · Argentella</string>
     <string id="Spot421">2B · L'Ostriconi</string>

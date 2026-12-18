@@ -137,7 +137,11 @@ class WingService extends System.ServiceDelegate {
             events.add(statEvent("version_update", model, spot, day, lastVer));
         }
         if (!lastSpot.equals("") && !spot.equals("") && !lastSpot.equals(spot)) {
-            events.add(statEvent("spot_change", model, spot, day, null));
+            // previous_spot : le spot d'avant (qui l'a change se lit dans spot_src : choisi, suivi, auto)
+            var sev = statEvent("spot_change", model, spot, day, null);
+            var sevp = sev["params"] as Dictionary;
+            sevp["previous_spot"] = lastSpot;
+            events.add(sev);
         }
         if (day != lastDay) {
             events.add(statEvent("daily_active", model, spot, day, null));

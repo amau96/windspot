@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 482 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 483 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -8,8 +8,6 @@ description: "Liste des 482 spots de vent du cadran Garmin Windspot en France, p
 Pour les montres sans menu de spot (fēnix 5, Forerunner 645 et 935, vívoactive 3, D2 Delta, Descent Mk1…) :
 dans l'app **Connect IQ** du téléphone, ouvre **Windspot › Paramètres**, choisis ton spot dans la liste
 ou tape son numéro dans **Numéro du spot**.
-
-Cette liste est celle des spots en France. **Hors de France**, les numéros sont sur la [carte du monde](monde.html).
 
 | Numéro | Spot | Zone |
 |---|---|---|
@@ -76,6 +74,8 @@ Cette liste est celle des spots en France. **Hors de France**, les numéros sont
 | 47 | Pointe Saint-Gilles (Bénodet) | 29 |
 | 40 | Saint-Jean-Trolimon - Tronoën | 29 |
 | 41 | Tréguennec - Plage de Kermabec | 29 |
+| 434 | Carcans-Maubuisson (lac) | 33 |
+| 435 | Carcans-Plage | 33 |
 | 427 | Hourtin-Plage | 33 |
 | 428 | Hourtin-Port (lac) | 33 |
 | 429 | Le Verdon | 33 |
@@ -83,11 +83,10 @@ Cette liste est celle des spots en France. **Hors de France**, les numéros sont
 | 431 | Soulac-sur-Mer | 33 |
 | 432 | Andernos (Le Bétey) | 33 |
 | 433 | Cap Ferret (L'Horizon) | 33 |
-| 434 | Carcans-Maubuisson (lac) | 33 |
-| 435 | Carcans-Plage | 33 |
 | 436 | La Hume | 33 |
 | 437 | Lac de Lacanau (Moutchic) | 33 |
 | 438 | Lacanau Océan | 33 |
+| 484 | Le Grand Crohot | 33 |
 | 48 | Biscarrosse Plage | 40 |
 | 49 | Biscarrosse Plage - Plage du Vivier | 40 |
 | 50 | Lac de Cazaux - Ispe | 40 |

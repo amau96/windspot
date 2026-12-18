@@ -381,7 +381,11 @@ class WingFg {
             Application.Storage.deleteValue("legacy");
         }
         setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
-        setSpotSource(follow ? "suivi" : "auto");
+        // spot trouve mais loin : tranche de distance et position a 0,1 degre pres (environ 10 km),
+        // pour savoir ou il manque des spots
+        setSpotSource((follow ? "suivi" : "auto") + (km > FAR_KM
+                ? " : " + (km <= 100 ? "40-100 km" : "100-150 km") + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f")
+                : ""));
         Application.Storage.setValue("farAt", now);
         Application.Storage.setValue("autoAt", now);
         return true;

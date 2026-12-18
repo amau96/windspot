@@ -10,7 +10,7 @@ Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune do
 
 ## Position
 
-Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; Quand un spot est trouvé, seul ce spot est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre. **Si aucun spot n'est assez près**, une position approximative, à environ 10 km près, est jointe aux statistiques anonymes, pour savoir où ajouter des spots. La position précise n'est jamais envoyée. En réglage « Automatique », cette vérification est refaite au plus une fois par heure : le spot change si la montre s'est éloignée. Choisir un spot dans la liste arrête ce suivi.
+Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; Quand un spot est trouvé, seul ce spot est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre. **Si aucun spot n'est assez près, ou si le spot trouvé est à plus de 40 km**, une position approximative, à environ 10 km près, est jointe aux statistiques anonymes, pour savoir où ajouter des spots. La position précise n'est jamais envoyée. En réglage « Automatique », cette vérification est refaite au plus une fois par heure : le spot change si la montre s'est éloignée. Choisir un spot dans la liste arrête ce suivi.
 
 **Hors de France**, la liste des spots est sur ce site : le cadran y télécharge le fichier des spots de sa zone (une case d'environ 50 km). Le site, hébergé par GitHub Pages, reçoit donc cette zone et l'adresse IP de la connexion, comme pour toute page web.
 
@@ -26,7 +26,7 @@ Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d
 - le modèle de montre ;
 - la version de l'application (et la précédente lors d'une mise à jour) ;
 - le nom du spot, et s'il a été choisi à la main, automatiquement, ou changé automatiquement après un déplacement ;
-- si aucun spot n'a été trouvé, la raison : pas de position connue, ou la distance du spot le plus proche par grande tranche (150 à 300 km, 300 à 1000 km, plus de 1000 km), avec dans ce dernier cas la position de la montre arrondie à 0,1 degré (environ 10 km).
+- si aucun spot n'a été trouvé, la raison : pas de position connue, ou la distance du spot le plus proche par grande tranche (150 à 300 km, 300 à 1000 km, plus de 1000 km), avec dans ce dernier cas la position de la montre arrondie à 0,1 degré (environ 10 km). La même position approximative est jointe quand le spot choisi automatiquement est à plus de 40 km (tranches 40 à 100 km et 100 à 150 km).
 
 Ces données servent uniquement à savoir combien de montres utilisent Windspot et à améliorer l'application. Elles ne sont ni vendues ni partagées, et sont conservées selon la durée de conservation de Google Analytics (2 mois pour les données détaillées).
 
@@ -50,7 +50,7 @@ Windspot is a Garmin wind forecast watch face. It collects **no personal data**:
 
 ## Location
 
-To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; When a spot is found, only that spot is used, as described below: it may hint at the region where the watch was. **If no spot is close enough**, an approximate location, to within about 10 km, is added to the anonymous statistics, to know where to add spots. The precise location is never sent. With the "Automatique" setting, this check is repeated at most once an hour: the spot changes if the watch has moved far away. Choosing a spot in the list stops this.
+To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; When a spot is found, only that spot is used, as described below: it may hint at the region where the watch was. **If no spot is close enough, or if the spot found is more than 40 km away**, an approximate location, to within about 10 km, is added to the anonymous statistics, to know where to add spots. The precise location is never sent. With the "Automatique" setting, this check is repeated at most once an hour: the spot changes if the watch has moved far away. Choosing a spot in the list stops this.
 
 **Outside France**, the spot list is hosted on this website: the watch face downloads the spot file for its area (a cell about 50 km wide). The website, hosted by GitHub Pages, therefore receives that area and the connection's IP address, as for any web page.
 
@@ -66,7 +66,7 @@ Once a day, as well as on install, on update and when the spot is changed, if th
 - the watch model;
 - the app version (and the previous one on update);
 - the name of the spot, and whether it was chosen manually, automatically, or changed automatically after the watch moved;
-- if no spot was found, the reason: no known location, or the distance to the nearest spot in broad ranges (150 to 300 km, 300 to 1000 km, over 1000 km), along with the watch's location rounded to 0.1 degree (about 10 km).
+- if no spot was found, the reason: no known location, or the distance to the nearest spot in broad ranges (150 to 300 km, 300 to 1000 km, over 1000 km), along with the watch's location rounded to 0.1 degree (about 10 km). The same approximate location is added when the automatically chosen spot is more than 40 km away (ranges 40 to 100 km and 100 to 150 km).
 
 This data is only used to know how many watches use Windspot and to improve the app. It is neither sold nor shared, and is kept according to Google Analytics data retention (2 months for detailed data).
 

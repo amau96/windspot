@@ -37,7 +37,8 @@ PAGE = 10000
 DIM = {"date": "date", "evenement": "eventName"}
 DIM.update({k: "customEvent:" + v for k, v in {
     "montre": "model", "version": "app_version", "spot": "spot", "origine": "spot_src", "attente": "queued",
-    "code": "code", "modeles": "models", "retard": "delay_h", "duree": "dur_s"}.items()})
+    "code": "code", "modeles": "models", "retard": "delay_h", "duree": "dur_s",
+    "ancien": "previous_spot"}.items()})
 
 
 def b64(data):
@@ -153,16 +154,30 @@ def installs(auth, args):
 
 def spots(auth, args):
     # origine : auto (le plus proche), suivi (a suivi la montre, 1.0.26), choisi, aucun (+ raison : pas de position ou distance, 1.0.30) ; envoyee depuis la 1.0.25
-    table(auth, args, "Origine du spot", ["origine", "version"], ["daily_active"])
+    # origine sans la position (1.0.36 : « auto : 40-100 km, 50.2/15.8 ») pour ne pas eclater le tableau
+    groups = {}
+    for src, version, sends, users_ in report(auth, args, ["origine", "version"], events=["daily_active"]):
+        key = (re.sub(r", -?[\d.]+/-?[\d.]+$", "", src), version)
+        g = groups.setdefault(key, [0, 0])
+        g[0] += sends
+        g[1] += users_
+    show("Origine du spot", ["origine", "version", "envois", "utilisateurs"],
+         sorted([k[0], k[1], v[0], v[1]] for k, v in groups.items()))
     table(auth, args, "Spots par montre", ["spot", "montre", "version"], ["daily_active"])
-    table(auth, args, "Changements de spot", ["date", "origine", "spot", "montre", "version"], ["spot_change"], reverse=True)
+    # « ancien spot » (1.0.36) : seulement si la dimension existe dans GA (champs personnalises)
+    known = {d["apiName"] for d in call(API + "/metadata", None, auth)["dimensions"]}
+    cols = ["date", "origine", "spot", "montre", "version"]
+    if DIM["ancien"] in known:
+        cols.insert(2, "ancien")
+    table(auth, args, "Changements de spot", cols, ["spot_change"], reverse=True)
     rows = []
     for src, model, version, _, users_ in report(auth, args, ["origine", "montre", "version"], events=["daily_active"]):
-        m = re.fullmatch(r"aucun : (.+), (-?[\d.]+)/(-?[\d.]+)", src)
+        m = re.fullmatch(r"(aucun|auto|suivi) : (.+), (-?[\d.]+)/(-?[\d.]+)", src)
         if m:
-            km, lat, lon = m.groups()
-            rows.append([model, version, km, f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=9/{lat}/{lon}"])
-    show("Montres sans spot, position a 10 km pres (1.0.33)", ["montre", "version", "spot le plus proche", "carte"], sorted(rows))
+            kind, km, lat, lon = m.groups()
+            rows.append([model, version, kind, km, f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=9/{lat}/{lon}"])
+    show("Montres sans spot ou loin d'un spot, position a 10 km pres (aucun : 1.0.33 ; auto et suivi : 1.0.36)",
+         ["montre", "version", "cas", "spot le plus proche", "carte"], sorted(rows))
 
 
 def users(auth, args):

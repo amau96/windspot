@@ -13,6 +13,7 @@ const DEFAULT_LAT = 47.36;
 const DEFAULT_LON = -1.51;
 const KEEP_KM = 25;             // Mazerolles par defaut est garde si la montre en est a moins de 25 km
 const AUTO_KM = 150;            // au-dela, pas de choix automatique
+const FAR_KM = 40;              // spot automatique plus loin que ca : la position part dans les statistiques (spots manquants)
 const MOVE_KM = 50;             // en automatique, le spot change si le plus proche est a plus de 50 km de lui
 
 // Derniere position connue [lat, lon], sans allumer le GPS (un cadran n'en a pas le droit) :

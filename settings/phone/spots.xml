@@ -62,6 +62,8 @@
     <string id="Spot47">29 · Pointe Saint-Gilles (Bénodet)</string>
     <string id="Spot40">29 · Saint-Jean-Trolimon</string>
     <string id="Spot41">29 · Tréguennec</string>
+    <string id="Spot434">33 · Carcans-Maubuisson (lac)</string>
+    <string id="Spot435">33 · Carcans-Plage</string>
     <string id="Spot427">33 · Hourtin-Plage</string>
     <string id="Spot428">33 · Hourtin-Port (lac)</string>
     <string id="Spot429">33 · Le Verdon</string>
@@ -69,11 +71,10 @@
     <string id="Spot431">33 · Soulac-sur-Mer</string>
     <string id="Spot432">33 · Andernos (Le Bétey)</string>
     <string id="Spot433">33 · Cap Ferret (L'Horizon)</string>
-    <string id="Spot434">33 · Carcans-Maubuisson (lac)</string>
-    <string id="Spot435">33 · Carcans-Plage</string>
     <string id="Spot436">33 · La Hume</string>
     <string id="Spot437">33 · Lac de Lacanau (Moutchic)</string>
     <string id="Spot438">33 · Lacanau Océan</string>
+    <string id="Spot484">33 · Le Grand Crohot</string>
     <string id="Spot48">40 · Biscarrosse Plage</string>
     <string id="Spot49">40 · Plage - Plage du Vivier</string>
     <string id="Spot50">40 · Lac de Cazaux - Ispe</string>
