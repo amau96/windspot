@@ -157,7 +157,7 @@ def spots(auth, args):
     # origine sans la position (1.0.36 : « auto : 40-100 km, 50.2/15.8 ») pour ne pas eclater le tableau
     groups = {}
     for src, version, sends, users_ in report(auth, args, ["origine", "version"], events=["daily_active"]):
-        key = (re.sub(r", -?[\d.]+/-?[\d.]+$", "", src), version)
+        key = (re.sub(r", -?[\d.]+/-?[\d.]+(?:, (?:gps|meteo|act)(?: \d+h)?)?", "", src), version)
         g = groups.setdefault(key, [0, 0])
         g[0] += sends
         g[1] += users_
@@ -172,12 +172,15 @@ def spots(auth, args):
     table(auth, args, "Changements de spot", cols, ["spot_change"], reverse=True)
     rows = []
     for src, model, version, _, users_ in report(auth, args, ["origine", "montre", "version"], events=["daily_active"]):
-        m = re.fullmatch(r"(aucun|auto|suivi) : (.+), (-?[\d.]+)/(-?[\d.]+)", src)
+        # 1.0.36 : « aucun : plus de 1000 km, 10.9/107.6 » ; suite : « , gps 30h » (source et age de la position,
+        # gps, meteo ou act) et « > case vide » ou « > site -104 » (resultat de la demande au site des spots)
+        m = re.fullmatch(r"(aucun|auto|suivi) : (.+?), (-?[\d.]+)/(-?[\d.]+)(?:, ((?:gps|meteo|act)(?: \d+h)?))?(?: > (.+))?", src)
         if m:
-            kind, km, lat, lon = m.groups()
-            rows.append([model, version, kind, km, f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=9/{lat}/{lon}"])
+            kind, km, lat, lon, pos, site = m.groups()
+            rows.append([model, version, kind, km, pos or "-", site or "-",
+                         f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=9/{lat}/{lon}"])
     show("Montres sans spot ou loin d'un spot, position a 10 km pres (aucun : 1.0.33 ; auto et suivi : 1.0.36)",
-         ["montre", "version", "cas", "spot le plus proche", "carte"], sorted(rows))
+         ["montre", "version", "cas", "spot le plus proche", "position", "site", "carte"], sorted(rows))
 
 
 def users(auth, args):

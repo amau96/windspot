@@ -14,6 +14,7 @@ const DEFAULT_LON = -1.51;
 const KEEP_KM = 25;             // Mazerolles par defaut est garde si la montre en est a moins de 25 km
 const AUTO_KM = 150;            // au-dela, pas de choix automatique
 const FAR_KM = 40;              // spot automatique plus loin que ca : la position part dans les statistiques (spots manquants)
+const NEW_KM = 15;              // la montre a bouge de plus de 15 km depuis la derniere recherche : on cherche sans attendre l'heure
 const MOVE_KM = 50;             // en automatique, le spot change si le plus proche est a plus de 50 km de lui
 
 // Derniere position connue [lat, lon], sans allumer le GPS (un cadran n'en a pas le droit) :
@@ -24,6 +25,7 @@ const MOVE_KM = 50;             // en automatique, le spot change si le plus pro
 function lastPosition() as Array? {
     var p = null;
     var at = 0;
+    var src = "gps";    // d'ou vient la position, ajoute en 3e element : « gps 30h » (age en heures)
     try {
         var i = Position.getInfo();
         if (i != null) {
@@ -40,16 +42,22 @@ function lastPosition() as Array? {
                     && (c.observationTime as Time.Moment).value() > at
                     && distanceKm(p, w[0].toFloat(), w[1].toFloat()) > MOVE_KM))) {
                 p = w;
+                src = "meteo";
+                at = (c.observationTime != null) ? (c.observationTime as Time.Moment).value() : 0;
             }
         }
     } catch (e) {
     }
-    if (p != null) { return p; }
-    var a = Activity.getActivityInfo();
-    return (a != null) ? validPosition(a.currentLocation) : null;
+    if (p == null) {
+        var a = Activity.getActivityInfo();
+        p = (a != null) ? validPosition(a.currentLocation) : null;
+        src = "act";
+        at = 0;
+    }
+    if (p != null) { p.add((at > 0) ? src + " " + (Time.now().value() - at) / 3600 + "h" : src); }
+    return p;
 }
 
-// Sans position, certaines montres renvoient (0, 0) ou (180, 180)
 function validPosition(loc) as Array? {
     if (loc == null) { return null; }
     var d = (loc as Position.Location).toDegrees();

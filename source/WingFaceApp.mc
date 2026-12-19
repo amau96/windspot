@@ -68,7 +68,7 @@ class WingFg {
                 var req = bgProp("tileReq", "");
                 Application.Properties.setValue("tileReq", "");
                 Application.Storage.setValue("spotAt", Time.now().value());
-                if (data.hasKey("spot")) { onFound(data, req); }
+                if (data.hasKey("spot")) { onFound(data, req); } else { noteTile("case vide"); }
                 if (data.hasKey("tile") || !(data.hasKey("v") || data.hasKey("s") || data.hasKey("err") || data.hasKey("same"))) {
                     // sans meteo ; la suite note les statistiques envoyees pendant ce reveil
                     registerRefresh();
@@ -116,6 +116,7 @@ class WingFg {
                 registerRefresh();
             } else if (data.hasKey("err")) {
                 Application.Storage.setValue("err", data["err"]);
+                noteTile("site " + data["err"]);
                 // site des spots injoignable : la meteo du spot en cours ne doit pas l'attendre
                 if (!bgProp("tileReq", "").equals("") && !spotMissing()) {
                     setTileReq("");
@@ -335,12 +336,14 @@ class WingFg {
         if (!legacy && !follow && id != 0) { return false; }
         // derniere recherche ; plus tard que maintenant : la montre a change d'heure
         var far = Application.Storage.getValue("farAt");
-        if (far != null && now >= far && now - far < 3600) { return false; }
         var here = lastPosition();
+        // une recherche par heure au plus, sauf si la montre a bouge de plus de NEW_KM depuis la derniere
+        if (far != null && now >= far && now - far < 3600 && !movedFar(here)) { return false; }
         if (here == null) {
             if (spotMissing()) { setSpotSource("aucun : pas de position"); }
             return false;
         }
+        Application.Storage.setValue("farPos", [here[0].toFloat(), here[1].toFloat()]);
         if (legacy && distanceKm(here, DEFAULT_LAT, DEFAULT_LON) <= KEEP_KM) {
             Application.Storage.deleteValue("legacy");
             return false;
@@ -360,7 +363,7 @@ class WingFg {
             // et ou elle est a 0,1 degre pres (environ 10 km), pour savoir ou ajouter des spots
             if (km != null && spotMissing()) {
                 setSpotSource("aucun : " + (km <= 300 ? "150-300 km" : (km <= 1000 ? "300-1000 km" : "plus de 1000 km"))
-                        + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f"));
+                        + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f") + ", " + here[2]);
             }
             Application.Storage.setValue("farAt", now);
             // hors de France : le service va chercher les spots autour de la montre
@@ -384,11 +387,18 @@ class WingFg {
         // spot trouve mais loin : tranche de distance et position a 0,1 degre pres (environ 10 km),
         // pour savoir ou il manque des spots
         setSpotSource((follow ? "suivi" : "auto") + (km > FAR_KM
-                ? " : " + (km <= 100 ? "40-100 km" : "100-150 km") + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f")
+                ? " : " + (km <= 100 ? "40-100 km" : "100-150 km") + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f") + ", " + here[2]
                 : ""));
         Application.Storage.setValue("farAt", now);
         Application.Storage.setValue("autoAt", now);
         return true;
+    }
+
+    // La montre est-elle a plus de NEW_KM de sa position a la derniere recherche de spot ?
+    function movedFar(here as Array?) as Boolean {
+        var p = Application.Storage.getValue("farPos");
+        return here != null && p instanceof Array
+            && distanceKm(here, (p[0] as Float), (p[1] as Float)) > NEW_KM;
     }
 
     // Les donnees recues concernent-elles le spot actuel ? (anciennes versions : pas de coordonnees -> oui)
@@ -484,6 +494,19 @@ function findIn(items, id) {
         }
     }
     return null;
+}
+
+// Resultat de la demande des spots au site, ajoute a la raison du spot (« ... > case vide ») pour GA :
+// seulement tant qu'il n'y a pas de spot, la demande etant refaite toutes les 20 min en cas d'echec
+(:himem)
+function noteTile(res as String) as Void {
+    if (!spotMissing()) { return; }
+    var s = bgProp("spotSrc", "").toString();
+    var i = s.find(" > ");
+    setSpotSource((i != null ? s.substring(0, i) : s) + " > " + res);
+}
+(:lomem)
+function noteTile(res as String) as Void {
 }
 
 // Demande un spot au site (« lat,lon » ou « #numero ») ; rien sur les montres 32 Ko, France seule
