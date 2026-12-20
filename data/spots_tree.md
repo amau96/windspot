@@ -1,6 +1,6 @@
 # Arbre des spots (menu montre)
 
-503 spots dans le fichier nettoyé, 484 après fusion des spots à moins de 1 km.
+504 spots dans le fichier nettoyé, 485 après fusion des spots à moins de 1 km.
 
 ## Atlantique
 
@@ -220,6 +220,10 @@ Gondrexange
 ### Nièvre (58) — 1 spots
 
 Lac des Settons
+
+### Nord (59) — 1 spots
+
+Les Prés du Hem
 
 ### Bas-Rhin (67) — 2 spots
 

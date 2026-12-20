@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 483 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 484 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -466,6 +466,7 @@ ou tape son numéro dans **Numéro du spot**.
 | 463 | Lac de Madine | 55 |
 | 464 | Gondrexange | 57 |
 | 465 | Lac des Settons | 58 |
+| 485 | Les Prés du Hem | 59 |
 | 466 | Lauterbourg | 67 |
 | 467 | Plobsheim | 67 |
 | 468 | Aspach-le-Haut | 68 |

@@ -5,7 +5,8 @@ import Toybox.Math;
 import Toybox.System;
 
 // Spots hors de France : ils sont sur le site (tools/spots_monde.py). Exclu des montres ou le
-// service n'a que 32 Ko : avec ce code, la meteo francaise n'y tient plus en memoire (-403).
+// service n'a que 32 Ko (avec ce code, la meteo francaise n'y tient plus en memoire, -403) : elles
+// ont WingLite.mc.
 (:background, :himem)
 class WingWorldService extends WingService {
     // modeles du spot : « » AROME, ARPEGE, ICON ; « p » ARPEGE, ICON (hors zone AROME) ;

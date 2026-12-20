@@ -469,16 +469,17 @@ class WingFaceView extends WatchUi.WatchFace {
             }
             var st = (89 - 15 * h + 360) % 360;
             var en = (76 - 15 * h + 360) % 360;
-            if (h == h0 && !dim && !lost && idx < size) {
+            if (h == h0 && !dim && (lost || idx < size)) {
                 // heure en cours : la partie deja ecoulee (avant le trait blanc) passe tout de suite en
                 // style « passe », seule la suite reste coloree. L'arc couvre 13 des 15 degres de l'heure.
+                // Sans prevision (lost), meme coupure, en gris : trait fin avant le trait blanc.
                 var f = (clockNow().min * 15.0 / 60.0 - 1) / 13.0;
                 if (f >= 0.92) {
-                    drawPastArc(dc, cx, cy, r, u, pen, idx, st, en);
+                    if (lost) { drawLostPast(dc, cx, cy, r, u, c, st, en); } else { drawPastArc(dc, cx, cy, r, u, pen, idx, st, en); }
                     continue;
                 } else if (f > 0.08) {
                     var sp = (st - (13 * f).toNumber() + 360) % 360;
-                    drawPastArc(dc, cx, cy, r, u, pen, idx, st, sp);
+                    if (lost) { drawLostPast(dc, cx, cy, r, u, c, st, sp); } else { drawPastArc(dc, cx, cy, r, u, pen, idx, st, sp); }
                     dc.setPenWidth(pen);
                     dc.setColor(c, Graphics.COLOR_TRANSPARENT);
                     dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, sp, en);
@@ -492,6 +493,14 @@ class WingFaceView extends WatchUi.WatchFace {
         if (!dim) {
             drawRingLabels(dc, cx, cy, u, r);
         }
+    }
+
+    // Morceau d'arc gris en trait fin, heure passee sans prevision
+    (:nomono)
+    function drawLostPast(dc, cx, cy, r, u, c, st, en) {
+        dc.setPenWidth((3 * u).toNumber());
+        dc.setColor(c, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, st, en);
     }
 
     // Morceau d'arc en style « heure passee » (meme regles que les heures deja ecoulees de drawRing)

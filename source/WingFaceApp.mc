@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Background;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -43,7 +44,7 @@ class WingFaceApp extends Application.AppBase {
     }
     (:lomem)
     function getServiceDelegate() {
-        return [ new WingService() ];
+        return [ new WingLiteService() ];
     }
 
     function onBackgroundData(data) {
@@ -64,6 +65,7 @@ class WingFg {
         // heure de la derniere reponse du service : sans reponse apres un reveil, le cadran le dit
         Application.Storage.setValue("rx", Time.now().value());
         if (data instanceof Dictionary) {
+            if (data.hasKey("txt")) { data = tileToSpot(data); }
             if (data.hasKey("tile") || data.hasKey("spot")) {
                 var req = bgProp("tileReq", "");
                 Application.Properties.setValue("tileReq", "");
@@ -127,6 +129,59 @@ class WingFg {
             }
         }
         WatchUi.requestUpdate();
+    }
+
+    (:lomem)
+    var buf = "";
+
+    // Texte jusqu'au separateur (rendu), puis retire de buf
+    (:lomem)
+    function cut(sep as String) as String {
+        var i = buf.find(sep);
+        var s = (i == null) ? buf : buf.substring(0, i);
+        buf = (i == null) ? "" : buf.substring(i + sep.length(), buf.length());
+        return s;
+    }
+
+    // Montres 32 Ko : la case du site arrive en texte, {"s":[[3041,"Balerma",36.699,-2.842,"p"],[...]]} ;
+    // on garde le spot le plus proche a moins de 150 km, comme WingWorldService.nearestOf
+    (:lomem)
+    function tileToSpot(data as Dictionary) as Dictionary {
+        buf = data["txt"];
+        data.remove("txt");
+        var req = bgProp("tileReq", "");
+        var c = req.find(",");
+        if (c == null) { data["tile"] = []; return data; }
+        var lat = req.substring(0, c).toFloat();
+        var lon = req.substring(c + 1, req.length()).toFloat();
+        var k = Math.cos(lat * Math.PI / 180.0);
+        var bd = 1.83;      // 150 km, en degres, au carre
+        var best = null;
+        cut("[");
+        cut("[");
+        while (buf.length() > 2) {
+            var id = cut(",").toNumber();
+            cut("\"");
+            var nm = cut("\"");
+            cut(",");
+            var la = cut(",").toFloat();
+            var lo = cut(",").toFloat();
+            cut("\"");
+            var m = cut("\"");
+            cut("[");
+            var y = la - lat;
+            var x = (lo - lon) * k;
+            if (x * x + y * y < bd) {
+                bd = x * x + y * y;
+                best = [id, nm, la, lo, m];
+            }
+        }
+        if (best == null) { data["tile"] = []; } else { data["spot"] = best; }
+        return data;
+    }
+    (:himem)
+    function tileToSpot(data as Dictionary) as Dictionary {
+        return data;
     }
 
     // Spot hors de France recu du service : choisi par son numero (« #1149 »), ou le plus proche
@@ -509,11 +564,13 @@ function noteTile(res as String) as Void {
 function noteTile(res as String) as Void {
 }
 
-// Demande un spot au site (« lat,lon » ou « #numero ») ; rien sur les montres 32 Ko, France seule
+// Demande un spot au site (« lat,lon » ou « #numero ») ; montres 32 Ko : « lat,lon » seulement
 (:himem)
 function setTileReq(req as String) as Void {
     Application.Properties.setValue("tileReq", req);
 }
 (:lomem)
 function setTileReq(req as String) as Void {
+    // montres 32 Ko : un spot par ses coordonnees seulement (WingLite.mc), pas par son numero
+    if (req.find("#") == null) { Application.Properties.setValue("tileReq", req); }
 }
