@@ -171,7 +171,7 @@ def hero(t):
 <g text-anchor="middle" fill="#e6e4dc" font-size="25"><text y="-112">{t["date"]}</text><text y="-82" font-size="22" fill="#c8c6be">76 %&#160;&#160; 6 240 {t["steps"]}</text></g>
 <g font-weight="800" font-size="92"><text x="-118" y="6" textLength="102" lengthAdjust="spacingAndGlyphs" fill="#e3dcf7">14</text><text x="-8" y="0" text-anchor="middle" font-size="80" fill="#e3dcf7">:</text><text x="12" y="6" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#35cfc0">23</text></g>
 <text text-anchor="middle" y="38" font-size="21" fill="#b8b6ae"><tspan fill="#f08a24" font-weight="700">20 {t["kn"]} &#8600;</tspan> · max 21 {t["kn"]} {t["at"]}</text>
-{curve}<g text-anchor="middle" fill="#d0cec6" font-size="19">{days}</g>{MINI}</svg></figure></div>'''
+{curve}<g text-anchor="middle" fill="#d0cec6" font-size="19">{days}</g><g fill="#b8b6ae"><path d="M-49 146.500a5.500 5.500 0 1 1 11 0c0 4.200-5.500 9.500-5.500 9.500s-5.500-5.300-5.500-9.500z"/><circle cx="-43.500" cy="146.500" r="2" fill="#000"/></g><text x="-31" y="155" font-size="15" font-weight="700" fill="#d0cec6">L'Almanarre</text>{MINI}</svg></figure></div>'''
 
 
 def scale(t):
@@ -512,7 +512,7 @@ FR = dict(
     world=("monde.html?fr", "Spots monde"), nav=("Spots France", "Montres"), h1="Le vent de ton spot, sur ta montre Garmin",
     lead="Windspot est un cadran de prévisions de vent pour le kitesurf, le wingfoil et le windsurf.",
     cta="Installer depuis le Connect IQ Store", free=f"Gratuit · {TOTAL_FR} spots · {WATCHES} modèles de montres",
-    alt="Le cadran Windspot (exemple) : 14 h 23, vent actuel 20 nœuds, maximum 21 nœuds à 15 h, anneau de 24 heures et courbe sur 5 jours",
+    alt="Le cadran Windspot (exemple) : 14 h 23, vent actuel 20 nœuds, maximum 21 nœuds à 15 h, anneau de 24 heures, courbe sur 5 jours, spot L'Almanarre",
     date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
     h_read="Tu regardes l'heure, tu sais si ça souffle",
     reads=[("L'anneau : ta journée", "Le vent d'aujourd'hui heure par heure, de minuit à minuit. Chaque couleur est une force de vent, le trait blanc marque l'heure actuelle, et le soleil et la lune marquent le lever et le coucher du soleil."),
@@ -554,7 +554,7 @@ EN = dict(
     world=("../monde.html?en", "World spots"), nav=("France spots", "Watches"), h1="The wind at your spot, on your Garmin watch",
     lead="Windspot is a wind forecast watch face for kitesurfing, wing foiling and windsurfing.",
     cta="Get it on the Connect IQ Store", free=f"Free · {TOTAL_EN} spots · {WATCHES} watch models",
-    alt="The Windspot watch face (example): 14:23, current wind 20 knots, maximum 21 knots at 15:00, 24-hour ring and 5-day chart",
+    alt="The Windspot watch face (example): 14:23, current wind 20 knots, maximum 21 knots at 15:00, 24-hour ring, 5-day chart, spot L'Almanarre",
     date="sam. 3 oct.", steps="pas", kn="nd", at="à 15h", days=["di", "lu", "ma", "me"],
     h_read="Check the time, know if it's windy",
     reads=[("The ring: your day", "Today's wind hour by hour, midnight to midnight. Each colour is a wind strength, the white mark is the current time, and the sun and moon mark sunrise and sunset."),
