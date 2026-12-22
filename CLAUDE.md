@@ -35,13 +35,17 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 3. Une nouvelle propriété se lit de façon protégée (absente juste après une mise à jour).
 4. Un changement visible sur le cadran se propose d'abord, puis attend l'accord.
 5. Un texte affiché existe en français et en anglais, et doit tenir sur chaque montre (`tools/textwidth.py`).
-6. Mettre à jour `README.md` ou ce fichier quand une règle change.
+6. Mettre à jour `README.md` quand le fonctionnement change.
+7. Enrichir ce fichier sans attendre qu'on le demande, dès qu'on apprend une chose utile pour la suite (règle,
+   piège, commande, contrainte d'une montre) : une ligne courte, au bon endroit, en corrigeant ce qui est
+   périmé plutôt qu'en ajoutant à côté. Jamais de donnée personnelle ni de clé. Dire ce qui a été ajouté.
 
 ## Vérifier
 
 - Compiler les montres touchées : `tools/check.sh instinct3solar45mm fr970`
 - Lancer les tests après tout changement du choix du spot, des listes ou du menu : `tools/test.sh`
-  (`source/Tests.mc` ; ils ne couvrent ni le dessin, ni le réseau, ni `autoSpot`).
+  (`source/Tests.mc` ; `FakeFg` simule la position). Ils ne couvrent ni le réseau, ni l'aspect du dessin
+  (seulement qu'il ne plante pas), ni la mémoire en conditions réelles.
 - Toutes les montres (avant une publication, pas pour un essai) : `tools/check.sh`
 - Essayer au simulateur la montre concernée, sur tout le parcours : démarrage sans données, avec position,
   avec prévisions, menu. Une compilation réussie ne prouve pas que ça marche.
@@ -50,6 +54,9 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Simulateur : tuer `monkeydo` ne vide pas la montre simulée ; redémarrer le simulateur pour repartir de zéro.
   Les événements d'arrière-plan se déclenchent à la main (Simulation > Background Events).
 - Dire ce qui n'a pas été testé.
+
+- Dans `source/Tests.mc`, toute fonction `(:test)` hors classe est lancée comme un test : une aide va en
+  `static` dans une classe `(:test)`.
 
 ## Publier et surveiller
 

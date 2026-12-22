@@ -380,6 +380,11 @@ class WingFg {
     // Choix automatique : spot le plus proche de la derniere position connue, s'il est a moins de
     // AUTO_KM. Ensuite, une fois par heure au plus, le spot suit la montre : il change si le plus proche
     // est a plus de MOVE_KM de lui (vacances, pas les trajets du quotidien). Un spot choisi ne bouge pas.
+    // Position de la montre ; a part pour que les tests la remplacent (source/Tests.mc)
+    function position() as Array? {
+        return lastPosition();
+    }
+
     // Renvoie true si le spot a change. Hors de l'affichage : la recherche parcourt les 300 spots.
     function autoSpot() as Boolean {
         var legacy = Application.Storage.getValue("legacy") == true;
@@ -398,7 +403,7 @@ class WingFg {
         if (!legacy && !follow && id != 0) { return false; }
         // derniere recherche ; plus tard que maintenant : la montre a change d'heure
         var far = Application.Storage.getValue("farAt");
-        var here = lastPosition();
+        var here = position();
         // une recherche par heure au plus, sauf si la montre a bouge de plus de NEW_KM depuis la derniere
         if (far != null && now >= far && now - far < 3600 && !movedFar(here)) { return false; }
         if (here == null) {

@@ -1,7 +1,10 @@
 import Toybox.Application;
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Position;
+import Toybox.System;
 import Toybox.Test;
+import Toybox.Time;
 
 // Tests au simulateur (tools/test.sh). Les fonctions (:test) sont retirees des versions publiees.
 
@@ -62,5 +65,153 @@ function testCaseDuSite(logger as Test.Logger) as Boolean {
     data = f.tileToSpot({ "txt" => tile });
     Test.assert(!data.hasKey("spot"));
     Application.Properties.setValue("tileReq", "");
+    return true;
+}
+
+// ---------- position simulee : choix automatique du spot ----------
+
+(:test)
+class FakeFg extends WingFg {
+    var here = null;    // [lat, lon] ; null : pas de position
+
+    function initialize() {
+        WingFg.initialize();
+    }
+
+    function position() as Array? {
+        return (here == null) ? null : [here[0], here[1], "gps"];
+    }
+
+    // Montre neuve : aucun spot, rien en memoire (dans la classe : une fonction (:test) serait un test)
+    static function reset() as Void {
+        var props = { "spotId" => 0, "curId" => 0, "curName" => "", "curLat" => "", "curLon" => "", "tileReq" => "" };
+        var keys = props.keys();
+        for (var i = 0; i < keys.size(); i++) {
+            Application.Properties.setValue(keys[i], props[keys[i]]);
+        }
+        Application.Storage.clearValues();
+    }
+}
+
+(:test)
+function testAutoSansPosition(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    Test.assert(!f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 0);
+    return true;
+}
+
+(:test)
+function testAutoPuisVoyage(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [48.78d, 2.45d];
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);     // Créteil
+    Test.assert(!f.autoSpot());                                          // rien n'a bouge
+    f.here = [43.07d, 6.12d];                                            // la montre part dans le Var
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 282);     // L'Almanarre
+    FakeFg.reset();
+    return true;
+}
+
+(:test)
+function testSpotChoisiNeBougePas(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var sp = findSpot(282) as Array;
+    setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
+    Application.Properties.setValue("spotId", 282);
+    var f = new FakeFg();
+    f.here = [48.78d, 2.45d];
+    Test.assert(!f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 282);
+    FakeFg.reset();
+    return true;
+}
+
+// hors de France : le cadran demande au service les spots autour de la montre
+(:test)
+function testAutoHorsDeFrance(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [36.70d, -2.79d];
+    Test.assert(f.autoSpot());
+    Test.assert((Application.Properties.getValue("tileReq") as String).find("36.700,") == 0);
+    FakeFg.reset();
+    return true;
+}
+
+// ---------- donnees meteo (sans reseau) ----------
+
+// reponse d'Open-Meteo -> texte du service -> previsions rangees par le cadran
+(:test)
+function testPrevisionsRecues(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var sp = findSpot(282) as Array;
+    setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
+    var t0 = Time.today().value();
+    var times = new [48];
+    var speeds = new [48];
+    var dirs = new [48];
+    for (var i = 0; i < 48; i++) {
+        times[i] = t0 + i * 3600;
+        speeds[i] = 15.4;
+        dirs[i] = 270;
+    }
+    var s = new WingService();
+    s.groups = [["arome"]];
+    s.step = 0;
+    Test.assertEqual(s.merge({ "hourly" => { "time" => times, "wind_speed_10m" => speeds, "wind_direction_10m" => dirs } }), 0);
+    var n = s.outV.size();
+    new WingFg().onBackgroundData({ "t0" => s.t0, "n" => n, "s" => s.packSpeeds(n), "dir" => s.packDirs(n),
+            "f" => Time.now().value(), "lat" => Application.Properties.getValue("curLat"),
+            "lon" => Application.Properties.getValue("curLon") });
+    var wind = Application.Storage.getValue("wind") as Dictionary;
+    Test.assertEqual((wind["v"] as Array)[0], 150);     // 15 nd, en dixiemes
+    Test.assertEqual((wind["d"] as Array)[0], 270);
+    FakeFg.reset();
+    return true;
+}
+
+(:test)
+function testErreurGardee(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    new WingFg().onBackgroundData({ "err" => -104 });
+    Test.assertEqual(Application.Storage.getValue("err"), -104);
+    FakeFg.reset();
+    return true;
+}
+
+// ---------- dessin : ne plante pas (l'image n'est pas verifiee) ----------
+
+(:test)
+function testDessin(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var settings = System.getDeviceSettings();
+    var options = { :width => settings.screenWidth, :height => settings.screenHeight };
+    var bitmap = (Graphics has :createBufferedBitmap)
+            ? Graphics.createBufferedBitmap(options).get() : new Graphics.BufferedBitmap(options);
+    var dc = (bitmap as Graphics.BufferedBitmap).getDc();
+    var view = new WingFaceView();
+    view.onLayout(dc);
+    view.onUpdate(dc);                                          // sans spot
+    var sp = findSpot(282) as Array;
+    setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
+    view.onUpdate(dc);                                          // sans prevision
+    var v = new [140];
+    var d = new [140];
+    for (var i = 0; i < 140; i++) {
+        v[i] = (i % 30) * 10;
+        d[i] = 270;
+    }
+    var wind = { "t0" => Time.today().value(), "v" => v, "d" => d, "f" => Time.now().value() };
+    Application.Storage.setValue("wind", wind);
+    view.onUpdate(dc);                                          // avec previsions
+    wind["f"] = Time.now().value() - 172800;
+    Application.Storage.setValue("wind", wind);
+    view.onUpdate(dc);                                          // previsions vieilles de 2 jours
+    FakeFg.reset();
     return true;
 }
