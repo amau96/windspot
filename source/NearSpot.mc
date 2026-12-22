@@ -66,6 +66,16 @@ function validPosition(loc) as Array? {
     return d;
 }
 
+// Distance au rectangle des spots francais (0 dedans) : aucun spot n'est plus pres que ca. Loin de
+// France, on ne charge pas les listes (fenix 9 Pro au Vietnam : plantage pendant la recherche, 1.0.39)
+function boxKm(here as Array) as Float {
+    var lat = here[0].toFloat();
+    var lon = here[1].toFloat();
+    var y = (lat < SPOT_BOX[0]) ? SPOT_BOX[0] : ((lat > SPOT_BOX[1]) ? SPOT_BOX[1] : lat);
+    var x = (lon < SPOT_BOX[2]) ? SPOT_BOX[2] : ((lon > SPOT_BOX[3]) ? SPOT_BOX[3] : lon);
+    return distanceKm([lat, lon], y, x);
+}
+
 // Spot le plus proche [nom, lat, lon, numero], quelle que soit la distance. Distances comparees au
 // carre, en degres de latitude : un seul cosinus, la recherche tient dans le temps de calcul permis
 function nearestSpot(here as Array) as Array? {

@@ -44,7 +44,7 @@ Si GA n'a pu etre lu d'aucune facon, le dire clairement et donner l'erreur.
 - Normal : un `daily_active` par montre et par jour, un seul `install` ou `version_update` a la mise a jour.
 - Boucle : le meme evenement plusieurs fois par jour sur une montre. Verifier la colonne `utilisateurs` avant de conclure qu'il s'agit d'une seule montre.
 - Une erreur qui revient avec un retard (`delay_h`) qui monte : elle est renvoyee sans etre effacee.
-- Codes vus : -104 pas de telephone, -300 delai depasse, -5 requete annulee (Bluetooth), -403 memoire, 503 Open-Meteo en panne.
+- Codes vus : -104 pas de telephone, -300 delai depasse, -5 requete annulee (Bluetooth), -403 memoire, 503 Open-Meteo en panne, 2000 plantage pendant la recherche du spot (temoin ; memoire libre avant, dans « modeles »).
 - `dur_s` : seuils de 15 s (plus de nouveau modele) et 20 s (plus de statistiques), arret du systeme vers 30 s.
 - Comparer aux notes de version de `windspot-distribution` dans la memoire : chaque version y dit quoi verifier. Distinguer ce que la derniere version corrige de ce qui reste sur les anciennes versions, que seule une mise a jour peut arreter.
 - Ne jamais conclure qu'un correctif marche sans donnees d'une montre concernee par ce correctif.

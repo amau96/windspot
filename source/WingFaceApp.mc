@@ -24,6 +24,7 @@ class WingFaceApp extends Application.AppBase {
         var f = new WingFg();
         f.resolveSpot();
         f.resolveModel();
+        f.noteCrash();
         f.autoSpot();
         f.registerRefresh();
         var d = editMode ? editDelegate() : null;
@@ -380,6 +381,18 @@ class WingFg {
     // Choix automatique : spot le plus proche de la derniere position connue, s'il est a moins de
     // AUTO_KM. Ensuite, une fois par heure au plus, le spot suit la montre : il change si le plus proche
     // est a plus de MOVE_KM de lui (vacances, pas les trajets du quotidien). Un spot choisi ne bouge pas.
+    // Plantage pendant la derniere recherche : envoye a GA avec les erreurs gardees (errPend, champs de
+    // WingService.ERR_KEYS) : code 2000, la memoire libre avant la recherche dans le nom des modeles
+    function noteCrash() as Void {
+        var c = Application.Storage.getValue("crumb");
+        if (!(c instanceof Array)) { return; }
+        Application.Storage.deleteValue("crumb");
+        if (!bgProp("errPend", "").toString().equals("")) { return; }    // une erreur attend deja
+        var st = System.getSystemStats();
+        saveState("errPend", c[1] + "|2000|1/1|recherche " + (c[0] / 1024) + " Ko|0|" + c[0] + "|" + st.totalMemory
+                + "|1|0|-1");
+    }
+
     // Position de la montre ; a part pour que les tests la remplacent (source/Tests.mc)
     function position() as Array? {
         return lastPosition();
@@ -422,9 +435,16 @@ class WingFg {
             Application.Storage.setValue("farAt", now);
             return false;
         }
-        var sp = nearestSpot(here);
-        var km = (sp == null) ? null : distanceKm(here, (sp[1] as Number or Float).toFloat(),
-                (sp[2] as Number or Float).toFloat());
+        var sp = null;
+        var km = boxKm(here);
+        if (km <= AUTO_KM) {
+            // temoin : s'il reste au demarrage suivant, la recherche a plante (noteCrash)
+            Application.Storage.setValue("crumb", [System.getSystemStats().freeMemory, now]);
+            sp = nearestSpot(here);
+            Application.Storage.deleteValue("crumb");
+            km = (sp == null) ? null : distanceKm(here, (sp[1] as Number or Float).toFloat(),
+                    (sp[2] as Number or Float).toFloat());
+        }
         if (km == null || km > AUTO_KM) {
             // pour les statistiques : de combien la montre est hors de la zone couverte, par tranche,
             // et ou elle est a 0,1 degre pres (environ 10 km), pour savoir ou ajouter des spots

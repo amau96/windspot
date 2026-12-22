@@ -62,3 +62,4 @@ function spotGroupResource(n as Number) as ResourceId {
 
 const SPOT_GROUP_COUNT = 51;
 const SPOT_COUNT = 485;  // plus grand numero de spot (certains sont retires)
+const SPOT_BOX = [41.368f, 51.082f, -4.766f, 9.55f];  // rectangle des spots : latitude min, max, longitude min, max

@@ -84,7 +84,7 @@ class FakeFg extends WingFg {
 
     // Montre neuve : aucun spot, rien en memoire (dans la classe : une fonction (:test) serait un test)
     static function reset() as Void {
-        var props = { "spotId" => 0, "curId" => 0, "curName" => "", "curLat" => "", "curLon" => "", "tileReq" => "", "spotSrc" => "" };
+        var props = { "spotId" => 0, "curId" => 0, "curName" => "", "curLat" => "", "curLon" => "", "tileReq" => "", "spotSrc" => "", "errPend" => "" };
         var keys = props.keys();
         for (var i = 0; i < keys.size(); i++) {
             Application.Properties.setValue(keys[i], props[keys[i]]);
@@ -192,6 +192,36 @@ function testEchecRechercheNote(logger as Test.Logger) as Boolean {
     Application.Properties.setValue("tileReq", "38.000,-1.100");
     new WingFg().onBackgroundData({ "err" => -400 });
     Test.assertEqual(Application.Properties.getValue("spotSrc"), "aucun : 300-1000 km > site -400");
+    FakeFg.reset();
+    return true;
+}
+
+// loin de France : les listes ne sont pas chargees
+(:test)
+function testDistanceFrance(logger as Test.Logger) as Boolean {
+    Test.assert(boxKm([48.78d, 2.45d]) == 0.0);      // Créteil
+    Test.assert(boxKm([11.0d, 108.0d]) > 150.0);     // Vietnam
+    Test.assert(boxKm([37.98d, -1.1d]) > 150.0);     // Murcie
+    return true;
+}
+
+// un temoin reste apres un plantage : il part avec les erreurs gardees, une seule fois
+(:test)
+function testTemoinPlantage(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [48.78d, 2.45d];
+    f.autoSpot();
+    Test.assert(Application.Storage.getValue("crumb") == null);    // recherche reussie
+    Application.Storage.setValue("crumb", [55000, 1000]);
+    f.noteCrash();
+    var pend = Application.Storage.getValue("errPend") as String;
+    var fields = new WingService().splitPend(pend);
+    Test.assertEqual(fields.size(), 10);
+    Test.assert((fields[1] as String).equals("2000"));
+    Test.assert((fields[3] as String).equals("recherche 53 Ko"));
+    Test.assert(Application.Storage.getValue("crumb") == null);
+    Application.Properties.setValue("errPend", "");
     FakeFg.reset();
     return true;
 }

@@ -288,7 +288,7 @@ def write_phone_settings(out, flat, top):
     open("settings/lite/spots.xml", "w", encoding="utf-8").write("\n".join(
         ["<resources>",
          '    <string id="SpotNumTitle">Spot number</string>',
-         '    <string id="SpotNumPrompt">Spot not in the list: find its number on the Windspot website (0 = list)</string>']
+         '    <string id="SpotNumPrompt">Spot number: find it on amau96.github.io/windspot/spots</string>']
         + [f'    <string id="Spot{n}">{escape(t)}</string>' for n, t in labels if n in keep]
         + ["</resources>"]) + "\n")
     write_numbers_page(labels, flat)
@@ -340,6 +340,16 @@ def write_watch_resources(out, top):
     xml.append("</resources>")
     open(f"{d}/jsonData.xml", "w", encoding="utf-8").write("\n".join(xml) + "\n")
     refs = ",\n        ".join(f"Rez.JsonData.Spots{i}" for i in range(n))
+    pts = []
+
+    def walk(items):
+        for it in items:
+            walk(it[1]) if isinstance(it[1], list) else pts.append(it)
+    for _, depts in out:
+        for _, children in depts:
+            walk(children)
+    lats, lons = [p[1] for p in pts], [p[2] for p in pts]
+    box = f"[{min(lats)}f, {max(lats)}f, {min(lons)}f, {max(lons)}f]"
     open("source/SpotIndex.mc", "w", encoding="utf-8").write(f"""// Genere par data/build_tree.py : ne pas modifier a la main.
 import Toybox.Lang;
 import Toybox.WatchUi;
@@ -354,6 +364,7 @@ function spotGroupResource(n as Number) as ResourceId {{
 
 const SPOT_GROUP_COUNT = {n};
 const SPOT_COUNT = {top};  // plus grand numero de spot (certains sont retires)
+const SPOT_BOX = {box};  // rectangle des spots : latitude min, max, longitude min, max
 """)
 
 if __name__ == "__main__":

@@ -60,6 +60,9 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 
 - Dans `source/Tests.mc`, toute fonction `(:test)` hors classe est lancée comme un test : une aide va en
   `static` dans une classe `(:test)`.
+- Plantage pendant la recherche du spot : `fetch_error` code 2000 dans GA, mémoire libre avant la recherche dans
+  `models` (témoin `crumb`, `noteCrash`).
+- En test (`--unit-test`), la montre simulée a 8 Mo : mesurer la mémoire dans l'app lancée normalement.
 
 ## Publier et surveiller
 
