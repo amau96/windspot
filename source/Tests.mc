@@ -226,6 +226,20 @@ function testTemoinPlantage(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// la note reste quand la montre cherche de nouveau : sinon elle n'arrivait pas dans GA
+(:test)
+function testNoteGardee(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    Application.Properties.setValue("spotSrc", "aucun : plus de 1000 km, 55.7/37.5, gps > case vide");
+    var f = new FakeFg();
+    f.here = [55.7d, 37.5d];
+    f.autoSpot();
+    var src = Application.Properties.getValue("spotSrc") as String;
+    Test.assert(src.find(" > case vide") != null);
+    FakeFg.reset();
+    return true;
+}
+
 // ---------- dessin : ne plante pas (l'image n'est pas verifiee) ----------
 
 (:test)

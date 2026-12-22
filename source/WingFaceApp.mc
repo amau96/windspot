@@ -449,8 +449,12 @@ class WingFg {
             // pour les statistiques : de combien la montre est hors de la zone couverte, par tranche,
             // et ou elle est a 0,1 degre pres (environ 10 km), pour savoir ou ajouter des spots
             if (km != null && spotMissing()) {
+                // le resultat de la demande precedente (« > case vide ») est garde jusqu'a l'envoi quotidien
+                var before = bgProp("spotSrc", "").toString();
+                var i = before.find(" > ");
                 setSpotSource("aucun : " + (km <= 300 ? "150-300 km" : (km <= 1000 ? "300-1000 km" : "plus de 1000 km"))
-                        + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f") + ", " + here[2]);
+                        + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f") + ", " + here[2]
+                        + ((i != null) ? before.substring(i, before.length()) : ""));
             }
             Application.Storage.setValue("farAt", now);
             // hors de France : le service va chercher les spots autour de la montre
