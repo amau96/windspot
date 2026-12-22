@@ -84,7 +84,7 @@ class FakeFg extends WingFg {
 
     // Montre neuve : aucun spot, rien en memoire (dans la classe : une fonction (:test) serait un test)
     static function reset() as Void {
-        var props = { "spotId" => 0, "curId" => 0, "curName" => "", "curLat" => "", "curLon" => "", "tileReq" => "" };
+        var props = { "spotId" => 0, "curId" => 0, "curName" => "", "curLat" => "", "curLon" => "", "tileReq" => "", "spotSrc" => "" };
         var keys = props.keys();
         for (var i = 0; i < keys.size(); i++) {
             Application.Properties.setValue(keys[i], props[keys[i]]);
@@ -180,6 +180,18 @@ function testErreurGardee(logger as Test.Logger) as Boolean {
     FakeFg.reset();
     new WingFg().onBackgroundData({ "err" => -104 });
     Test.assertEqual(Application.Storage.getValue("err"), -104);
+    FakeFg.reset();
+    return true;
+}
+
+// la recherche de spot qui echoue se lit dans les statistiques (montres 32 Ko comprises)
+(:test)
+function testEchecRechercheNote(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    Application.Properties.setValue("spotSrc", "aucun : 300-1000 km");
+    Application.Properties.setValue("tileReq", "38.000,-1.100");
+    new WingFg().onBackgroundData({ "err" => -400 });
+    Test.assertEqual(Application.Properties.getValue("spotSrc"), "aucun : 300-1000 km > site -400");
     FakeFg.reset();
     return true;
 }

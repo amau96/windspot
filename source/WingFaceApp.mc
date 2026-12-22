@@ -565,15 +565,11 @@ function findIn(items, id) {
 
 // Resultat de la demande des spots au site, ajoute a la raison du spot (« ... > case vide ») pour GA :
 // seulement tant qu'il n'y a pas de spot, la demande etant refaite toutes les 20 min en cas d'echec
-(:himem)
 function noteTile(res as String) as Void {
     if (!spotMissing()) { return; }
     var s = bgProp("spotSrc", "").toString();
     var i = s.find(" > ");
     setSpotSource((i != null ? s.substring(0, i) : s) + " > " + res);
-}
-(:lomem)
-function noteTile(res as String) as Void {
 }
 
 // Demande un spot au site (« lat,lon » ou « #numero ») ; montres 32 Ko : « lat,lon » seulement

@@ -27,6 +27,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Annotations des jungles : `mono`/`nomono` (Instinct 3 Solar), `himem`/`lomem`, `spotmenu`/`nospotmenu`, `cfg`/`nocfg`.
 - Mesurer avant et après (`System.getSystemStats().freeMemory`) toute modification qui charge des données
   ou ajoute du code au service.
+- Recherche d'un spot étranger : un échec s'ajoute à `spotSrc` (« > site -400 », « > case vide »), envoyé à GA au
+  prochain envoi quotidien ; si le service ne répond pas du tout, rien n'est noté.
 
 ## Travailler sur le code
 
@@ -52,7 +54,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Les essais (position forcée, mesures, `println`) se font sur une copie hors du dépôt,
   avec `python3 tools/make_buildinfo.py --no-stats` pour ne rien envoyer à GA.
 - Simulateur : tuer `monkeydo` ne vide pas la montre simulée ; redémarrer le simulateur pour repartir de zéro.
-  Les événements d'arrière-plan se déclenchent à la main (Simulation > Background Events).
+  Le premier réveil d'arrière-plan d'un programme jamais lancé (nouveau nom de `.prg`) part tout seul ; les suivants
+  se déclenchent à la main (Simulation > Background Events).
 - Dire ce qui n'a pas été testé.
 
 - Dans `source/Tests.mc`, toute fonction `(:test)` hors classe est lancée comme un test : une aide va en
