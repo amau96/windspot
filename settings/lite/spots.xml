@@ -1,6 +1,6 @@
 <resources>
     <string id="SpotNumTitle">Spot number</string>
-    <string id="SpotNumPrompt">Spot not in the list: find its number on the Windspot website (0 = list)</string>
+    <string id="SpotNumPrompt">Spot number: find it on amau96.github.io/windspot/spots</string>
     <string id="Spot1">17 · Banc du Bucheron</string>
     <string id="Spot3">17 · Le Gros Jonc</string>
     <string id="Spot5">17 · Rivedoux Nord</string>

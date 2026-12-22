@@ -126,6 +126,13 @@ class WingFaceView extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
+    // Instinct 3 Solar : retour du menu, apres « Automatique » (voir searchNow)
+    (:mono)
+    function onShow() {
+        var f = new WingFg();
+        if (f.autoSpot()) { f.registerRefresh(); }
+    }
+
     function onExitSleep() {
         inSleep = false;
         // reveils arretes par le service (resultats non recus pendant 2 jours, voir QUEUE_GIVE_UP)
@@ -1114,7 +1121,7 @@ class WingFaceView extends WatchUi.WatchFace {
             var none = spotMissing() && bgProp("tileReq", "").equals("");
             var title = none ? tr("Choisis ton spot", "Pick your spot") : ((n == 0 && !lost) ? tr("Chargement…", "Loading…") : tr("Pas de prévision", "No forecast"));
             // « ouvre Garmin Connect » fait 161 px : trop large
-            var line = none ? tr("maintiens UP", "hold UP") : ((n == 0 && !lost) ? tr("téléphone à côté", "phone nearby") : tr("Garmin Connect ?", "Garmin Connect?"));
+            var line = none ? tr("sur ton tél.", "on your phone") : ((n == 0 && !lost) ? tr("téléphone à côté", "phone nearby") : tr("Garmin Connect ?", "Garmin Connect?"));
             dc.drawText(cx, (top + yb) / 2 - hx / 2, fx, title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.drawText(cx, (top + yb) / 2 + hx / 2, fx, line, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {

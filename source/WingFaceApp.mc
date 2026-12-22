@@ -298,6 +298,7 @@ class WingFg {
 
     // Nom du modele pour les statistiques (« fr970 »), d'apres le numero de piece Garmin ;
     // lu une seule fois, le service d'arriere-plan envoie le numero de piece si le modele est inconnu
+    (:nomono)
     function resolveModel() {
         var part = System.getDeviceSettings().partNumber;
         var known = Application.Properties.getValue("model");
@@ -312,6 +313,12 @@ class WingFg {
         var name = table[part];
         Application.Properties.setValue("model", name == null ? part : name);
         Application.Storage.setValue("modelPart", part);
+    }
+
+    // Instinct 3 Solar : un seul modele, pas de table a charger (memoire)
+    (:mono)
+    function resolveModel() {
+        Application.Properties.setValue("model", "instinct3solar45mm");
     }
 
     // Spot effectif : menu montre ou liste « Spot » du telephone (spotId, 0 = automatique), ou champ

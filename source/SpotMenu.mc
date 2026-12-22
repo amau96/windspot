@@ -31,11 +31,18 @@ function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
     if (recent instanceof Array && recent.size() > 0) {
         entries.add([tr("Récents", "Recent"), recentNames(recent), ENTRY_RECENT, recent]);
     }
+    addPlaces(entries);
+    var cur = Application.Properties.getValue("curName");
+    return spotMenu(tr("Spot : ", "Spot: ") + (cur == null || cur.toString().equals("") ? tr("à choisir", "none") : cur.toString()), entries, 1);
+}
+
+// « Automatique », « Pres de moi » et les departements
+(:nomono)
+function addPlaces(entries as Array) as Void {
     var here = lastPosition();
     if (here != null) {
         // seul moyen d'y revenir sur les montres sans liste des spots dans les reglages du telephone
-        var auto = Application.Properties.getValue("spotId") == 0;
-        entries.add([tr("Automatique", "Automatic"), auto ? tr("Activé", "On") : tr("Le plus proche", "Nearest spot"), ENTRY_AUTO, null]);
+        entries.add(autoEntry());
         entries.add([tr("Près de moi", "Near me"), tr("10 spots les plus proches", "10 nearest spots"), ENTRY_NEAR, here]);
     }
     var index = WatchUi.loadResource(Rez.JsonData.SpotIndex) as Array;
@@ -43,8 +50,18 @@ function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
         var f = index[i] as Array;
         entries.add([facadeName(f[0] as String), (f[1] as Array).size().toString() + tr(" zones", " areas"), ENTRY_FACADE, f[1]]);
     }
-    var cur = Application.Properties.getValue("curName");
-    return spotMenu(tr("Spot : ", "Spot: ") + (cur == null || cur.toString().equals("") ? tr("à choisir", "none") : cur.toString()), entries, 1);
+}
+
+// Instinct 3 Solar : « Pres de moi » et les departements depassent la memoire (64 Ko) ; restent
+// « Recents » et « Automatique », et le numero du spot sur le telephone
+(:mono)
+function addPlaces(entries as Array) as Void {
+    entries.add(autoEntry());
+}
+
+function autoEntry() as Array {
+    var auto = Application.Properties.getValue("spotId") == 0;
+    return [tr("Automatique", "Automatic"), auto ? tr("Activé", "On") : tr("Le plus proche", "Nearest spot"), ENTRY_AUTO, null];
 }
 
 function facadeName(name as String) as String {
@@ -224,9 +241,19 @@ function chooseAuto() as Void {
     Application.Storage.setValue("seenId", -1);     // force resolveSpot a relire spotId
     var f = new WingFg();
     f.resolveSpot();
-    f.autoSpot();
+    searchNow(f);
     f.registerRefresh();
     WatchUi.requestUpdate();
+}
+
+(:nomono)
+function searchNow(f as WingFg) as Void {
+    f.autoSpot();
+}
+
+// menu encore ouvert, la recherche n'a pas la place : elle part au retour sur le cadran (onShow)
+(:mono)
+function searchNow(f as WingFg) as Void {
 }
 
 class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {

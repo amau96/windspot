@@ -4,5 +4,5 @@
     <string id="SpotAuto">Automatique (le plus proche)</string>
     <string id="StatsTitle">Statistiques anonymes</string>
     <string id="SpotNumTitle">Numéro du spot</string>
-    <string id="SpotNumPrompt">Spot absent de la liste : son numéro est sur le site Windspot (0 = liste)</string>
+    <string id="SpotNumPrompt">Numéro du spot, à trouver sur amau96.github.io/windspot/spots</string>
 </resources>

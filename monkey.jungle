@@ -111,7 +111,8 @@ fr970.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 instinct3amoled45mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 instinct3amoled50mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 instinct3solar45mm.excludeAnnotations = nocfg;nomono;nospotmenu;himem
-instinct3solar45mm.resourcePath = resources;props/default;settings/phone;resources-mono
+# Instinct 3 Solar : 64 Ko pour le cadran, pas de liste des spots dans les reglages du telephone (Out Of Memory)
+instinct3solar45mm.resourcePath = resources;props/default;settings/basic;resources-mono
 instinctcrossoveramoled.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 marq2.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 marq2aviator.excludeAnnotations = nocfg;mono;nospotmenu;lomem
