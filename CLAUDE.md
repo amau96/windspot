@@ -3,7 +3,7 @@
 Cadran Garmin Connect IQ (Monkey C) qui affiche le vent d'un spot. SDK 9.3.0. Dépôt public :
 aucune clé, aucune donnée personnelle dans les fichiers ni les commits.
 
-Détails du fonctionnement : `README.md` (les nombres de spots et de montres y sont en retard).
+Détails du fonctionnement : `README.md`.
 
 ## Où est quoi
 
@@ -40,6 +40,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 ## Vérifier
 
 - Compiler les montres touchées : `tools/check.sh instinct3solar45mm fr970`
+- Lancer les tests après tout changement du choix du spot, des listes ou du menu : `tools/test.sh`
+  (`source/Tests.mc` ; ils ne couvrent ni le dessin, ni le réseau, ni `autoSpot`).
 - Toutes les montres (avant une publication, pas pour un essai) : `tools/check.sh`
 - Essayer au simulateur la montre concernée, sur tout le parcours : démarrage sans données, avec position,
   avec prévisions, menu. Une compilation réussie ne prouve pas que ça marche.

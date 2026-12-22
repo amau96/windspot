@@ -6,17 +6,17 @@
 
 - Vent de la journée heure par heure sur l'anneau, vent actuel avec sa direction, maximum du jour et courbe sur 5 jours.
 - Vent moyen à 10 m, en nœuds : modèles AROME HD, ARPEGE et ICON combinés, via Open-Meteo.
-- 441 spots en France : le plus proche est choisi automatiquement et te suit en voyage.
+- 3 354 spots, dont 484 en France : le plus proche est choisi automatiquement et te suit en voyage.
 - Gratuit, 118 modèles compatibles : fēnix, Forerunner, Venu, vívoactive, epix, Instinct 3, Enduro, MARQ…
 
 **[Installer depuis le Connect IQ Store](https://apps.garmin.com/fr-FR/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Site](https://amau96.github.io/windspot/) · [Confidentialité](https://amau96.github.io/windspot/privacy)
 
 ## In English
 
-**Windspot is a free wind forecast watch face for Garmin watches**, made for kitesurfing, wing foiling and windsurfing in France.
+**Windspot is a free wind forecast watch face for Garmin watches**, made for kitesurfing, wing foiling and windsurfing.
 It shows today's wind hour by hour on a 24-hour ring, the current wind with its direction, the day's maximum and a 5-day chart,
-in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 441 spots in France (the nearest one is picked
-automatically) and 118 watch models. The text on the watch is in French.
+in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 3,354 spots, 484 of them in France (the nearest
+one is picked automatically), and 118 watch models. The text on the watch is in English, or French on watches set to French.
 
 **[Get it on the Connect IQ Store](https://apps.garmin.com/en-US/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Website](https://amau96.github.io/windspot/en/)
 
@@ -48,12 +48,17 @@ et la fonction `band()`.
 
 ## Montres compatibles
 
-118 modèles (liste dans `data/devices.txt`) : écran rond, au moins 64 couleurs (sauf Instinct 3 Solar, noir et blanc), API Connect IQ 3.1 ou plus.
-L'aspect s'adapte tout seul : polices vectorielles et couleurs atténuées sur les écrans AMOLED récents (look 970),
-polices système et palette 64 couleurs sur les écrans MIP (look fenix 6).
-Les montres en API 3.x sont limitées à 254 textes (47) : pas de liste complète dans les réglages du téléphone.
-33 utilisent le menu sur la montre (`settings/basic`) ; 14 anciens modèles n'ont pas ce menu et reçoivent
-une liste réduite et un champ « Numéro du spot » (`settings/lite`, numéros dans `docs/spots.md`).
+118 modèles (liste dans `manifest-public.xml`) : écran rond, au moins 64 couleurs (sauf Instinct 3 Solar, noir et blanc),
+API Connect IQ 3.1 ou plus. L'aspect s'adapte tout seul : polices vectorielles et couleurs atténuées sur les écrans AMOLED
+récents (look 970), polices système et palette 64 couleurs sur les écrans MIP (look fenix 6).
+
+Réglages du téléphone, selon la montre (voir `public.jungle`) :
+- `settings/phone` : liste des spots français et champ « Numéro du spot » ;
+- `settings/basic` : « Numéro du spot » seul, pour les montres limitées à 254 textes et l'Instinct 3 Solar (mémoire) ;
+  le choix se fait aussi au menu de la montre ;
+- `settings/lite` : 14 anciens modèles sans menu sur la montre, avec une liste réduite et le numéro (`docs/spots.md`).
+
+L'Instinct 3 Solar n'a que 64 Ko pour le cadran : son menu propose seulement « Récents » et « Automatique ».
 
 ## Valeurs par défaut par montre
 
@@ -62,9 +67,13 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 
 ## Choix du spot
 
-482 spots (France), numérotés de 1 à 483 (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans `data/spots_tree.json`, générés par `python3 data/build_tree.py`
-à partir de `data/spots_clean.csv` (nettoyé par `data/clean_spots.py`) et `data/spots_extra.csv`.
-Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settings/` : ne pas les modifier à la main.
+484 spots en France, numérotés (les spots de `REMOVED`, dans `build_tree.py`, gardent leur numéro) dans
+`data/spots_tree.json`, générés par `python3 data/build_tree.py` à partir de `data/spots_clean.csv` (nettoyé par
+`data/clean_spots.py`) et `data/spots_extra.csv`. Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc`
+et `settings/` : ne pas les modifier à la main.
+
+Les 2 870 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
+cases que la montre télécharge quand aucun spot français n'est à moins de 150 km.
 
 - Automatique (défaut) : le spot le plus proche de la dernière position connue (GPS ou météo Garmin),
   à moins de 150 km. Il suit la montre : revérifié une fois par heure au plus, il change si le plus proche est
@@ -81,36 +90,18 @@ Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc` et `settin
 `docs/` est publié par GitHub Pages sur https://amau96.github.io/windspot/. L'accueil (français et anglais) et le sitemap
 sont générés par `python3 data/build_site.py` (nombres de spots et de montres compris) : ne pas les modifier à la main.
 
-## Réglages (app Garmin Connect, sans recompiler)
+## Réglages (app Connect IQ du téléphone)
 
-- Nom du spot (affiché sous la courbe, défaut : Mazerolles)
-- Latitude et longitude du spot (défaut : plaine de Mazerolles, 47.46 / -1.46, approximatif)
-- Rafraîchissement : 15, 30, 60 minutes ou 2 heures (défaut : 1 heure)
-- Mode matin jusqu'à l'heure (24 = toujours en mode matin)
-- Mode test : fausses données de vent, sans réseau
+- Spot (liste, selon la montre) ou « Numéro du spot »
+- Statistiques anonymes (activées par défaut)
 
 ## Compiler et tester
 
-1. VS Code, extension Monkey C, SDK Connect IQ et fichiers du Forerunner 970 installés.
-2. Cmd+Maj+P, "Monkey C: Generate a Developer Key" (une seule fois).
-3. Ouvrir le dossier `wing-face` dans VS Code.
-4. Activer le mode test : dans `props/default/properties.xml`, mettre `testMode` à `true`
-   pour voir le rendu sans réseau (ou le changer dans les réglages du simulateur).
-5. F5 (Run Without Debugging), cible Forerunner 970.
-6. Simulateur, menu Simulation, "Background Events" / "Trigger Background Time Event" pour déclencher
-   l'appel API à la main (libellé variable selon la version).
-7. Version finale : Cmd+Maj+P, "Monkey C: Build for Device", puis copier le `.prg` dans `GARMIN/Apps`.
+SDK Connect IQ 9.3.0, clé développeur dans `~/Applications/developer_key`.
 
-## Points à vérifier au premier lancement
+- `tools/check.sh [montre...]` : compile en parallèle, sans publier (sans argument : toutes les montres).
+- `tools/test.sh [montre...]` : tests de `source/Tests.mc` au simulateur.
+- Pour voir le cadran : compiler une montre puis `monkeydo`, ou F5 dans VS Code (extension Monkey C). Les prévisions
+  arrivent après un événement d'arrière-plan (Simulation > Background Events).
 
-- `manifest.xml` : l'identifiant du produit est `fr970`. Si la compilation signale un produit inconnu,
-  prendre l'identifiant exact dans le SDK Manager ou la liste proposée par l'extension.
-- `minApiLevel` est à 5.0.0. Si le SDK refuse, le monter selon ton niveau d'API.
-- Permission `Background` : si elle est refusée à la compilation, la retirer du manifest.
-- Icône de lancement : 80 x 80 px, le compilateur peut demander une autre taille pour le 970 (simple avertissement).
-- Positions et polices du cadran : réglées sans simulateur, à ajuster après le premier rendu.
-- Clés JSON d'Open-Meteo (`wind_speed_10m_<modèle>`) : à contrôler avec cette URL dans le navigateur :
-  https://api.open-meteo.com/v1/forecast?latitude=47.46&longitude=-1.46&hourly=wind_speed_10m&models=meteofrance_arome_france_hd,meteofrance_arpege_europe,icon_seamless,gfs_seamless&wind_speed_unit=kn&forecast_days=6&past_days=1&timeformat=unixtime&timezone=GMT
-- Mémoire du service d'arrière-plan : la réponse (4 modèles, 144 heures) est volumineuse. Si le service plante
-  sur la montre, réduire `forecast_days`, retirer `past_days` ou réduire le nombre de modèles dans `source/WingService.mc`.
-- Les premières données arrivent après le premier événement d'arrière-plan (au plus l'intervalle choisi).
+Règles de travail sur le code : `CLAUDE.md`.
