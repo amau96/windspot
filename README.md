@@ -73,7 +73,8 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 et `settings/` : ne pas les modifier à la main.
 
 Les 2 890 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
-cases que la montre télécharge quand aucun spot français n'est à moins de 150 km.
+cases que la montre télécharge quand aucun spot français n'est à moins de 150 km, ou quand le plus proche
+est à plus de 40 km (près d'une frontière) : elle garde alors le plus proche des deux (`askNear`).
 
 - Automatique (défaut) : le spot le plus proche de la dernière position connue (GPS ou météo Garmin),
   à moins de 150 km. Il suit la montre : revérifié une fois par heure au plus, il change si le plus proche est

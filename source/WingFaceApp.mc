@@ -72,6 +72,8 @@ class WingFg {
                 Application.Properties.setValue("tileReq", "");
                 Application.Storage.setValue("spotAt", Time.now().value());
                 if (data.hasKey("spot")) { onFound(data, req); } else { noteTile("case vide"); }
+                // endroit deja demande au site (askNear)
+                if (req.find(",") != null) { Application.Storage.setValue("nearAt", Application.Storage.getValue("farPos")); }
                 if (data.hasKey("tile") || !(data.hasKey("v") || data.hasKey("s") || data.hasKey("err") || data.hasKey("same"))) {
                     // sans meteo ; la suite note les statistiques envoyees pendant ce reveil
                     registerRefresh();
@@ -205,8 +207,16 @@ class WingFg {
             setSpotSource("choisi");
         } else {
             if (bgProp("spotId", 0) != 0) { return; }
-            if (here && distanceKm([lat, lon], sp[2].toFloat(), sp[3].toFloat()) <= MOVE_KM) { return; }
-            setSpotSource(here ? "suivi" : "auto");
+            var french = here && cur <= 1000;
+            var p = Application.Storage.getValue("farPos");
+            // jamais un spot plus loin de la montre que celui en cours
+            if (here && p instanceof Array
+                    && distanceKm(p as Array, sp[2].toFloat(), sp[3].toFloat()) >= distanceKm(p as Array, lat, lon)) { return; }
+            // entre deux spots du site, pas de changement pour quelques kilometres
+            if (here && !french && distanceKm([lat, lon], sp[2].toFloat(), sp[3].toFloat()) <= MOVE_KM) { return; }
+            // spot francais remplace au premier choix : toujours « auto »
+            var first = !here || (french && bgProp("spotSrc", "").toString().find("auto") == 0);
+            setSpotSource(first ? "auto" : "suivi");
             Application.Storage.setValue("autoAt", Time.now().value());
         }
         setCurrentSpot(sp[0], sp[1], sp[2], sp[3]);
@@ -398,7 +408,18 @@ class WingFg {
         return lastPosition();
     }
 
-    // Renvoie true si le spot a change. Hors de l'affichage : la recherche parcourt les 300 spots.
+    // Spot francais a plus de FAR_KM : de l'autre cote d'une frontiere il y en a peut-etre un plus pres
+    // (Toscane : Barcaggio a 120 km, Viareggio a 15 km). La montre demande au site les spots autour
+    // d'elle, une fois par endroit (NEW_KM) ; onFound garde le plus proche. Renvoie true si elle demande.
+    function askNear(here as Array, km) as Boolean {
+        if (km <= FAR_KM) { return false; }
+        var p = Application.Storage.getValue("nearAt");
+        if (p instanceof Array && distanceKm(here, (p[0] as Float), (p[1] as Float)) <= NEW_KM) { return false; }
+        setTileReq(here[0].format("%.3f") + "," + here[1].format("%.3f"));
+        return true;
+    }
+
+    // Renvoie true si le spot a change, ou si une demande au site est posee. Hors de l'affichage : la recherche parcourt les 300 spots.
     function autoSpot() as Boolean {
         var legacy = Application.Storage.getValue("legacy") == true;
         var id = Application.Properties.getValue("curId");
@@ -464,10 +485,13 @@ class WingFg {
             }
             return false;
         }
-        if (lat != null && lon != null && distanceKm([lat, lon],
-                (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat()) <= MOVE_KM) {
+        // le spot en cours reste s'il est plus pres que le francais trouve (spot etranger pres d'une
+        // frontiere), ou si les deux sont voisins
+        var cur = (lat != null && lon != null) ? distanceKm(here, lat, lon) : null;
+        if (cur != null && (cur <= km || distanceKm([lat, lon],
+                (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat()) <= MOVE_KM)) {
             Application.Storage.setValue("farAt", now);
-            return false;
+            return askNear(here, cur < km ? cur : km);
         }
         if (legacy) {
             Application.Properties.setValue("spotId", 0);
@@ -482,6 +506,7 @@ class WingFg {
                 : ""));
         Application.Storage.setValue("farAt", now);
         Application.Storage.setValue("autoAt", now);
+        askNear(here, km);    // apres setCurrentSpot, qui efface la demande
         return true;
     }
 

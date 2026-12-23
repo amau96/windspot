@@ -143,6 +143,36 @@ function testAutoHorsDeFrance(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// pres d'une frontiere : le spot etranger plus proche remplace le spot francais, et reste
+(:test)
+function testFrontiere(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [43.8d, 10.4d];                                             // Toscane
+    Test.assert(f.autoSpot());
+    var french = Application.Properties.getValue("curId") as Number;
+    Test.assert(french > 0 && french <= 1000);                           // Barcaggio, en attendant
+    Test.assert((Application.Properties.getValue("tileReq") as String).find("43.800,") == 0);
+    f.onBackgroundData({ "spot" => [3001, "Viareggio", 43.865d, 10.235d, "p"] });
+    Test.assertEqual(Application.Properties.getValue("curId"), 3001);
+    Test.assertEqual(Application.Properties.getValue("spotSrc"), "auto");
+    // a plus de MOVE_KM / 2 du spot : pas de retour au spot francais, et une nouvelle demande
+    Application.Storage.deleteValue("farAt");
+    f.here = [43.8d, 10.9d];
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 3001);
+    f.onBackgroundData({ "spot" => [3002, "Plus loin", 44.5d, 9.0d, "p"] });
+    Test.assertEqual(Application.Properties.getValue("curId"), 3001);
+    Application.Storage.deleteValue("farAt");
+    Test.assert(!f.autoSpot());                                          // endroit deja demande
+    f.here = [48.78d, 2.45d];                                            // retour en region parisienne
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    Test.assert((Application.Properties.getValue("tileReq") as String).equals(""));
+    FakeFg.reset();
+    return true;
+}
+
 // ---------- donnees meteo (sans reseau) ----------
 
 // reponse d'Open-Meteo -> texte du service -> previsions rangees par le cadran

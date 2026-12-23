@@ -57,6 +57,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
   Le premier réveil d'arrière-plan d'un programme jamais lancé (nouveau nom de `.prg`) part tout seul ; les suivants
   se déclenchent à la main (Simulation > Background Events).
 - Dire ce qui n'a pas été testé.
+- Simulateur : lire les `println` avec `script -q journal.log monkeydo ...` (une simple redirection les perd quand
+  monkeydo est coupé).
 
 - Dans `source/Tests.mc`, toute fonction `(:test)` hors classe est lancée comme un test : une aide va en
   `static` dans une classe `(:test)`.
