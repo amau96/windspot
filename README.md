@@ -72,7 +72,7 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 `data/clean_spots.py`) et `data/spots_extra.csv`. Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc`
 et `settings/` : ne pas les modifier à la main.
 
-Les 2 890 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
+Les 2 893 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
 cases que la montre télécharge quand aucun spot français n'est à moins de 150 km, ou quand le plus proche
 est à plus de 40 km (près d'une frontière) : elle garde alors le plus proche des deux (`askNear`).
 Choisir un spot hors de France par son numéro ne marche pas sur les montres dont le service n'a que 32 Ko
