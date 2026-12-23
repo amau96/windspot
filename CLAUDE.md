@@ -50,7 +50,7 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 
 ## Service d'arrière-plan : pièges déjà rencontrés
 
-Aucun ne se voit au simulateur ; tous ont été trouvés sur des montres.
+Ils ne se voient pas au simulateur.
 
 - Avant Connect IQ 3.2 (fenix 5, vivoactive 3...), le service ne voit pas `Storage` à jour : un état qu'il doit
   relire passe par `saveState` (Storage et propriétés).
@@ -59,6 +59,8 @@ Aucun ne se voit au simulateur ; tous ont été trouvés sur des montres.
 - Le cadran peut ne pas recevoir un résultat : le service le relit (`Background.getBackgroundData`).
 - Google Analytics répond sans contenu : les codes -400 à -403 et -1002 valent « envoyé », sinon envois en boucle.
   `first_open` et `app_update` sont des noms d'événements réservés.
+- Demander le `responseType` que le serveur annonce (cases du site : JSON). En texte (1.0.38 à 1.0.41), les petites
+  montres ne recevaient sans doute rien : cause probable, à confirmer sur montre.
 - Une erreur dans les statistiques ne doit jamais bloquer la météo : météo d'abord.
 - Une requête se lance dans `begin()`, jamais dans `onTemporalEvent` : c'est lui qui rend un résultat en attente et
   arrête les réveils quand le cadran ne tourne plus.
@@ -96,7 +98,14 @@ Aucun ne se voit au simulateur ; tous ont été trouvés sur des montres.
   montres la refusent (-400). Vérifier l'en-tête du serveur avec `curl -I`.
 - Simulateur : fenêtre vide ou journal vide = il est bloqué ; le fermer et le relancer avant de conclure.
 - Simulateur : lire les `println` avec `script -q journal.log monkeydo ...` (une simple redirection les perd quand
-  monkeydo est coupé).
+  monkeydo est coupé). Sans terminal (Claude en arrière-plan), ce journal reste vide : lancer `monkeydo` depuis
+  Python avec `pty.fork`.
+- Simulateur : la montre garde spot et `Storage` d'un essai à l'autre, même avec un nouvel identifiant d'app : la
+  copie d'essai les efface au démarrage. Position forcée : remplacer `lastPosition()` dans `WingFg.position`.
+- Mémoire du service en 1.0.42 (fenix6xpro, `println` dans `WingLite.mc`) : 7 392 octets libres au réveil, 6 008 à la
+  réception d'une case de 12 spots.
+- Fuseaux à la demi-heure (Inde, Adélaïde) : les prévisions commencent à 0 h 30, ne pas les comparer à minuit ni à
+  la minute de la montre.
 - Dire ce qui n'a pas été testé.
 
 - Dans `source/Tests.mc`, toute fonction `(:test)` hors classe est lancée comme un test : une aide va en
