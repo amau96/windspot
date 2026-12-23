@@ -43,7 +43,9 @@ function addPlaces(entries as Array) as Void {
     if (here != null) {
         // seul moyen d'y revenir sur les montres sans liste des spots dans les reglages du telephone
         entries.add(autoEntry());
-        entries.add([tr("Près de moi", "Near me"), tr("10 spots les plus proches", "10 nearest spots"), ENTRY_NEAR, here]);
+        if (boxKm(here) <= AUTO_KM || worldNear(here) != null) {
+            entries.add([tr("Près de moi", "Near me"), tr("10 spots les plus proches", "10 nearest spots"), ENTRY_NEAR, here]);
+        }
     }
     var index = WatchUi.loadResource(Rez.JsonData.SpotIndex) as Array;
     for (var i = 0; i < index.size(); i++) {
@@ -76,7 +78,8 @@ function facadeName(name as String) as String {
 function recentNames(recent as Array) as String {
     var s = "";
     for (var i = 0; i < recent.size(); i++) {
-        s += (i > 0 ? ", " : "") + ((recent[i] as Array)[0] as String);
+        var name = (recent[i] as Array)[0] as String;
+        s += (i > 0 ? ", " : "") + (name.length() > 22 ? spotLabels(name)[0] as String : name);
     }
     return s;
 }
@@ -129,14 +132,25 @@ function distanceKm(a as Array, lat as Float, lon as Float) as Float {
     return (Math.sqrt(x * x + y * y) * 6371.0).toFloat();
 }
 
-// Les NEAR_COUNT spots les plus proches : un departement charge a la fois (memoire)
+// Spots du site gardes par onFound, s'il y en a un a moins de AUTO_KM (sinon ils datent d'un autre endroit)
+function worldNear(here as Array) as Array? {
+    var world = Application.Storage.getValue("near");
+    if (!(world instanceof Array)) { return null; }
+    for (var i = 0; i < world.size(); i++) {
+        var w = world[i] as Array;
+        if (distanceKm(here, (w[2] as Number or Float).toFloat(), (w[3] as Number or Float).toFloat()) <= AUTO_KM) { return world; }
+    }
+    return null;
+}
+
+// Les NEAR_COUNT spots les plus proches : un departement charge a la fois (memoire), rien loin de France
 function nearEntries(here as Array) as Array {
     var best = [[]];   // best[0] : liste [distance, spot] triee par distance
-    for (var n = 0; n < SPOT_GROUP_COUNT; n++) {
+    for (var n = 0; n < SPOT_GROUP_COUNT && boxKm(here) <= AUTO_KM; n++) {
         collectNear(WatchUi.loadResource(spotGroupResource(n)) as Array, here, best);
     }
-    var world = Application.Storage.getValue("near");
-    if (world instanceof Array) {
+    var world = worldNear(here);
+    if (world != null) {
         var items = [];
         for (var i = 0; i < world.size(); i++) {
             var w = world[i] as Array;
@@ -194,10 +208,6 @@ function collectNear(items as Array, here as Array, best as Array) as Void {
 
 // Enregistre le spot choisi (numero), efface les donnees de l'ancien spot et relance une prevision
 function chooseSpot(sp as Array) as Void {
-    var name = sp[0] as String;
-    if (name.length() > 22) {
-        name = spotLabels(name)[0] as String;
-    }
     var id = sp[3] as Number;
     Application.Properties.setValue("spotId", id);
     Application.Storage.setValue("seenId", id);
@@ -205,11 +215,11 @@ function chooseSpot(sp as Array) as Void {
     Application.Storage.deleteValue("legacy");
     Application.Storage.deleteValue("autoAt");
     setSpotSource("choisi");
-    // nom complet pour le cadran (fitName le raccourcit selon la place) ; nom court pour les recents
+    // nom complet, aussi dans les recents : il redevient le nom du spot quand on l'y reprend
     setCurrentSpot(id, sp[0], (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat());
 
     var recent = Application.Storage.getValue("recent");
-    var list = [[name, sp[1], sp[2], id]];
+    var list = [[sp[0], sp[1], sp[2], id]];
     if (sp.size() > 4) {
         (list[0] as Array).add(sp[4]);
         Application.Properties.setValue("curModel", sp[4]);
@@ -296,7 +306,8 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
             sub = [];
             var r = e[3] as Array;
             for (var i = 0; i < r.size(); i++) {
-                sub.add([(r[i] as Array)[0], null, ENTRY_SPOT, r[i]]);
+                var l = spotLabels((r[i] as Array)[0] as String);
+                sub.add([l[0], l[1], ENTRY_SPOT, r[i]]);
             }
         } else if (kind == ENTRY_DATA) {
             openDataMenu();

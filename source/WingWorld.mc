@@ -1,8 +1,6 @@
-import Toybox.Background;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.System;
 
 // Spots hors de France : ils sont sur le site (tools/spots_monde.py). Exclu des montres ou le
 // service n'a que 32 Ko (avec ce code, la meteo francaise n'y tient plus en memoire, -403) : elles
@@ -20,16 +18,13 @@ class WingWorldService extends WingService {
     }
 
     // tileReq, pose par le cadran : « lat,lon » pour les spots de la case, « #1149 » pour un numero
-    function onTemporalEvent() {
+    function begin() as Void {
         var req = bgProp("tileReq", "");
         if (req.equals("")) {
             mdl = bgProp("curModel", "");
-            WingService.onTemporalEvent();
+            WingService.begin();
             return;
         }
-        startAt = System.getTimer();
-        var q = Background.getBackgroundData();
-        if (q instanceof Dictionary) { queued = q; }
         var path;
         var i = req.find(",");
         if (i == null) {

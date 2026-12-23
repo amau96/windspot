@@ -52,17 +52,17 @@ function testMenuReduit(logger as Test.Logger) as Boolean {
     return true;
 }
 
-// Montres 32 Ko : la case du site arrive en texte, le cadran garde le spot le plus proche
+// Montres 32 Ko : la case du site arrive entiere, le cadran garde le spot le plus proche
 (:test, :lomem)
 function testCaseDuSite(logger as Test.Logger) as Boolean {
-    var tile = "{\"s\":[[3041,\"Balerma\",36.699,-2.842,\"p\"],[3042,\"Almerimar\",36.700,-2.790,\"p\"]]}";
+    var tile = [[3041, "Balerma", 36.699, -2.842, "p"], [3042, "Almerimar", 36.700, -2.790, "p"]];
     var f = new WingFg();
     Application.Properties.setValue("tileReq", "36.701,-2.791");
-    var data = f.tileToSpot({ "txt" => tile });
+    var data = f.tileToSpot({ "cells" => tile });
     Test.assertEqual((data["spot"] as Array)[0], 3042);
     // a plus de 150 km : aucun spot
     Application.Properties.setValue("tileReq", "45.000,2.000");
-    data = f.tileToSpot({ "txt" => tile });
+    data = f.tileToSpot({ "cells" => tile });
     Test.assert(!data.hasKey("spot"));
     Application.Properties.setValue("tileReq", "");
     return true;
@@ -173,7 +173,143 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// spot etranger pris depuis plus d'une semaine : la montre le suit toujours (32 Ko : sans relecture)
+(:test)
+function testVieuxSpotEtranger(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    setCurrentSpot(3001, "Viareggio", 43.865d, 10.235d);
+    Application.Storage.setValue("spotAt", Time.now().value() - 700000);
+    var f = new FakeFg();
+    f.here = [48.78d, 2.45d];
+    Test.assert(f.autoSpot());
+    if (spotByNumber()) {    // la relecture part d'abord ; sa reponse rend la main a la recherche
+        Test.assertEqual(Application.Properties.getValue("tileReq"), "#3001");
+        f.onBackgroundData({ "spot" => [3001, "Viareggio", 43.865d, 10.235d, "p"] });
+        Application.Storage.deleteValue("farAt");
+        Test.assert(f.autoSpot());
+    }
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    FakeFg.reset();
+    return true;
+}
+
+// numero hors de France saisi sur le telephone : sur 32 Ko, le spot en cours reste
+(:test)
+function testNumeroHorsDeFrance(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [48.78d, 2.45d];
+    f.resolveSpot();
+    f.autoSpot();
+    Application.Properties.setValue("spotNum", 3001);
+    f.resolveSpot();
+    if (spotByNumber()) {
+        Test.assertEqual(Application.Properties.getValue("tileReq"), "#3001");
+    } else {
+        Test.assertEqual(Application.Properties.getValue("curId"), 296);
+        Test.assertEqual(Application.Properties.getValue("spotId"), 0);
+        // montre deja bloquee par une ancienne saisie : retour a l'automatique
+        Application.Properties.setValue("spotId", 3001);
+        setCurrentSpot(0, "", "", "");
+        f.resolveSpot();
+        Test.assertEqual(Application.Properties.getValue("spotId"), 0);
+        Application.Storage.deleteValue("farAt");
+        Test.assert(f.autoSpot());
+        Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    }
+    Application.Properties.setValue("spotNum", 0);
+    FakeFg.reset();
+    return true;
+}
+
+// numero d'un spot retire : retour a l'automatique, et le spot suit toujours la montre
+(:test)
+function testNumeroRetire(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [48.78d, 2.45d];
+    Application.Properties.setValue("spotNum", 75);
+    f.resolveSpot();
+    Test.assertEqual(Application.Properties.getValue("spotId"), 0);
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    f.resolveSpot();    // prochain lancement : rien ne bouge
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    // montre deja bloquee par une version <= 1.0.41
+    Application.Properties.setValue("spotId", 75);
+    Application.Storage.setValue("seenId", 75);
+    f.resolveSpot();
+    Test.assertEqual(Application.Properties.getValue("spotId"), 0);
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    f.here = [43.07d, 6.12d];
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 282);
+    Application.Properties.setValue("spotNum", 0);
+    FakeFg.reset();
+    return true;
+}
+
+// numero inconnu du site, montre a l'etranger : elle prend le spot le plus proche
+(:test, :himem)
+function testNumeroInconnuDuSite(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [10.9d, 107.6d];
+    Application.Properties.setValue("spotNum", 9999);
+    f.resolveSpot();
+    Test.assertEqual(Application.Properties.getValue("tileReq"), "#9999");
+    f.resolveSpot();    // en attente de la reponse : la demande reste
+    Test.assertEqual(Application.Properties.getValue("tileReq"), "#9999");
+    f.onBackgroundData({ "tile" => [] });
+    Test.assertEqual(Application.Properties.getValue("spotId"), 0);
+    Test.assert(f.autoSpot());
+    f.onBackgroundData({ "spot" => [2001, "Mui Ne", 10.95d, 107.7d, "g"] });
+    Test.assertEqual(Application.Properties.getValue("curId"), 2001);
+    Application.Properties.setValue("spotNum", 0);
+    FakeFg.reset();
+    return true;
+}
+
+// un spot repris dans « Recents » garde son nom complet
+(:test, :nomono)
+function testRecentsNomComplet(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    chooseSpot(["Audierne - La grande plage", 48.0, -4.5, 60]);
+    var recent = Application.Storage.getValue("recent") as Array;
+    Test.assert(recentNames(recent).equals("Audierne"));
+    chooseSpot(recent[0] as Array);
+    Test.assert(bgProp("curName", "").equals("Audierne - La grande plage"));
+    FakeFg.reset();
+    return true;
+}
+
+// « Pres de moi » : rien de France au bout du monde, ni les spots du site d'un ancien voyage
+(:test, :nomono)
+function testPresDeMoi(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var here = [10.9d, 107.6d];
+    Application.Storage.setValue("near", [[1213, "Cabo de Palos", 37.632, -0.692, ""]]);
+    Test.assertEqual(nearEntries(here).size(), 0);
+    Application.Storage.setValue("near", [[2001, "Mui Ne", 10.95, 107.7, "g"]]);
+    Test.assertEqual(nearEntries(here).size(), 1);
+    Test.assertEqual(nearEntries([48.78d, 2.45d]).size(), 10);
+    FakeFg.reset();
+    return true;
+}
+
 // ---------- donnees meteo (sans reseau) ----------
+
+// fuseau a la demi-heure : des previsions qui commencent a 0 h 30 sont bien celles du jour
+(:test)
+function testDemiHeure(logger as Test.Logger) as Boolean {
+    var now = Time.now().value();
+    var f = new WingFg();
+    var d = { "f" => now, "t0" => Time.today().value() + 1800 };
+    Test.assert(!f.needsFetch(d, 3600));
+    d["t0"] = Time.today().value() + 7200;
+    Test.assert(f.needsFetch(d, 3600));
+    return true;
+}
 
 // reponse d'Open-Meteo -> texte du service -> previsions rangees par le cadran
 (:test)

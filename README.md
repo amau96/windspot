@@ -75,6 +75,9 @@ et `settings/` : ne pas les modifier à la main.
 Les 2 890 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
 cases que la montre télécharge quand aucun spot français n'est à moins de 150 km, ou quand le plus proche
 est à plus de 40 km (près d'une frontière) : elle garde alors le plus proche des deux (`askNear`).
+Choisir un spot hors de France par son numéro ne marche pas sur les montres dont le service n'a que 32 Ko
+(fenix 5 et 6, vivoactive 3...) : la saisie est ignorée, le spot en cours reste (`spotByNumber`).
+Un numéro qui ne correspond à aucun spot remet le choix automatique (`releaseSpot`).
 
 - Automatique (défaut) : le spot le plus proche de la dernière position connue (GPS ou météo Garmin),
   à moins de 150 km. Il suit la montre : revérifié une fois par heure au plus, il change si le plus proche est

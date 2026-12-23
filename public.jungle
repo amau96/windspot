@@ -60,6 +60,8 @@ base.excludeAnnotations = cfg;mono;nospotmenu;lomem
 approachs50.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 approachs7042mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 approachs7047mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
+approachs7243mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
+approachs7247mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 d2airx10.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 d2mach1.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 d2mach2.excludeAnnotations = nocfg;mono;nospotmenu;lomem
@@ -68,6 +70,7 @@ descentg2.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 descentmk343mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 descentmk351mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 enduro3.excludeAnnotations = nocfg;mono;nospotmenu;lomem
+enduro4.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 epix2.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 epix2pro42mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 epix2pro47mm.excludeAnnotations = nocfg;mono;nospotmenu;lomem
@@ -117,6 +120,7 @@ instinct3solar45mm.resourcePath = resources;props/default;settings/basic;resourc
 instinctcrossoveramoled.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 marq2.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 marq2aviator.excludeAnnotations = nocfg;mono;nospotmenu;lomem
+marq3.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 venu2.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 venu2plus.excludeAnnotations = nocfg;mono;nospotmenu;lomem
 venu2s.excludeAnnotations = nocfg;mono;nospotmenu;lomem
@@ -143,7 +147,7 @@ vivoactive3.excludeAnnotations = cfg;mono;spotmenu;himem
 vivoactive3m.excludeAnnotations = cfg;mono;spotmenu;lomem
 vivoactive3mlte.excludeAnnotations = cfg;mono;spotmenu;lomem
 
-# himem : spots hors de France (WingWorld.mc) ; lomem : montres ou le service n'a que 32 Ko, France seule
+# himem : spots hors de France (WingWorld.mc) ; lomem : montres ou le service n'a que 32 Ko (WingLite.mc)
 descentmk2.excludeAnnotations = cfg;mono;nospotmenu;himem
 descentmk2s.excludeAnnotations = cfg;mono;nospotmenu;himem
 enduro.excludeAnnotations = cfg;mono;nospotmenu;himem

@@ -81,6 +81,11 @@ class WingService extends System.ServiceDelegate {
             finish(queued);
             return;
         }
+        begin();
+    }
+
+    // Requetes du reveil ; WingWorld.mc et WingLite.mc cherchent d'abord les spots du site (tileReq)
+    function begin() as Void {
         if (spotMissing()) {
             finish({});
             return;

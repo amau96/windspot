@@ -40,6 +40,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 
 - Service d'arrière-plan : 32 Ko sur les anciennes montres. Y mettre le moins de code possible, le reste dans le cadran.
 - Instinct 3 Solar : 64 Ko pour le cadran. Pas de grosse liste, pas de grosse table.
+- Nouvelle montre avec complications (API 4.2 et plus) : ajouter sa ligne `nocfg;...` dans les deux jungles, sinon
+  l'éditeur Garmin propose des données que le cadran ignore.
 - Annotations des jungles : `mono`/`nomono` (Instinct 3 Solar), `himem`/`lomem`, `spotmenu`/`nospotmenu`, `cfg`/`nocfg`.
 - Mesurer avant et après (`System.getSystemStats().freeMemory`) toute modification qui charge des données
   ou ajoute du code au service.
@@ -58,6 +60,10 @@ Aucun ne se voit au simulateur ; tous ont été trouvés sur des montres.
 - Google Analytics répond sans contenu : les codes -400 à -403 et -1002 valent « envoyé », sinon envois en boucle.
   `first_open` et `app_update` sont des noms d'événements réservés.
 - Une erreur dans les statistiques ne doit jamais bloquer la météo : météo d'abord.
+- Une requête se lance dans `begin()`, jamais dans `onTemporalEvent` : c'est lui qui rend un résultat en attente et
+  arrête les réveils quand le cadran ne tourne plus.
+- Sur 32 Ko, `setTileReq` ignore une demande par numéro (« #3001 ») : tester `spotByNumber()` avant de compter
+  sur la réponse (1.0.38 à 1.0.41 : le spot étranger ne suivait plus la montre après une semaine).
 
 ## Travailler sur le code
 
@@ -86,6 +92,9 @@ Aucun ne se voit au simulateur ; tous ont été trouvés sur des montres.
 - Simulateur : tuer `monkeydo` ne vide pas la montre simulée ; redémarrer le simulateur pour repartir de zéro.
   Le premier réveil d'arrière-plan d'un programme jamais lancé (nouveau nom de `.prg`) part tout seul ; les suivants
   se déclenchent à la main (Simulation > Background Events).
+- Simulateur : il accepte une réponse dont le `Content-Type` ne correspond pas au `responseType` demandé ; de vraies
+  montres la refusent (-400). Vérifier l'en-tête du serveur avec `curl -I`.
+- Simulateur : fenêtre vide ou journal vide = il est bloqué ; le fermer et le relancer avant de conclure.
 - Simulateur : lire les `println` avec `script -q journal.log monkeydo ...` (une simple redirection les perd quand
   monkeydo est coupé).
 - Dire ce qui n'a pas été testé.

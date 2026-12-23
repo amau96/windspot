@@ -264,7 +264,8 @@ class WingFaceView extends WatchUi.WatchFace {
         }
 
         if (n > 0) {
-            interpolateNow(off, clock.min);
+            // minutes dans l'heure de prevision : pas celles de la montre dans un fuseau a la demi-heure
+            interpolateNow(off, now > t0 ? (now - t0) % 3600 / 60 : 0);
         }
         stale = (vals != null && !testMode && (now - fetchedAt) > staleAfter());
         lost = stale && (now - fetchedAt) > LOST_AFTER;
