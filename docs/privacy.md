@@ -4,7 +4,7 @@ title: Windspot – Confidentialité / Privacy
 
 # Windspot – Confidentialité
 
-*Dernière mise à jour : 16 décembre 2026*
+*Dernière mise à jour : 23 décembre 2026*
 
 Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune donnée personnelle** : ni nom, ni adresse e-mail, ni position précise, ni donnée de santé ou d'activité.
 
@@ -12,7 +12,7 @@ Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune do
 
 Pour proposer le spot le plus proche, le cadran lit la **dernière position connue de la montre** (GPS ou météo Garmin). Elle est comparée à la liste des spots **sur la montre** ; Quand un spot est trouvé, seul ce spot est utilisé, comme décrit ci-dessous : il peut indiquer la région où se trouvait la montre. **Si aucun spot n'est assez près, ou si le spot trouvé est à plus de 40 km**, une position approximative, à environ 10 km près, est jointe aux statistiques anonymes, pour savoir où ajouter des spots. La position précise n'est jamais envoyée. En réglage « Automatique », cette vérification est refaite au plus une fois par heure : le spot change si la montre s'est éloignée. Choisir un spot dans la liste arrête ce suivi.
 
-**Hors de France**, la liste des spots est sur ce site : le cadran y télécharge le fichier des spots de sa zone (une case d'environ 50 km). Le site, hébergé par GitHub Pages, reçoit donc cette zone et l'adresse IP de la connexion, comme pour toute page web.
+**Hors de France**, ou quand le spot français le plus proche est à plus de 40 km, la liste des spots est aussi lue sur ce site : le cadran y télécharge le fichier des spots de sa zone (une case d'environ 50 km). Le site, hébergé par GitHub Pages, reçoit donc cette zone et l'adresse IP de la connexion, comme pour toute page web.
 
 ## Prévisions météo
 
@@ -44,7 +44,7 @@ amau96@gmail.com
 
 # Windspot – Privacy
 
-*Last updated: December 16, 2026*
+*Last updated: December 23, 2026*
 
 Windspot is a Garmin wind forecast watch face. It collects **no personal data**: no name, no email address, no precise location, no health or activity data.
 
@@ -52,7 +52,7 @@ Windspot is a Garmin wind forecast watch face. It collects **no personal data**:
 
 To suggest the nearest spot, the watch face reads the **watch's last known location** (GPS or Garmin weather). It is compared with the list of spots **on the watch**; When a spot is found, only that spot is used, as described below: it may hint at the region where the watch was. **If no spot is close enough, or if the spot found is more than 40 km away**, an approximate location, to within about 10 km, is added to the anonymous statistics, to know where to add spots. The precise location is never sent. With the "Automatique" setting, this check is repeated at most once an hour: the spot changes if the watch has moved far away. Choosing a spot in the list stops this.
 
-**Outside France**, the spot list is hosted on this website: the watch face downloads the spot file for its area (a cell about 50 km wide). The website, hosted by GitHub Pages, therefore receives that area and the connection's IP address, as for any web page.
+**Outside France**, or when the nearest French spot is more than 40 km away, the spot list is also read from this website: the watch face downloads the spot file for its area (a cell about 50 km wide). The website, hosted by GitHub Pages, therefore receives that area and the connection's IP address, as for any web page.
 
 ## Weather forecasts
 

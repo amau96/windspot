@@ -14,11 +14,27 @@ Détails du fonctionnement : `README.md`.
 | `source/WingService.mc` | service d'arrière-plan : météo Open-Meteo, statistiques GA |
 | `source/WingWorld.mc`, `WingLite.mc` | spots hors de France (service 64 Ko / 32 Ko) |
 | `source/NearSpot.mc`, `SpotMenu.mc` | position, spot le plus proche, menu sur la montre |
+| `source/Text.mc` | textes français / anglais (`tr`) |
+| `source/Info.mc`, `InfoCfg.mc`, `Sun.mc` | ligne d'infos (sans / avec complications), lever et coucher du soleil |
 | `public.jungle`, `monkey.jungle` | réglages par montre ; toute modification se fait dans les deux |
 | `docs/` | site GitHub Pages et cases de spots lues par les montres |
 
 Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotIndex.mc`, `settings/` (listes),
-`docs/index.html`, `docs/en/`, `source/BuildInfo.mc`. Les scripts sont dans `data/` et `tools/`.
+`docs/index.html`, `docs/en/`, `docs/llms.txt`, `docs/sitemap.xml`, `docs/spots.md`, `docs/spots/`,
+`data/spots_tree.*`, `data/spot_numbers.json`, `source/BuildInfo.mc`. Les scripts sont dans `data/` et `tools/`.
+
+## Ajouter des spots
+
+- Lieux où l'on navigue (plage, mise à l'eau, lac), pas des clubs ni des écoles ; position vérifiée sur une carte.
+- Hors de France : une ligne en bas de `data/spots_monde.csv` (numéro suivant, jamais réutilisé ; refus à moins de
+  300 m d'un autre), puis `python3 tools/spots_monde.py build docs` et `python3 data/build_site.py`, et les nombres
+  du `README.md`. Le push suffit : les montres les lisent sur le site, sans nouvelle version.
+- Un numéro de spot est enregistré par les montres : ne jamais supprimer une ligne de `spots_clean.csv` (retrait
+  par `REMOVED` dans `build_tree.py`).
+- En France : `data/spots_extra.csv`, puis `python3 data/build_tree.py` et `python3 data/build_site.py`. Les listes
+  sont dans l'app : il faut publier une version.
+- Choix automatique : à plus de 40 km du spot français trouvé, la montre demande aussi ceux du site et garde le
+  plus proche (`askNear`) ; tester une frontière après tout changement de ce choix.
 
 ## Mémoire : la contrainte principale
 
@@ -30,6 +46,19 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Recherche d'un spot étranger : un échec s'ajoute à `spotSrc` (« > site -400 », « > case vide »), envoyé à GA au
   prochain envoi quotidien ; si le service ne répond pas du tout, rien n'est noté.
 
+## Service d'arrière-plan : pièges déjà rencontrés
+
+Aucun ne se voit au simulateur ; tous ont été trouvés sur des montres.
+
+- Avant Connect IQ 3.2 (fenix 5, vivoactive 3...), le service ne voit pas `Storage` à jour : un état qu'il doit
+  relire passe par `saveState` (Storage et propriétés).
+- `Background.exit` refuse au-delà d'environ 8 Ko : les prévisions passent en texte compact.
+- Le système arrête le service vers 30 s : plus de nouveau modèle après 15 s, plus de statistiques après 20 s.
+- Le cadran peut ne pas recevoir un résultat : le service le relit (`Background.getBackgroundData`).
+- Google Analytics répond sans contenu : les codes -400 à -403 et -1002 valent « envoyé », sinon envois en boucle.
+  `first_open` et `app_update` sont des noms d'événements réservés.
+- Une erreur dans les statistiques ne doit jamais bloquer la météo : météo d'abord.
+
 ## Travailler sur le code
 
 1. Lire le code concerné et ses appelants avant de modifier ; vérifier à quelles montres il s'applique.
@@ -37,7 +66,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 3. Une nouvelle propriété se lit de façon protégée (absente juste après une mise à jour).
 4. Un changement visible sur le cadran se propose d'abord, puis attend l'accord.
 5. Un texte affiché existe en français et en anglais, et doit tenir sur chaque montre (`tools/textwidth.py`).
-6. Mettre à jour `README.md` quand le fonctionnement change.
+6. Mettre à jour `README.md` quand le fonctionnement change, et `docs/privacy.md` quand une donnée envoyée (GA,
+   site, Open-Meteo) ou le moment de l'envoi change.
 7. Enrichir ce fichier sans attendre qu'on le demande, dès qu'on apprend une chose utile pour la suite (règle,
    piège, commande, contrainte d'une montre) : une ligne courte, au bon endroit, en corrigeant ce qui est
    périmé plutôt qu'en ajoutant à côté. Jamais de donnée personnelle ni de clé. Dire ce qui a été ajouté.
@@ -56,9 +86,9 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Simulateur : tuer `monkeydo` ne vide pas la montre simulée ; redémarrer le simulateur pour repartir de zéro.
   Le premier réveil d'arrière-plan d'un programme jamais lancé (nouveau nom de `.prg`) part tout seul ; les suivants
   se déclenchent à la main (Simulation > Background Events).
-- Dire ce qui n'a pas été testé.
 - Simulateur : lire les `println` avec `script -q journal.log monkeydo ...` (une simple redirection les perd quand
   monkeydo est coupé).
+- Dire ce qui n'a pas été testé.
 
 - Dans `source/Tests.mc`, toute fonction `(:test)` hors classe est lancée comme un test : une aide va en
   `static` dans une classe `(:test)`.
@@ -69,5 +99,6 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 ## Publier et surveiller
 
 - Publication : skill `publier`. Commit et publication seulement sur demande.
+- Le `.iq` public (11,7 Mo) dépasse les 10 Mo d'envoi depuis Chrome : le fichier se choisit à la main dans la page.
 - Messages de commit en français sans accents, `Windspot X.Y.Z : ...` pour une version.
 - Terrain : skill `controle` (plantages ERA, statistiques GA).
