@@ -6,7 +6,7 @@
 
 - Vent de la journée heure par heure sur l'anneau, vent actuel avec sa direction, maximum du jour et courbe sur 5 jours.
 - Vent moyen à 10 m, en nœuds : modèles AROME HD, ARPEGE et ICON combinés, via Open-Meteo.
-- 3 366 spots, dont 484 en France : le plus proche est choisi automatiquement et te suit en voyage.
+- 3 374 spots, dont 484 en France : le plus proche est choisi automatiquement et te suit en voyage.
 - Gratuit, 118 modèles compatibles : fēnix, Forerunner, Venu, vívoactive, epix, Instinct 3, Enduro, MARQ…
 
 **[Installer depuis le Connect IQ Store](https://apps.garmin.com/fr-FR/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Site](https://amau96.github.io/windspot/) · [Confidentialité](https://amau96.github.io/windspot/privacy)
@@ -15,7 +15,7 @@
 
 **Windspot is a free wind forecast watch face for Garmin watches**, made for kitesurfing, wing foiling and windsurfing.
 It shows today's wind hour by hour on a 24-hour ring, the current wind with its direction, the day's maximum and a 5-day chart,
-in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 3,366 spots, 484 of them in France (the nearest
+in knots, from the AROME HD, ARPEGE and ICON models via Open-Meteo. It covers 3,374 spots, 484 of them in France (the nearest
 one is picked automatically), and 118 watch models. The text on the watch is in English, or French on watches set to French.
 
 **[Get it on the Connect IQ Store](https://apps.garmin.com/en-US/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Website](https://amau96.github.io/windspot/en/)
@@ -72,7 +72,7 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 `data/clean_spots.py`) et `data/spots_extra.csv`. Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc`
 et `settings/` : ne pas les modifier à la main.
 
-Les 2 882 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
+Les 2 890 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
 cases que la montre télécharge quand aucun spot français n'est à moins de 150 km.
 
 - Automatique (défaut) : le spot le plus proche de la dernière position connue (GPS ou météo Garmin),
