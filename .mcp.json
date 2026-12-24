@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "google-analytics": {
+      "command": "${HOME}/.local/bin/uvx",
+      "args": ["--python", "3.12", "analytics-mcp==1.1.1"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "${HOME}/.windspot_ga_key.json",
+        "GOOGLE_CLOUD_PROJECT": "sage-etching-154514"
+      }
+    }
+  }
+}
