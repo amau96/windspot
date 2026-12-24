@@ -15,7 +15,8 @@ const KEEP_KM = 25;             // Mazerolles par defaut est garde si la montre 
 const AUTO_KM = 150;            // au-dela, pas de choix automatique
 const FAR_KM = 40;              // spot automatique plus loin que ca : la position part dans les statistiques (spots manquants)
 const NEW_KM = 15;              // la montre a bouge de plus de 15 km depuis la derniere recherche : on cherche sans attendre l'heure
-const MOVE_KM = 50;             // en automatique, le spot change si le plus proche est a plus de 50 km de lui
+const MOVE_KM = 50;             // la position meteo remplace un point GPS plus ancien a partir de cet ecart
+const MARGE_KM = 5;             // en automatique, le spot change si un autre est plus proche d'au moins 5 km
 
 // Derniere position connue [lat, lon], sans allumer le GPS (un cadran n'en a pas le droit) :
 // dernier point GPS, sinon position de la meteo Garmin (API 3.2), sinon activite.

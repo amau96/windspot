@@ -156,7 +156,7 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     f.onBackgroundData({ "spot" => [3001, "Viareggio", 43.865d, 10.235d, "p"] });
     Test.assertEqual(Application.Properties.getValue("curId"), 3001);
     Test.assertEqual(Application.Properties.getValue("spotSrc"), "auto");
-    // a plus de MOVE_KM / 2 du spot : pas de retour au spot francais, et une nouvelle demande
+    // a plus de MARGE_KM du spot : pas de retour au spot francais, et une nouvelle demande
     Application.Storage.deleteValue("farAt");
     f.here = [43.8d, 10.9d];
     Test.assert(f.autoSpot());
@@ -169,6 +169,31 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     Test.assert(f.autoSpot());
     Test.assertEqual(Application.Properties.getValue("curId"), 296);
     Test.assert((Application.Properties.getValue("tileReq") as String).equals(""));
+    FakeFg.reset();
+    return true;
+}
+
+// en automatique, un spot plus proche d'au moins MARGE_KM l'emporte, meme voisin du spot en cours
+(:test)
+function testPlusProche(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    setCurrentSpot(100, "A dix km", 48.87d, 2.45d);
+    f.here = [48.78d, 2.45d];
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 296);
+    // a l'etranger : La Gi (32 km) remplace Khe Ga (48 km), pas un spot plus proche d'un seul km
+    FakeFg.reset();
+    setCurrentSpot(2168, "Khe Ga", 10.703d, 107.988d);
+    f.here = [10.9d, 107.6d];
+    Test.assert(f.autoSpot());
+    f.onBackgroundData({ "spot" => [3000, "Presque pareil", 10.72d, 107.99d, "g"] });
+    Test.assertEqual(Application.Properties.getValue("curId"), 2168);
+    Application.Storage.deleteValue("farAt");
+    Application.Storage.deleteValue("nearAt");
+    Test.assert(f.autoSpot());
+    f.onBackgroundData({ "spot" => [3891, "La Gi", 10.632d, 107.721d, "g"] });
+    Test.assertEqual(Application.Properties.getValue("curId"), 3891);
     FakeFg.reset();
     return true;
 }

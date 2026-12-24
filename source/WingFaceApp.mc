@@ -188,11 +188,9 @@ class WingFg {
             if (bgProp("spotId", 0) != 0) { return; }
             var french = here && cur <= 1000;
             var p = Application.Storage.getValue("farPos");
-            // jamais un spot plus loin de la montre que celui en cours
-            if (here && p instanceof Array
-                    && distanceKm(p as Array, sp[2].toFloat(), sp[3].toFloat()) >= distanceKm(p as Array, lat, lon)) { return; }
-            // entre deux spots du site, pas de changement pour quelques kilometres
-            if (here && !french && distanceKm([lat, lon], sp[2].toFloat(), sp[3].toFloat()) <= MOVE_KM) { return; }
+            // seulement s'il est plus proche de la montre que celui en cours, d'au moins MARGE_KM
+            if (here && p instanceof Array && distanceKm(p as Array, sp[2].toFloat(), sp[3].toFloat())
+                    > distanceKm(p as Array, lat, lon) - MARGE_KM) { return; }
             // spot francais remplace au premier choix : toujours « auto »
             var first = !here || (french && bgProp("spotSrc", "").toString().find("auto") == 0);
             setSpotSource(first ? "auto" : "suivi");
@@ -388,8 +386,8 @@ class WingFg {
     }
 
     // Choix automatique : spot le plus proche de la derniere position connue, s'il est a moins de
-    // AUTO_KM. Ensuite, une fois par heure au plus, le spot suit la montre : il change si le plus proche
-    // est a plus de MOVE_KM de lui (vacances, pas les trajets du quotidien). Un spot choisi ne bouge pas.
+    // AUTO_KM. Ensuite, une fois par heure au plus, le spot suit la montre : il change si un autre est plus
+    // proche d'au moins MARGE_KM (pas d'aller-retour entre deux spots a egale distance). Un spot choisi ne bouge pas.
     // Plantage pendant la derniere recherche : envoye a GA avec les erreurs gardees (errPend, champs de
     // WingService.ERR_KEYS) : code 2000, la memoire libre avant la recherche dans le nom des modeles
     function noteCrash() as Void {
@@ -452,8 +450,8 @@ class WingFg {
         }
         var lat = follow ? bgProp("curLat", "").toFloat() : null;
         var lon = follow ? bgProp("curLon", "").toFloat() : null;
-        // a moins de MOVE_KM / 2 du spot, le plus proche est forcement a moins de MOVE_KM de lui
-        if (lat != null && lon != null && distanceKm(here, lat, lon) <= MOVE_KM / 2) {
+        // a moins de MARGE_KM du spot, aucun autre ne peut etre plus proche d'autant
+        if (lat != null && lon != null && distanceKm(here, lat, lon) <= MARGE_KM) {
             Application.Storage.setValue("farAt", now);
             return false;
         }
@@ -486,11 +484,10 @@ class WingFg {
             }
             return false;
         }
-        // le spot en cours reste s'il est plus pres que le francais trouve (spot etranger pres d'une
-        // frontiere), ou si les deux sont voisins
+        // le spot en cours reste si le francais trouve n'est pas plus proche d'au moins MARGE_KM (c'est aussi
+        // le cas d'un spot etranger pres d'une frontiere)
         var cur = (lat != null && lon != null) ? distanceKm(here, lat, lon) : null;
-        if (cur != null && (cur <= km || distanceKm([lat, lon],
-                (sp[1] as Number or Float).toFloat(), (sp[2] as Number or Float).toFloat()) <= MOVE_KM)) {
+        if (cur != null && km > cur - MARGE_KM) {
             Application.Storage.setValue("farAt", now);
             return askNear(here, cur < km ? cur : km);
         }

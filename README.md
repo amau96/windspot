@@ -80,8 +80,8 @@ Choisir un spot hors de France par son numéro ne marche pas sur les montres don
 Un numéro qui ne correspond à aucun spot remet le choix automatique (`releaseSpot`).
 
 - Automatique (défaut) : le spot le plus proche de la dernière position connue (GPS ou météo Garmin),
-  à moins de 150 km. Il suit la montre : revérifié une fois par heure au plus, il change si le plus proche est
-  à plus de 50 km du spot actuel. Un spot choisi ne bouge pas. Sans position, le cadran explique comment choisir. Voir `source/NearSpot.mc` et `autoSpot()`.
+  à moins de 150 km. Il suit la montre : revérifié une fois par heure au plus, il change si un autre spot est plus
+  proche d'au moins 5 km. Un spot choisi ne bouge pas. Sans position, le cadran explique comment choisir. Voir `source/NearSpot.mc` et `autoSpot()`.
 - Mise à jour depuis la 1.0.24 ou avant : Mazerolles (ancien défaut) est gardé si la montre en est à moins
   de 25 km ou s'il a été choisi au menu de la montre, sinon remplacé par le spot le plus proche.
 - Sur la montre (API 3.2 et plus, Forerunner 970 compris) : maintenir UP > Windspot > Personnaliser :
