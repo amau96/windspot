@@ -1,6 +1,6 @@
 # Windspot
 
-> Free watch face for Garmin watches showing the wind at your spot: speed in knots, direction and a 5-day forecast. For wing foiling, kitesurfing and windsurfing, with 3,681 spots in France and worldwide.
+> Free watch face for Garmin watches showing the wind at your spot: speed in knots, direction and a 5-day forecast. For wing foiling, kitesurfing and windsurfing, with 3,782 spots in France and worldwide.
 
 Windspot is a free Garmin Connect IQ watch face. The words shown on the watch are in French.
 
@@ -9,7 +9,7 @@ Windspot is a free Garmin Connect IQ watch face. The words shown on the watch ar
 - Day's maximum wind and when it comes
 - 5-day wind forecast
 - Hour-by-hour wind around the dial
-- 3,681 spots, nearest one picked automatically
+- 3,782 spots, nearest one picked automatically
 - AROME HD, ARPEGE and ICON weather models
 - 118 compatible Garmin watch models
 
@@ -41,7 +41,7 @@ On the watch or in the Connect IQ app, depending on the model. See the steps
 It is compared with the list of spots on the watch. Only if no spot is close enough (or the nearest one is over 40 km away), an approximate location (within 10 km) is added to the anonymous statistics, to know where to add spots. Privacy
 
 ### Does it work outside France?
-Yes, with 3,197 spots, from version 1.0.34 and except on the oldest watches (fēnix 5, fēnix 6…). Map and spot numbers
+Yes, with 3,298 spots, from version 1.0.34 and except on the oldest watches (fēnix 5, fēnix 6…). Map and spot numbers
 
 ### Which Garmin app is there for wing foiling?
 Windspot is a watch face showing the wind at your spot without opening any app: current wind, the day's maximum and a 5-day forecast. It works for kitesurfing and windsurfing too.

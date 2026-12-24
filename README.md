@@ -6,7 +6,7 @@
 
 - Vent de la journée heure par heure sur l'anneau, vent actuel avec sa direction, maximum du jour et courbe sur 5 jours.
 - Vent moyen à 10 m, en nœuds : modèles AROME HD, ARPEGE et ICON combinés, via Open-Meteo.
-- 3 374 spots, dont 484 en France : le plus proche est choisi automatiquement et te suit en voyage.
+- 3 782 spots, dont 484 en France : le plus proche est choisi automatiquement et te suit en voyage.
 - Gratuit, 118 modèles compatibles : fēnix, Forerunner, Venu, vívoactive, epix, Instinct 3, Enduro, MARQ…
 
 **[Installer depuis le Connect IQ Store](https://apps.garmin.com/fr-FR/apps/07953a53-9d49-4644-853b-a61e9815b791)** · [Site](https://amau96.github.io/windspot/) · [Confidentialité](https://amau96.github.io/windspot/privacy)
@@ -72,7 +72,7 @@ Les valeurs par défaut des réglages sont dans `props/`, choisies par montre da
 `data/clean_spots.py`) et `data/spots_extra.csv`. Le script génère aussi `resources/jsonData/`, `source/SpotIndex.mc`
 et `settings/` : ne pas les modifier à la main.
 
-Les 3 197 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
+Les 3 298 spots hors de France (`data/spots_monde.csv`, généré par `tools/spots_monde.py`) sont sur le site, par petites
 cases que la montre télécharge quand aucun spot français n'est à moins de 150 km, ou quand le plus proche
 est à plus de 40 km (près d'une frontière) : elle garde alors le plus proche des deux (`askNear`).
 Choisir un spot hors de France par son numéro ne marche pas sur les montres dont le service n'a que 32 Ko
