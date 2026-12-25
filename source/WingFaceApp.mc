@@ -75,7 +75,10 @@ class WingFg {
                 // numero inconnu du site : retour a l'automatique
                 if (data.hasKey("tile") && req.find("#") != null && spotMissing()) { releaseSpot(); }
                 // endroit deja demande au site (askNear)
-                if (req.find(",") != null) { Application.Storage.setValue("nearAt", Application.Storage.getValue("farPos")); }
+                if (req.find(",") != null) {
+                    Application.Storage.setValue("nearAt", Application.Storage.getValue("farPos"));
+                    Application.Storage.setValue("nearTime", Time.now().value());
+                }
                 if (data.hasKey("tile") || !(data.hasKey("v") || data.hasKey("s") || data.hasKey("err") || data.hasKey("same"))) {
                     // sans meteo ; la suite note les statistiques envoyees pendant ce reveil
                     registerRefresh();
@@ -407,11 +410,14 @@ class WingFg {
 
     // Spot francais a plus de FAR_KM : de l'autre cote d'une frontiere il y en a peut-etre un plus pres
     // (Toscane : Barcaggio a 120 km, Viareggio a 15 km). La montre demande au site les spots autour
-    // d'elle, une fois par endroit (NEW_KM) ; onFound garde le plus proche. Renvoie true si elle demande.
+    // d'elle, une fois par 12 heures et par endroit (NEW_KM) : des spots s'ajoutent au site. onFound garde le plus
+    // proche. Renvoie true si elle demande.
     function askNear(here as Array, km) as Boolean {
         if (km <= FAR_KM) { return false; }
         var p = Application.Storage.getValue("nearAt");
-        if (p instanceof Array && distanceKm(here, (p[0] as Float), (p[1] as Float)) <= NEW_KM) { return false; }
+        var at = Application.Storage.getValue("nearTime");
+        if (p instanceof Array && at != null && Time.now().value() - at < 43200
+                && distanceKm(here, (p[0] as Float), (p[1] as Float)) <= NEW_KM) { return false; }
         setTileReq(here[0].format("%.3f") + "," + here[1].format("%.3f"));
         return true;
     }

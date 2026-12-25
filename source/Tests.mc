@@ -165,6 +165,12 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     Test.assertEqual(Application.Properties.getValue("curId"), 3001);
     Application.Storage.deleteValue("farAt");
     Test.assert(!f.autoSpot());                                          // endroit deja demande
+    // plus de 12 heures apres : des spots ont pu etre ajoutes au site, la montre redemande
+    Application.Storage.setValue("nearTime", Time.now().value() - 45000);
+    Application.Storage.deleteValue("farAt");
+    Test.assert(f.autoSpot());
+    Test.assert((Application.Properties.getValue("tileReq") as String).find("43.800,") == 0);
+    Application.Properties.setValue("tileReq", "");
     f.here = [48.78d, 2.45d];                                            // retour en region parisienne
     Test.assert(f.autoSpot());
     Test.assertEqual(Application.Properties.getValue("curId"), 296);
