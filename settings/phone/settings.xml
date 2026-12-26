@@ -431,10 +431,13 @@
                 <listEntry value="286">@Strings.Spot286</listEntry>
                 <listEntry value="287">@Strings.Spot287</listEntry>
                 <listEntry value="288">@Strings.Spot288</listEntry>
+                <listEntry value="486">@Strings.Spot486</listEntry>
                 <listEntry value="289">@Strings.Spot289</listEntry>
                 <listEntry value="290">@Strings.Spot290</listEntry>
                 <listEntry value="291">@Strings.Spot291</listEntry>
                 <listEntry value="443">@Strings.Spot443</listEntry>
+                <listEntry value="487">@Strings.Spot487</listEntry>
+                <listEntry value="488">@Strings.Spot488</listEntry>
                 <listEntry value="444">@Strings.Spot444</listEntry>
                 <listEntry value="445">@Strings.Spot445</listEntry>
                 <listEntry value="446">@Strings.Spot446</listEntry>
@@ -443,10 +446,13 @@
                 <listEntry value="449">@Strings.Spot449</listEntry>
                 <listEntry value="450">@Strings.Spot450</listEntry>
                 <listEntry value="451">@Strings.Spot451</listEntry>
+                <listEntry value="489">@Strings.Spot489</listEntry>
                 <listEntry value="452">@Strings.Spot452</listEntry>
                 <listEntry value="453">@Strings.Spot453</listEntry>
                 <listEntry value="454">@Strings.Spot454</listEntry>
                 <listEntry value="455">@Strings.Spot455</listEntry>
+                <listEntry value="490">@Strings.Spot490</listEntry>
+                <listEntry value="491">@Strings.Spot491</listEntry>
                 <listEntry value="456">@Strings.Spot456</listEntry>
                 <listEntry value="457">@Strings.Spot457</listEntry>
                 <listEntry value="458">@Strings.Spot458</listEntry>
@@ -461,6 +467,7 @@
                 <listEntry value="466">@Strings.Spot466</listEntry>
                 <listEntry value="467">@Strings.Spot467</listEntry>
                 <listEntry value="468">@Strings.Spot468</listEntry>
+                <listEntry value="492">@Strings.Spot492</listEntry>
                 <listEntry value="469">@Strings.Spot469</listEntry>
                 <listEntry value="470">@Strings.Spot470</listEntry>
                 <listEntry value="471">@Strings.Spot471</listEntry>

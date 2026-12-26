@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 482 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 489 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -439,10 +439,13 @@ ou tape son numéro dans **Numéro du spot**.
 | 286 | Hyères - Les Salins | 83 |
 | 287 | Porquerolles | 83 |
 | 288 | Porquerolles-Le Langoustier | 83 |
+| 486 | Lac de Nantua | 01 |
 | 289 | Saint-Julien-du-Verdon | 04 |
 | 290 | Boscodon | 05 |
 | 291 | Plan d'eau d'Embrun | 05 |
 | 443 | Serre-Ponçon - Savines | 05 |
+| 487 | Cruas - Le Rhône | 07 |
+| 488 | Lac de Devesset | 07 |
 | 444 | Lac de Montbel | 09 |
 | 445 | Orient - Géraudot | 10 |
 | 446 | Orient - Lusigny | 10 |
@@ -451,10 +454,13 @@ ou tape son numéro dans **Numéro du spot**.
 | 449 | Pareloup | 12 |
 | 450 | Saint-Point - Les Grangettes | 25 |
 | 451 | Saint-Point - Plage de Chaon | 25 |
+| 489 | Valence - Épervière | 26 |
 | 452 | Lac de la Ramée | 31 |
 | 453 | Thoux Saint-Cricq | 32 |
 | 454 | Lac de Laffrey | 38 |
 | 455 | Monteynard - Treffort | 38 |
+| 490 | Paladru - Charavines | 38 |
+| 491 | Vallée Bleue | 38 |
 | 456 | Lac de Chalain | 39 |
 | 457 | Lac de Clairvaux | 39 |
 | 458 | Lac des Rousses | 39 |
@@ -469,6 +475,7 @@ ou tape son numéro dans **Numéro du spot**.
 | 466 | Lauterbourg | 67 |
 | 467 | Plobsheim | 67 |
 | 468 | Aspach-le-Haut | 68 |
+| 492 | Le Grand Large | 69 |
 | 469 | Miribel-Jonage | 69 |
 | 470 | Mâcon - La Saône | 71 |
 | 471 | Bourget - Camping du Bourget | 73 |

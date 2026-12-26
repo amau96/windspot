@@ -427,10 +427,13 @@
     <string id="Spot286">83 · Hyères - Les Salins</string>
     <string id="Spot287">83 · Porquerolles</string>
     <string id="Spot288">83 · Porquerolles-Le Langoustier</string>
+    <string id="Spot486">01 · Lac de Nantua</string>
     <string id="Spot289">04 · Saint-Julien-du-Verdon</string>
     <string id="Spot290">05 · Boscodon</string>
     <string id="Spot291">05 · Plan d'eau d'Embrun</string>
     <string id="Spot443">05 · Serre-Ponçon - Savines</string>
+    <string id="Spot487">07 · Cruas - Le Rhône</string>
+    <string id="Spot488">07 · Lac de Devesset</string>
     <string id="Spot444">09 · Lac de Montbel</string>
     <string id="Spot445">10 · Orient - Géraudot</string>
     <string id="Spot446">10 · Orient - Lusigny</string>
@@ -439,10 +442,13 @@
     <string id="Spot449">12 · Pareloup</string>
     <string id="Spot450">25 · Point - Les Grangettes</string>
     <string id="Spot451">25 · Point - Plage de Chaon</string>
+    <string id="Spot489">26 · Valence - Épervière</string>
     <string id="Spot452">31 · Lac de la Ramée</string>
     <string id="Spot453">32 · Thoux Saint-Cricq</string>
     <string id="Spot454">38 · Lac de Laffrey</string>
     <string id="Spot455">38 · Monteynard - Treffort</string>
+    <string id="Spot490">38 · Paladru - Charavines</string>
+    <string id="Spot491">38 · Vallée Bleue</string>
     <string id="Spot456">39 · Lac de Chalain</string>
     <string id="Spot457">39 · Lac de Clairvaux</string>
     <string id="Spot458">39 · Lac des Rousses</string>
@@ -457,6 +463,7 @@
     <string id="Spot466">67 · Lauterbourg</string>
     <string id="Spot467">67 · Plobsheim</string>
     <string id="Spot468">68 · Aspach-le-Haut</string>
+    <string id="Spot492">69 · Le Grand Large</string>
     <string id="Spot469">69 · Miribel-Jonage</string>
     <string id="Spot470">71 · Mâcon - La Saône</string>
     <string id="Spot471">73 · Bourget - Camping du Bourget</string>

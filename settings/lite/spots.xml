@@ -8,7 +8,6 @@
     <string id="Spot8">17 · Boyardville</string>
     <string id="Spot12">17 · Plage des Huttes</string>
     <string id="Spot15">17 · Grand Village</string>
-    <string id="Spot16">17 · L'Embellie</string>
     <string id="Spot17">17 · La Lède</string>
     <string id="Spot302">29 · Carantec</string>
     <string id="Spot303">29 · Keremma</string>
@@ -37,7 +36,6 @@
     <string id="Spot432">33 · Andernos (Le Bétey)</string>
     <string id="Spot433">33 · Cap Ferret (L'Horizon)</string>
     <string id="Spot436">33 · La Hume</string>
-    <string id="Spot437">33 · Lac de Lacanau (Moutchic)</string>
     <string id="Spot484">33 · Le Grand Crohot</string>
     <string id="Spot48">40 · Biscarrosse Plage</string>
     <string id="Spot51">40 · Cazaux - Les Aigrettes</string>
@@ -93,7 +91,6 @@
     <string id="Spot333">22 · Bréhec</string>
     <string id="Spot334">22 · Le Val-André</string>
     <string id="Spot338">22 · Lancieux - Saint-Sieu</string>
-    <string id="Spot340">22 · Saint-Cast</string>
     <string id="Spot342">35 · Cancale - Port-Mer</string>
     <string id="Spot343">35 · Cherrueix</string>
     <string id="Spot164">35 · Etang de Feins</string>
@@ -153,7 +150,6 @@
     <string id="Spot204">13 · Anse de Carteau - Est</string>
     <string id="Spot205">13 · Bonnieu</string>
     <string id="Spot210">13 · Martigues - La Piscine</string>
-    <string id="Spot213">13 · Sausset-Les-Pins</string>
     <string id="Spot214">13 · Epluchures Beach</string>
     <string id="Spot215">13 · Ciotat - Grande Plage</string>
     <string id="Spot393">2A · Ajaccio - Ricanto</string>
@@ -172,7 +168,6 @@
     <string id="Spot411">2B · Barcaggio</string>
     <string id="Spot412">2B · Calvi</string>
     <string id="Spot414">2B · Malfalcu</string>
-    <string id="Spot416">2B · Saleccia</string>
     <string id="Spot417">2B · Algajola</string>
     <string id="Spot418">2B · Argentella</string>
     <string id="Spot421">2B · L'Ostriconi</string>
@@ -200,17 +195,23 @@
     <string id="Spot272">83 · Le Mourillon</string>
     <string id="Spot276">83 · Brégançon</string>
     <string id="Spot280">83 · Carqueuranne</string>
+    <string id="Spot486">01 · Lac de Nantua</string>
     <string id="Spot289">04 · Saint-Julien-du-Verdon</string>
     <string id="Spot290">05 · Boscodon</string>
+    <string id="Spot487">07 · Cruas - Le Rhône</string>
+    <string id="Spot488">07 · Lac de Devesset</string>
     <string id="Spot444">09 · Lac de Montbel</string>
     <string id="Spot445">10 · Orient - Géraudot</string>
     <string id="Spot448">11 · La Ganguise</string>
     <string id="Spot449">12 · Pareloup</string>
     <string id="Spot450">25 · Point - Les Grangettes</string>
+    <string id="Spot489">26 · Valence - Épervière</string>
     <string id="Spot452">31 · Lac de la Ramée</string>
     <string id="Spot453">32 · Thoux Saint-Cricq</string>
     <string id="Spot454">38 · Lac de Laffrey</string>
     <string id="Spot455">38 · Monteynard - Treffort</string>
+    <string id="Spot490">38 · Paladru - Charavines</string>
+    <string id="Spot491">38 · Vallée Bleue</string>
     <string id="Spot456">39 · Lac de Chalain</string>
     <string id="Spot457">39 · Lac de Clairvaux</string>
     <string id="Spot458">39 · Lac des Rousses</string>
@@ -233,7 +234,6 @@
     <string id="Spot293">83 · Lac de Saint-Croix</string>
     <string id="Spot480">87 · Vassivière - Auphelle</string>
     <string id="Spot481">Région parisienne · Cergy - Les Étangs</string>
-    <string id="Spot482">Région parisienne · Cergy - Milards Corner</string>
     <string id="Spot296">Région parisienne · Créteil</string>
     <string id="Spot297">Région parisienne · Ecluzelles</string>
     <string id="Spot298">Région parisienne · Jablines</string>

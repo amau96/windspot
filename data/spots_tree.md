@@ -1,6 +1,6 @@
 # Arbre des spots (menu montre)
 
-504 spots dans le fichier nettoyé, 485 après fusion des spots à moins de 1 km.
+511 spots dans le fichier nettoyé, 492 après fusion des spots à moins de 1 km.
 
 ## Atlantique
 
@@ -157,6 +157,10 @@ Etang du Ponant, Grau du Roi, L'Espiguette, Le Boucanet, Port Camargue - Sud, Vi
 
 ## Lacs
 
+### Ain (01) — 1 spots
+
+Lac de Nantua
+
 ### Alpes-de-Haute-Provence (04) — 1 spots
 
 Saint-Julien-du-Verdon
@@ -164,6 +168,10 @@ Saint-Julien-du-Verdon
 ### Hautes-Alpes (05) — 3 spots
 
 Boscodon, Plan d'eau d'Embrun, Serre-Ponçon - Savines
+
+### Ardèche (07) — 2 spots
+
+Cruas - Le Rhône, Lac de Devesset
 
 ### Ariège (09) — 1 spots
 
@@ -185,6 +193,10 @@ Pareloup
 
 Saint-Point - Les Grangettes, Saint-Point - Plage de Chaon
 
+### Drôme (26) — 1 spots
+
+Valence - Épervière
+
 ### Haute-Garonne (31) — 1 spots
 
 Lac de la Ramée
@@ -193,9 +205,9 @@ Lac de la Ramée
 
 Thoux Saint-Cricq
 
-### Isère (38) — 2 spots
+### Isère (38) — 4 spots
 
-Lac de Laffrey, Monteynard - Treffort
+Lac de Laffrey, Monteynard - Treffort, Paladru - Charavines, Vallée Bleue
 
 ### Jura (39) — 4 spots
 
@@ -233,9 +245,9 @@ Lauterbourg, Plobsheim
 
 Aspach-le-Haut
 
-### Rhône (69) — 1 spots
+### Rhône (69) — 2 spots
 
-Miribel-Jonage
+Le Grand Large, Miribel-Jonage
 
 ### Saône-et-Loire (71) — 1 spots
 
