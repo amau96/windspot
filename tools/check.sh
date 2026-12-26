@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 export JAVA_HOME=~/Applications/jdk-21.0.12.1+1/Contents/Home
 export PATH="$JAVA_HOME/bin:$PATH"
-export SDK=$(ls -d ~/Library/Application\ Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-* | tail -1)
+export SDK=$(ls -d ~/Library/Application\ Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.1-* | tail -1)
 export OUT=$(mktemp -d)
 python3 tools/make_buildinfo.py --no-stats >/dev/null
 

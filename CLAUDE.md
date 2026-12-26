@@ -1,6 +1,6 @@
 # Windspot
 
-Cadran Garmin Connect IQ (Monkey C) qui affiche le vent d'un spot. SDK 9.3.0. Dépôt public :
+Cadran Garmin Connect IQ (Monkey C) qui affiche le vent d'un spot. SDK 9.3.1. Dépôt public :
 aucune clé, aucune donnée personnelle dans les fichiers ni les commits.
 
 Détails du fonctionnement : `README.md`.
@@ -26,6 +26,7 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 ## Ajouter des spots
 
 - Lieux où l'on navigue (plage, mise à l'eau, lac), pas des clubs ni des écoles ; position vérifiée sur une carte.
+- Pas d'ajout sans une source qui cite le windsurf, la wing ou le kite à cet endroit (un grand lac seul ne suffit pas).
 - Hors de France : une ligne en bas de `data/spots_monde.csv` (numéro suivant, jamais réutilisé ; refus à moins de
   300 m d'un autre), puis `python3 tools/spots_monde.py build docs` et `python3 data/build_site.py`, et les nombres
   du `README.md`. Le push suffit : les montres les lisent sur le site, sans nouvelle version.

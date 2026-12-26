@@ -102,7 +102,7 @@ sont générés par `python3 data/build_site.py` (nombres de spots et de montres
 
 ## Compiler et tester
 
-SDK Connect IQ 9.3.0, clé développeur dans `~/Applications/developer_key`.
+SDK Connect IQ 9.3.1, clé développeur dans `~/Applications/developer_key`.
 
 - `tools/check.sh [montre...]` : compile en parallèle, sans publier (sans argument : toutes les montres).
 - `tools/test.sh [montre...]` : tests de `source/Tests.mc` au simulateur.
