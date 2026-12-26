@@ -115,7 +115,7 @@ Antibes - L'Olivette, Antibes - La Salis, Cannes, Plage des Dauphins, Mandelieu,
 
 ### Bouches-du-Rhône (13) — 23 spots, 4 secteurs
 
-- **Étang de Berre** (5) : Lac de Peyrolles, Plage du Bouquet, Plage du Jaï, Rognac, Saint Chamas
+- **Étang de Berre** (5) : Plage du Bouquet, Plage du Jaï, Rognac, Saint Chamas
 - **Camargue** (4) : Beauduc, Beauduc - Etang, Piemanson Ouest, Saintes-Maries-de-la-Mer
 - **Fos - Côte Bleue** (10) : Anse de Carteau - Est, Bonnieu, Carro, Fos, Port Saint Louis - L'Anse Carteau, Les Renaïres, Martigues - La Piscine, Plage de Piémaison, Plage Napoleon, Sausset-Les-Pins
 - **Marseille - La Ciotat** (4) : Epluchures Beach, La Ciotat - Grande Plage, La Ciotat - Baie Vierge, La Pointe Rouge
@@ -247,7 +247,7 @@ Bourget - Camping du Bourget, Bourget - Cap des Séselets, Bourget - Lido d'Aix
 
 ### Haute-Savoie (74) — 7 spots
 
-Annecy - Doussard, Annecy - Petit Port, Annecy - Saint-Jorioz, Annecy - Sevrier, Lac d'Anterne, Léman - Excenevex, Léman - Pointe de Messery
+Annecy - Doussard, Annecy - Petit Port, Annecy - Saint-Jorioz, Annecy - Sevrier, Léman - Excenevex, Léman - Pointe de Messery
 
 ### Var (83) — 3 spots
 

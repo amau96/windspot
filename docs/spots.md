@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 484 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 482 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -312,7 +312,6 @@ ou tape son numéro dans **Numéro du spot**.
 | 192 | Leucate - Plage | 11 |
 | 193 | Port Barcarès - Agly | 11 |
 | 194 | Port-Leucate | 11 |
-| 195 | Lac de Peyrolles | 13 |
 | 196 | Plage du Bouquet | 13 |
 | 197 | Plage du Jaï | 13 |
 | 198 | Rognac | 13 |
@@ -479,7 +478,6 @@ ou tape son numéro dans **Numéro du spot**.
 | 475 | Annecy - Petit Port | 74 |
 | 476 | Annecy - Saint-Jorioz | 74 |
 | 477 | Annecy - Sevrier | 74 |
-| 292 | Lac d'Anterne | 74 |
 | 478 | Léman - Excenevex | 74 |
 | 479 | Léman - Pointe de Messery | 74 |
 | 293 | Lac de Saint-Croix - Les Salles | 83 |

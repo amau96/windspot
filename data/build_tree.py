@@ -18,7 +18,9 @@ LAKE_PREFIX = ("Lac de Sainte-Croix", "Lac de Saint-Croix")  # lacs du Verdon cl
 
 # spots retires de la liste. Leur numero reste reserve : les montres enregistrent le spot par numero,
 # le supprimer de spots_clean.csv decalerait tous les suivants
-REMOVED = {"CVAN"}
+# Lac d'Anterne : lac de montagne a 2 060 m, navigation interdite (reserve naturelle)
+# Lac de Peyrolles : planche a voile et kite interdits (reglement de 2024)
+REMOVED = {"CVAN", "Lac d'Anterne", "Lac de Peyrolles"}
 
 # nom retenu pour chaque groupe fusionne (cle : un des spots du groupe)
 MERGE_NAMES = {

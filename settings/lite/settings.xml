@@ -146,7 +146,6 @@
                 <listEntry value="177">@Strings.Spot177</listEntry>
                 <listEntry value="185">@Strings.Spot185</listEntry>
                 <listEntry value="189">@Strings.Spot189</listEntry>
-                <listEntry value="195">@Strings.Spot195</listEntry>
                 <listEntry value="196">@Strings.Spot196</listEntry>
                 <listEntry value="197">@Strings.Spot197</listEntry>
                 <listEntry value="199">@Strings.Spot199</listEntry>
@@ -175,6 +174,7 @@
                 <listEntry value="411">@Strings.Spot411</listEntry>
                 <listEntry value="412">@Strings.Spot412</listEntry>
                 <listEntry value="414">@Strings.Spot414</listEntry>
+                <listEntry value="416">@Strings.Spot416</listEntry>
                 <listEntry value="417">@Strings.Spot417</listEntry>
                 <listEntry value="418">@Strings.Spot418</listEntry>
                 <listEntry value="421">@Strings.Spot421</listEntry>
@@ -231,11 +231,11 @@
                 <listEntry value="471">@Strings.Spot471</listEntry>
                 <listEntry value="474">@Strings.Spot474</listEntry>
                 <listEntry value="475">@Strings.Spot475</listEntry>
-                <listEntry value="292">@Strings.Spot292</listEntry>
                 <listEntry value="478">@Strings.Spot478</listEntry>
                 <listEntry value="293">@Strings.Spot293</listEntry>
                 <listEntry value="480">@Strings.Spot480</listEntry>
                 <listEntry value="481">@Strings.Spot481</listEntry>
+                <listEntry value="482">@Strings.Spot482</listEntry>
                 <listEntry value="296">@Strings.Spot296</listEntry>
                 <listEntry value="297">@Strings.Spot297</listEntry>
                 <listEntry value="298">@Strings.Spot298</listEntry>

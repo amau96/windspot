@@ -144,7 +144,6 @@
     <string id="Spot177">11 · Etang De Gruissan</string>
     <string id="Spot185">11 · Etang de Lapalme</string>
     <string id="Spot189">11 · Aqualand</string>
-    <string id="Spot195">13 · Lac de Peyrolles</string>
     <string id="Spot196">13 · Plage du Bouquet</string>
     <string id="Spot197">13 · Plage du Jaï</string>
     <string id="Spot199">13 · Saint Chamas</string>
@@ -173,6 +172,7 @@
     <string id="Spot411">2B · Barcaggio</string>
     <string id="Spot412">2B · Calvi</string>
     <string id="Spot414">2B · Malfalcu</string>
+    <string id="Spot416">2B · Saleccia</string>
     <string id="Spot417">2B · Algajola</string>
     <string id="Spot418">2B · Argentella</string>
     <string id="Spot421">2B · L'Ostriconi</string>
@@ -229,11 +229,11 @@
     <string id="Spot471">73 · Bourget - Camping du Bourget</string>
     <string id="Spot474">74 · Annecy - Doussard</string>
     <string id="Spot475">74 · Annecy - Petit Port</string>
-    <string id="Spot292">74 · Lac d'Anterne</string>
     <string id="Spot478">74 · Léman - Excenevex</string>
     <string id="Spot293">83 · Lac de Saint-Croix</string>
     <string id="Spot480">87 · Vassivière - Auphelle</string>
     <string id="Spot481">Région parisienne · Cergy - Les Étangs</string>
+    <string id="Spot482">Région parisienne · Cergy - Milards Corner</string>
     <string id="Spot296">Région parisienne · Créteil</string>
     <string id="Spot297">Région parisienne · Ecluzelles</string>
     <string id="Spot298">Région parisienne · Jablines</string>
