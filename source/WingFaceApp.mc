@@ -186,7 +186,7 @@ class WingFg {
                 Application.Properties.setValue("curName", sp[1]);
                 return;
             }
-            setSpotSource("choisi");
+            if (bgProp("spotSrc", "").toString().find("choisi") != 0) { setSpotSource("choisi : numéro"); }
         } else {
             if (bgProp("spotId", 0) != 0) { return; }
             var french = here && cur <= 1000;
@@ -336,11 +336,13 @@ class WingFg {
             Application.Properties.setValue("spotId", id);
         }
         var num = bgProp("spotNum", 0);
+        var src = "choisi : réglage du téléphone";
         var seenNum = Application.Storage.getValue("seenNum");
         if (num != (seenNum == null ? 0 : seenNum)) {
             Application.Storage.setValue("seenNum", num);
             if ((num > 0 && num <= SPOT_COUNT) || (num > 1000 && spotByNumber())) {
                 id = num;
+                src = "choisi : numéro";
                 Application.Properties.setValue("spotId", id);
             }
         }
@@ -373,6 +375,7 @@ class WingFg {
             }
             return;
         }
+        if (id == seenId) { src = "choisi"; }     // relu sans changement : chemin inconnu
         Application.Storage.setValue("seenId", id);
         Application.Storage.deleteValue("legacy");
         Application.Storage.deleteValue("farAt");
@@ -384,7 +387,7 @@ class WingFg {
             if (id > 1000) { setTileReq("#" + id); } else if (id > 0) { releaseSpot(); }
         } else {
             setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
-            setSpotSource("choisi");
+            setSpotSource(src);
         }
     }
 
@@ -571,7 +574,8 @@ function spotMissing() as Boolean {
     return bgProp("curId", -1) == 0 && bgProp("curLat", "").equals("");
 }
 
-// Origine du spot pour les statistiques : « choisi », « auto » (premier choix),
+// Origine du spot pour les statistiques : « choisi » (suivi du chemin : près de moi, récents, liste de la
+// montre, numéro, réglage du téléphone), « auto » (premier choix),
 // « suivi » (la montre a voyage, le spot a change tout seul) ou « aucun », suivi de la raison quand le
 // choix automatique n'a rien donne (pas de position, ou distance du spot le plus proche par tranche
 // et position de la montre a 0,1 degre pres)

@@ -153,7 +153,7 @@ def installs(auth, args):
 
 
 def spots(auth, args):
-    # origine : auto (le plus proche), suivi (a suivi la montre, 1.0.26), choisi, aucun (+ raison : pas de position ou distance, 1.0.30) ; envoyee depuis la 1.0.25
+    # origine : auto (le plus proche), suivi (a suivi la montre, 1.0.26), choisi (+ chemin, apres la 1.0.44), aucun (+ raison : pas de position ou distance, 1.0.30) ; envoyee depuis la 1.0.25
     # origine sans la position (1.0.36 : « auto : 40-100 km, 50.2/15.8 ») pour ne pas eclater le tableau
     groups = {}
     for src, version, sends, users_ in report(auth, args, ["origine", "version"], events=["daily_active"]):

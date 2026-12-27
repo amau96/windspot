@@ -269,6 +269,7 @@ function searchNow(f as WingFg) as Void {
 class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
     var entries as Array;
     var depth as Number;
+    var via as String = "liste de la montre";    // chemin suivi, pour les statistiques
 
     function initialize(e as Array, d as Number) {
         Menu2InputDelegate.initialize();
@@ -286,6 +287,7 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
                 chooseAuto();
             } else {
                 chooseSpot(e[3] as Array);
+                setSpotSource("choisi : " + via);
             }
             for (var i = 0; i < depth; i++) {
                 WatchUi.popView(WatchUi.SLIDE_RIGHT);
@@ -316,6 +318,8 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
             sub = nearEntries(e[3] as Array);
         }
         var v = spotMenu(title, sub, depth + 1);
+        var child = v[1] as SpotMenuDelegate;
+        child.via = (kind == ENTRY_NEAR) ? "près de moi" : ((kind == ENTRY_RECENT) ? "récents" : via);
         WatchUi.pushView(v[0], v[1], WatchUi.SLIDE_LEFT);
     }
 }

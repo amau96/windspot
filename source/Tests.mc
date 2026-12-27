@@ -236,6 +236,13 @@ function testNumeroHorsDeFrance(logger as Test.Logger) as Boolean {
     f.resolveSpot();
     if (spotByNumber()) {
         Test.assertEqual(Application.Properties.getValue("tileReq"), "#3001");
+        // chemin note pour les statistiques, garde a la relecture hebdomadaire
+        f.onBackgroundData({ "spot" => [3001, "Essai", 10.95d, 107.7d, "g"] });
+        Test.assertEqual(Application.Properties.getValue("spotSrc"), "choisi : numéro");
+        setSpotSource("choisi : près de moi");
+        Application.Properties.setValue("tileReq", "#3001");
+        f.onBackgroundData({ "spot" => [3001, "Essai", 10.96d, 107.7d, "g"] });
+        Test.assertEqual(Application.Properties.getValue("spotSrc"), "choisi : près de moi");
     } else {
         Test.assertEqual(Application.Properties.getValue("curId"), 296);
         Test.assertEqual(Application.Properties.getValue("spotId"), 0);
