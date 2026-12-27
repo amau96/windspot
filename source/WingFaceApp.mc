@@ -113,6 +113,7 @@ class WingFg {
                 // pas de nouveau run : les donnees restent valables, on note seulement l'heure du controle
                 Application.Storage.setValue("chk", Time.now().value());
                 Application.Storage.deleteValue("err");
+                askPending();
                 registerRefresh();
             } else if (data.hasKey("v") && !forCurrentSpot(data)) {
                 // reponse pour un ancien spot (spot change pendant la requete) : on redemande
@@ -123,6 +124,7 @@ class WingFg {
                 saveState("okAt", Time.now().value());
                 Application.Storage.deleteValue("err");
                 data = null;    // place pour la relecture dans registerRefresh
+                askPending();
                 registerRefresh();
             } else if (data.hasKey("err")) {
                 Application.Storage.setValue("err", data["err"]);
@@ -411,18 +413,26 @@ class WingFg {
         return lastPosition();
     }
 
-    // Spot francais a plus de FAR_KM : de l'autre cote d'une frontiere il y en a peut-etre un plus pres
+    // Spot francais a plus de ASK_KM : de l'autre cote d'une frontiere il y en a peut-etre un plus pres
     // (Toscane : Barcaggio a 120 km, Viareggio a 15 km). La montre demande au site les spots autour
     // d'elle, une fois par 12 heures et par endroit (NEW_KM) : des spots s'ajoutent au site. onFound garde le plus
-    // proche. Renvoie true si elle demande.
-    function askNear(here as Array, km) as Boolean {
-        if (km <= FAR_KM) { return false; }
+    // proche. La demande attend les previsions du spot en cours (askPending) : posee avant, elle
+    // prenait le reveil de la meteo, qui arrivait 5 minutes plus tard.
+    function askNear(here as Array, km) as Void {
+        if (km <= ASK_KM) { return; }
         var p = Application.Storage.getValue("nearAt");
         var at = Application.Storage.getValue("nearTime");
         if (p instanceof Array && at != null && Time.now().value() - at < 43200
-                && distanceKm(here, (p[0] as Float), (p[1] as Float)) <= NEW_KM) { return false; }
-        setTileReq(here[0].format("%.3f") + "," + here[1].format("%.3f"));
-        return true;
+                && distanceKm(here, (p[0] as Float), (p[1] as Float)) <= NEW_KM) { return; }
+        Application.Storage.setValue("ask", here[0].format("%.3f") + "," + here[1].format("%.3f"));
+    }
+
+    // previsions recues : la demande en attente part au reveil suivant, ou rien n'etait a telecharger
+    function askPending() as Void {
+        var req = Application.Storage.getValue("ask");
+        if (req == null) { return; }
+        Application.Storage.deleteValue("ask");
+        setTileReq(req);
     }
 
     // Renvoie true si le spot a change, ou si une demande au site est posee. Hors de l'affichage : la recherche parcourt les 300 spots.
@@ -498,7 +508,8 @@ class WingFg {
         var cur = (lat != null && lon != null) ? distanceKm(here, lat, lon) : null;
         if (cur != null && km > cur - MARGE_KM) {
             Application.Storage.setValue("farAt", now);
-            return askNear(here, cur < km ? cur : km);
+            askNear(here, cur < km ? cur : km);
+            return false;
         }
         if (legacy) {
             Application.Properties.setValue("spotId", 0);
@@ -563,6 +574,7 @@ function setCurrentSpot(id, name, lat, lon) {
     Application.Storage.deleteValue("wind");
     Application.Storage.deleteValue("chk");
     Application.Storage.deleteValue("err");
+    Application.Storage.deleteValue("ask");
     Application.Properties.setValue("runAt", 0);
     Application.Properties.setValue("curModel", "");
     Application.Properties.setValue("tileReq", "");

@@ -152,6 +152,8 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     Test.assert(f.autoSpot());
     var french = Application.Properties.getValue("curId") as Number;
     Test.assert(french > 0 && french <= 1000);                           // Barcaggio, en attendant
+    Test.assert((Application.Properties.getValue("tileReq") as String).equals(""));    // la meteo d'abord
+    f.onBackgroundData({ "same" => true });
     Test.assert((Application.Properties.getValue("tileReq") as String).find("43.800,") == 0);
     f.onBackgroundData({ "spot" => [3001, "Viareggio", 43.865d, 10.235d, "p"] });
     Test.assertEqual(Application.Properties.getValue("curId"), 3001);
@@ -159,7 +161,8 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     // a plus de MARGE_KM du spot : pas de retour au spot francais, et une nouvelle demande
     Application.Storage.deleteValue("farAt");
     f.here = [43.8d, 10.9d];
-    Test.assert(f.autoSpot());
+    Test.assert(!f.autoSpot());
+    f.onBackgroundData({ "same" => true });
     Test.assertEqual(Application.Properties.getValue("curId"), 3001);
     f.onBackgroundData({ "spot" => [3002, "Plus loin", 44.5d, 9.0d, "p"] });
     Test.assertEqual(Application.Properties.getValue("curId"), 3001);
@@ -168,7 +171,8 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     // plus de 12 heures apres : des spots ont pu etre ajoutes au site, la montre redemande
     Application.Storage.setValue("nearTime", Time.now().value() - 45000);
     Application.Storage.deleteValue("farAt");
-    Test.assert(f.autoSpot());
+    Test.assert(!f.autoSpot());
+    f.onBackgroundData({ "same" => true });
     Test.assert((Application.Properties.getValue("tileReq") as String).find("43.800,") == 0);
     Application.Properties.setValue("tileReq", "");
     f.here = [48.78d, 2.45d];                                            // retour en region parisienne
@@ -179,7 +183,23 @@ function testFrontiere(logger as Test.Logger) as Boolean {
     return true;
 }
 
-// en automatique, un spot plus proche d'au moins MARGE_KM l'emporte, meme voisin du spot en cours
+// spot francais a plus de ASK_KM : la montre demande aussi ceux du site ; plus pres, rien
+(:test)
+function testSeuilDemandeSite(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.askNear([48.78d, 2.45d], 14.0);
+    f.askPending();
+    Test.assert((Application.Properties.getValue("tileReq") as String).equals(""));
+    f.askNear([48.78d, 2.45d], 16.0);
+    // pas avant les previsions
+    Test.assert((Application.Properties.getValue("tileReq") as String).equals(""));
+    f.onBackgroundData({ "same" => true });
+    Test.assert((Application.Properties.getValue("tileReq") as String).find("48.780,") == 0);
+    FakeFg.reset();
+    return true;
+}
+
 (:test)
 function testPlusProche(logger as Test.Logger) as Boolean {
     FakeFg.reset();

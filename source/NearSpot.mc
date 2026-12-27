@@ -14,6 +14,7 @@ const DEFAULT_LON = -1.51;
 const KEEP_KM = 25;             // Mazerolles par defaut est garde si la montre en est a moins de 25 km
 const AUTO_KM = 150;            // au-dela, pas de choix automatique
 const FAR_KM = 40;              // spot automatique plus loin que ca : la position part dans les statistiques (spots manquants)
+const ASK_KM = 15;              // spot francais plus loin que ca : on demande aussi ceux du site (askNear)
 const NEW_KM = 15;              // la montre a bouge de plus de 15 km depuis la derniere recherche : on cherche sans attendre l'heure
 const MOVE_KM = 50;             // la position meteo remplace un point GPS plus ancien a partir de cet ecart
 const MARGE_KM = 5;             // en automatique, le spot change si un autre est plus proche d'au moins 5 km

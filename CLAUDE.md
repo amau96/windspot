@@ -34,7 +34,7 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
   par `REMOVED` dans `build_tree.py`).
 - En France : `data/spots_extra.csv`, puis `python3 data/build_tree.py` et `python3 data/build_site.py`. Les listes
   sont dans l'app : il faut publier une version.
-- Choix automatique : à plus de 40 km du spot français trouvé, la montre demande aussi ceux du site et garde le
+- Choix automatique : à plus de 15 km du spot français trouvé (`ASK_KM`), la montre demande aussi ceux du site et garde le
   plus proche (`askNear`) ; tester une frontière après tout changement de ce choix.
 
 ## Mémoire : la contrainte principale
