@@ -37,6 +37,9 @@ Yes. It is in English, and switches to French on watches set to French.
 ### How do I change spot?
 On the watch or in the Connect IQ app, depending on the model. See the steps
 
+### Not interested in the spot picked automatically?
+You can ignore it on the watch: while it is shown, hold the UP button, go to Watch Face › Windspot › Customize, then choose “Ignore this spot”. The next one takes its place and automatic mode carries on. “Restore spots”, in the same menu, undoes it. From version 1.0.47, on watches that have this menu (not the Instinct 3 Solar).
+
 ### Is my location sent anywhere?
 It is compared with the list of spots on the watch. Only if no spot is close enough (or the nearest one is over 40 km away), an approximate location (within 10 km) is added to the anonymous statistics, to know where to add spots. Privacy
 
