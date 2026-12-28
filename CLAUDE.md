@@ -36,6 +36,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
   sont dans l'app : il faut publier une version.
 - Choix automatique : à plus de 15 km du spot français trouvé (`ASK_KM`), la montre demande aussi ceux du site et garde le
   plus proche (`askNear`) ; tester une frontière après tout changement de ce choix.
+- Spots ignorés (menu) : le service ne les connaît pas, le cadran les retire (`nearestIn`, `skipIgnored`) ; tout nouveau
+  choix automatique doit les exclure.
 
 ## Mémoire : la contrainte principale
 
@@ -113,6 +115,10 @@ Ils ne se voient pas au simulateur.
   `static` dans une classe `(:test)`.
 - Plantage pendant la recherche du spot : `fetch_error` code 2000 dans GA, mémoire libre avant la recherche dans
   `models` (témoin `crumb`, `noteCrash`).
+- Mise à jour installée : l'ancien cadran continue de tourner en mémoire pendant que le service est déjà le nouveau.
+  Ses `loadResource` lisent alors le nouveau fichier et peuvent rendre autre chose qu'une liste (fr970, 27/12/2026).
+  Trace ERA incohérente juste après une version : ERA traduit les adresses avec la nouvelle version ; les relire
+  dans le `.prg.debug.xml` de la version précédente.
 - En test (`--unit-test`), la montre simulée a 8 Mo : mesurer la mémoire dans l'app lancée normalement.
 
 ## Publier et surveiller

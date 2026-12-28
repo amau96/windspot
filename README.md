@@ -87,6 +87,9 @@ Un numéro qui ne correspond à aucun spot remet le choix automatique (`releaseS
   de 25 km ou s'il a été choisi au menu de la montre, sinon remplacé par le spot le plus proche.
 - Sur la montre (API 3.2 et plus, Forerunner 970 compris) : maintenir UP > Windspot > Personnaliser :
   Récents, Automatique, Près de moi, Façade > Département > Secteur > Spot.
+- « Ignorer ce spot » (même menu, en automatique) : le spot affiché sort du choix automatique et le suivant
+  prend sa place ; « Réactiver les spots » les reprend tous. Un spot ignoré reste choisissable à la main. Pas sur
+  l'Instinct 3 Solar ni les montres sans menu ; la liste reste sur la montre.
 - Sur le téléphone : réglage « Spot » dans l'app Connect IQ (version Store/bêta uniquement).
 - Le spot effectif est recopié dans les propriétés internes `curName/curLat/curLon`, lues par le service.
 

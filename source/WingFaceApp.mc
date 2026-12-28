@@ -67,6 +67,7 @@ class WingFg {
         Application.Storage.setValue("rx", Time.now().value());
         if (data instanceof Dictionary) {
             if (data.hasKey("cells")) { data = tileToSpot(data); }
+            if (data.hasKey("spot")) { skipIgnored(data); }
             if (data.hasKey("tile") || data.hasKey("spot")) {
                 var req = bgProp("tileReq", "");
                 Application.Properties.setValue("tileReq", "");
@@ -147,28 +148,49 @@ class WingFg {
     function tileToSpot(data as Dictionary) as Dictionary {
         var cells = data["cells"] as Array;
         data.remove("cells");
-        var req = bgProp("tileReq", "");
-        var c = req.find(",");
-        if (c == null) { data["tile"] = []; return data; }
-        var lat = req.substring(0, c).toFloat();
-        var lon = req.substring(c + 1, req.length()).toFloat();
-        var k = Math.cos(lat * Math.PI / 180.0);
-        var bd = 1.83;      // 150 km, en degres, au carre
-        var best = null;
-        for (var i = 0; i < cells.size(); i++) {
-            var y = cells[i][2] - lat;
-            var x = (cells[i][3] - lon) * k;
-            if (x * x + y * y < bd) {
-                bd = x * x + y * y;
-                best = cells[i];
-            }
-        }
+        var best = nearestCell(cells, bgProp("tileReq", ""));
         if (best == null) { data["tile"] = []; } else { data["spot"] = best; }
         return data;
     }
     (:himem)
     function tileToSpot(data as Dictionary) as Dictionary {
         return data;
+    }
+
+    // Spot de la case le plus proche de la demande (« lat,lon »), a moins de 150 km, hors spots ignores
+    function nearestCell(cells as Array, req as String) as Array? {
+        var c = req.find(",");
+        if (c == null) { return null; }
+        var lat = req.substring(0, c).toFloat();
+        var lon = req.substring(c + 1, req.length()).toFloat();
+        var k = Math.cos(lat * Math.PI / 180.0);
+        var bd = 1.83;      // 150 km, en degres, au carre
+        var best = null;
+        var out = ignoredSpots();
+        for (var i = 0; i < cells.size(); i++) {
+            var y = cells[i][2] - lat;
+            var x = (cells[i][3] - lon) * k;
+            if (x * x + y * y < bd && out.indexOf(cells[i][0]) < 0) {
+                bd = x * x + y * y;
+                best = cells[i];
+            }
+        }
+        return best;
+    }
+
+    // Le service a pris le plus proche sans savoir ce qui est ignore : on reprend dans la case. La meteo
+    // recue est celle de l'ancien, forCurrentSpot la refuse et la redemande
+    function skipIgnored(data as Dictionary) as Void {
+        var near = data["near"];
+        var req = bgProp("tileReq", "");
+        if (near == null || req.find(",") == null || ignoredSpots().indexOf((data["spot"] as Array)[0]) < 0) { return; }
+        var best = nearestCell(near as Array, req);
+        if (best == null) {
+            data.remove("spot");
+            data["tile"] = [];
+        } else {
+            data["spot"] = best;
+        }
     }
 
     // Spot hors de France recu du service : choisi par son numero (« #1149 »), ou le plus proche

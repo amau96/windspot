@@ -20,7 +20,9 @@ enum {
     ENTRY_RECENT,   // donnees : liste de spots recents
     ENTRY_NEAR,     // donnees : position [lat, lon]
     ENTRY_AUTO,     // retour au choix automatique, sans donnees
-    ENTRY_DATA      // menu « Donnees affichees » (montres sans editeur natif)
+    ENTRY_DATA,     // menu « Donnees affichees » (montres sans editeur natif)
+    ENTRY_IGNORE,   // ecarter le spot affiche du choix automatique
+    ENTRY_RESTORE   // reprendre tous les spots ignores
 }
 
 function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
@@ -43,9 +45,17 @@ function addPlaces(entries as Array) as Void {
     if (here != null) {
         // seul moyen d'y revenir sur les montres sans liste des spots dans les reglages du telephone
         entries.add(autoEntry());
+        var id = Application.Properties.getValue("curId");
+        if (Application.Properties.getValue("spotId") == 0 && id != null && id > 0) {
+            entries.add([tr("Ignorer ce spot", "Ignore this spot"), Application.Properties.getValue("curName"), ENTRY_IGNORE, null]);
+        }
         if (boxKm(here) <= AUTO_KM || worldNear(here) != null) {
             entries.add([tr("Près de moi", "Near me"), tr("10 spots les plus proches", "10 nearest spots"), ENTRY_NEAR, here]);
         }
+    }
+    var n = ignoredSpots().size();
+    if (n > 0) {
+        entries.add([tr("Réactiver les spots", "Restore spots"), n.toString() + tr(" ignoré(s)", " ignored"), ENTRY_RESTORE, null]);
     }
     var index = WatchUi.loadResource(Rez.JsonData.SpotIndex) as Array;
     for (var i = 0; i < index.size(); i++) {
@@ -256,6 +266,36 @@ function chooseAuto() as Void {
     WatchUi.requestUpdate();
 }
 
+// « Ignorer ce spot » (en automatique) : il sort du choix, le suivant prend sa place
+function ignoreSpot(f as WingFg) as Void {
+    var id = Application.Properties.getValue("curId");
+    if (id == null || id <= 0) { return; }
+    var list = ignoredSpots();
+    if (list.indexOf(id) < 0) { list.add(id); }
+    Application.Storage.setValue("ignored", list);
+    restartAuto(f);
+}
+
+function restoreSpots(f as WingFg) as Void {
+    Application.Storage.deleteValue("ignored");
+    if (Application.Properties.getValue("spotId") == 0) { restartAuto(f); }
+}
+
+// Choix automatique repris de zero : sans spot en cours, sinon la marge de 5 km le garderait ; le site
+// est redemande sans attendre les 12 heures (nearAt)
+function restartAuto(f as WingFg) as Void {
+    setCurrentSpot(0, "", "", "");
+    setSpotSource("aucun");
+    Application.Storage.setValue("autoInit", true);
+    Application.Storage.setValue("seenId", 0);
+    Application.Storage.deleteValue("farAt");
+    Application.Storage.deleteValue("nearAt");
+    Application.Storage.deleteValue("legacy");
+    f.autoSpot();
+    f.registerRefresh();
+    WatchUi.requestUpdate();
+}
+
 (:nomono)
 function searchNow(f as WingFg) as Void {
     f.autoSpot();
@@ -282,8 +322,12 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
         var kind = e[2];
         var title = e[0] as String;
         var sub = null;
-        if (kind == ENTRY_SPOT || kind == ENTRY_AUTO) {
-            if (kind == ENTRY_AUTO) {
+        if (kind == ENTRY_SPOT || kind == ENTRY_AUTO || kind == ENTRY_IGNORE || kind == ENTRY_RESTORE) {
+            if (kind == ENTRY_IGNORE) {
+                ignoreSpot(new WingFg());
+            } else if (kind == ENTRY_RESTORE) {
+                restoreSpots(new WingFg());
+            } else if (kind == ENTRY_AUTO) {
                 chooseAuto();
             } else {
                 chooseSpot(e[3] as Array);

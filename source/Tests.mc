@@ -117,6 +117,43 @@ function testAutoPuisVoyage(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// « Ignorer ce spot » : Miribel-Jonage (469) laisse la place au Grand Large (492), puis revient
+(:test)
+function testIgnorerUnSpot(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new FakeFg();
+    f.here = [45.812d, 4.955d];
+    Test.assert(f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 469);
+    ignoreSpot(f);
+    Test.assertEqual(Application.Properties.getValue("curId"), 492);
+    Application.Storage.deleteValue("farAt");
+    Test.assert(!f.autoSpot());                                          // il ne revient pas
+    restoreSpots(f);
+    Test.assertEqual(Application.Properties.getValue("curId"), 469);
+    FakeFg.reset();
+    return true;
+}
+
+// hors de France : un spot ignore de la case est saute
+(:test)
+function testIgnorerSpotDuSite(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var near = [[3041, "Balerma", 36.699, -2.842, "p"], [3042, "Almerimar", 36.700, -2.790, "p"]];
+    var f = new WingFg();
+    Application.Storage.setValue("ignored", [3042]);
+    Application.Properties.setValue("tileReq", "36.701,-2.791");
+    var data = { "spot" => near[1], "near" => near };
+    f.skipIgnored(data);
+    Test.assertEqual((data["spot"] as Array)[0], 3041);
+    Application.Storage.setValue("ignored", [3041, 3042]);
+    data = { "spot" => near[1], "near" => near };
+    f.skipIgnored(data);
+    Test.assert(!data.hasKey("spot"));
+    FakeFg.reset();
+    return true;
+}
+
 (:test)
 function testSpotChoisiNeBougePas(logger as Test.Logger) as Boolean {
     FakeFg.reset();

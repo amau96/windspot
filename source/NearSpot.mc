@@ -81,10 +81,15 @@ function boxKm(here as Array) as Float {
 // Spot le plus proche [nom, lat, lon, numero], quelle que soit la distance. Distances comparees au
 // carre, en degres de latitude : un seul cosinus, la recherche tient dans le temps de calcul permis
 function nearestSpot(here as Array) as Array? {
-    var best = [null, 1000000.0];
+    var best = [null, 1000000.0, ignoredSpots()];
     var k = Math.cos((here[0] as Double or Float) * Math.PI / 180.0);
     for (var n = 0; n < SPOT_GROUP_COUNT; n++) {
-        nearestIn(WatchUi.loadResource(spotGroupResource(n)) as Array, here, k, best);
+        var list = WatchUi.loadResource(spotGroupResource(n));
+        // mise a jour installee pendant que l'ancien cadran tourne encore : il lit le nouveau fichier et
+        // peut recevoir autre chose qu'une liste (fr970, 1.0.44 -> 1.0.45). Le spot reste, essai plus tard.
+        if (!(list instanceof Array)) { return null; }
+        nearestIn(list, here, k, best);
+        list = null;    // place pour la suivante
     }
     return best[0] as Array?;
 }
@@ -99,11 +104,17 @@ function nearestIn(items as Array, here as Array, k, best as Array) as Void {
         var y = it[1] - here[0];
         var x = (it[2] - here[1]) * k;
         var d = x * x + y * y;
-        if (d < best[1]) {
+        if (d < best[1] && (best[2] as Array).indexOf(it[3]) < 0) {
             best[0] = it;
             best[1] = d;
         }
     }
+}
+
+// Spots ecartes du choix automatique (menu « Ignorer ce spot ») ; choisis a la main, ils restent possibles
+function ignoredSpots() as Array {
+    var l = Application.Storage.getValue("ignored");
+    return (l instanceof Array) ? l : [];
 }
 
 // Le spot a-t-il ete choisi au menu de la montre ?
