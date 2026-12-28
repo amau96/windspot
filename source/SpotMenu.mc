@@ -267,6 +267,7 @@ function chooseAuto() as Void {
 }
 
 // « Ignorer ce spot » (en automatique) : il sort du choix, le suivant prend sa place
+(:nomono)
 function ignoreSpot(f as WingFg) as Void {
     var id = Application.Properties.getValue("curId");
     if (id == null || id <= 0) { return; }
@@ -276,6 +277,7 @@ function ignoreSpot(f as WingFg) as Void {
     restartAuto(f);
 }
 
+(:nomono)
 function restoreSpots(f as WingFg) as Void {
     Application.Storage.deleteValue("ignored");
     if (Application.Properties.getValue("spotId") == 0) { restartAuto(f); }
@@ -283,6 +285,7 @@ function restoreSpots(f as WingFg) as Void {
 
 // Choix automatique repris de zero : sans spot en cours, sinon la marge de 5 km le garderait ; le site
 // est redemande sans attendre les 12 heures (nearAt)
+(:nomono)
 function restartAuto(f as WingFg) as Void {
     setCurrentSpot(0, "", "", "");
     setSpotSource("aucun");
@@ -292,8 +295,25 @@ function restartAuto(f as WingFg) as Void {
     Application.Storage.deleteValue("nearAt");
     Application.Storage.deleteValue("legacy");
     f.autoSpot();
+    // hors de France : la case deja recue suffit, sans attendre le site (10 minutes, ou le telephone)
+    var req = bgProp("tileReq", "");
+    var near = Application.Storage.getValue("near");
+    if (spotMissing() && near instanceof Array) {
+        var sp = f.nearestCell(near, req);
+        if (sp != null) { f.onFound({ "spot" => sp }, req); }
+    }
     f.registerRefresh();
     WatchUi.requestUpdate();
+}
+
+(:nomono)
+function changeIgnored(add as Boolean) as Void {
+    if (add) { ignoreSpot(new WingFg()); } else { restoreSpots(new WingFg()); }
+}
+
+// Instinct 3 Solar : entrees absentes du menu (addPlaces), pas de code pour rien
+(:mono)
+function changeIgnored(add as Boolean) as Void {
 }
 
 (:nomono)
@@ -323,10 +343,8 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
         var title = e[0] as String;
         var sub = null;
         if (kind == ENTRY_SPOT || kind == ENTRY_AUTO || kind == ENTRY_IGNORE || kind == ENTRY_RESTORE) {
-            if (kind == ENTRY_IGNORE) {
-                ignoreSpot(new WingFg());
-            } else if (kind == ENTRY_RESTORE) {
-                restoreSpots(new WingFg());
+            if (kind == ENTRY_IGNORE || kind == ENTRY_RESTORE) {
+                changeIgnored(kind == ENTRY_IGNORE);
             } else if (kind == ENTRY_AUTO) {
                 chooseAuto();
             } else {

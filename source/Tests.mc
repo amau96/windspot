@@ -118,7 +118,7 @@ function testAutoPuisVoyage(logger as Test.Logger) as Boolean {
 }
 
 // « Ignorer ce spot » : Miribel-Jonage (469) laisse la place au Grand Large (492), puis revient
-(:test)
+(:test, :nomono)
 function testIgnorerUnSpot(logger as Test.Logger) as Boolean {
     FakeFg.reset();
     var f = new FakeFg();
@@ -131,6 +131,40 @@ function testIgnorerUnSpot(logger as Test.Logger) as Boolean {
     Test.assert(!f.autoSpot());                                          // il ne revient pas
     restoreSpots(f);
     Test.assertEqual(Application.Properties.getValue("curId"), 469);
+    FakeFg.reset();
+    return true;
+}
+
+// hors de France : la case gardee donne le suivant tout de suite, sans demande au site
+(:test, :nomono)
+function testIgnorerHorsDeFrance(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var near = [[3041, "Balerma", 36.699, -2.842, "p"], [3042, "Almerimar", 36.700, -2.790, "p"]];
+    var f = new FakeFg();
+    f.here = [36.701d, -2.791d];
+    Test.assert(f.autoSpot());
+    f.onBackgroundData({ "spot" => near[1], "near" => near });
+    Test.assertEqual(Application.Properties.getValue("curId"), 3042);
+    ignoreSpot(f);
+    Test.assertEqual(Application.Properties.getValue("curId"), 3041);
+    Test.assertEqual(Application.Properties.getValue("curModel"), "p");
+    Test.assert((Application.Properties.getValue("tileReq") as String).equals(""));
+    // tout est ignore : plus de spot, la montre redemande au site
+    ignoreSpot(f);
+    Test.assertEqual(Application.Properties.getValue("curId"), 0);
+    Test.assert((Application.Properties.getValue("tileReq") as String).find("36.701,") == 0);
+    // le service rend encore un spot ignore : refuse
+    f.onBackgroundData({ "spot" => near[1], "near" => near });
+    Test.assertEqual(Application.Properties.getValue("curId"), 0);
+    restoreSpots(f);
+    Test.assertEqual(Application.Properties.getValue("curId"), 3042);
+    // choisi a la main, un spot ignore s'affiche et ne bouge pas
+    Application.Storage.setValue("ignored", [3042]);
+    setCurrentSpot(3042, "Almerimar", 36.700, -2.790);
+    Application.Properties.setValue("spotId", 3042);
+    Application.Storage.deleteValue("farAt");
+    Test.assert(!f.autoSpot());
+    Test.assertEqual(Application.Properties.getValue("curId"), 3042);
     FakeFg.reset();
     return true;
 }
