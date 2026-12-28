@@ -448,6 +448,8 @@ header{{position:relative;color:#fff;background:var(--deep);overflow:hidden}}
 .scene{{position:absolute;inset:0;width:100%;height:100%}}
 nav{{position:relative;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;max-width:calc(1240px + 2*max(5vw,16px));margin:auto;padding:14px max(5vw,16px);font-weight:600}}
 nav b{{font-size:22px;font-weight:800;margin-right:auto}}nav a{{padding:10px 0;text-decoration:none}}nav a:hover{{text-decoration:underline}}
+nav{{z-index:5;padding-right:calc(max(5vw,16px) + 56px)}}.burger{{position:absolute;top:16px;right:max(5vw,16px)}}.burger summary{{display:block;width:44px;height:44px;border:1px solid #fff9;border-radius:8px;font-size:24px;line-height:42px;text-align:center;list-style:none;cursor:pointer}}.burger summary::-webkit-details-marker{{display:none}}.burger summary:focus-visible{{outline:3px solid #ffd9a0;outline-offset:3px}}
+.burger div{{position:absolute;top:52px;right:0;display:grid;width:max-content;padding:8px 20px;border-radius:12px;background:#052f3f;box-shadow:0 8px 24px #0006}}
 .first{{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:32px;align-items:center;max-width:calc(1240px + 2*max(5vw,16px));margin:auto;padding:8px max(5vw,16px) 36px;min-height:600px}}
 .say{{align-self:start;padding-top:56px;max-width:480px}}.say p{{font-size:20px;margin:18px 0 26px;max-width:34ch}}.say small{{display:block;margin-top:12px;font-size:15px}}
 .go{{display:inline-block;background:var(--kite);color:#fff;font-weight:700;font-size:18px;padding:14px 24px;border-radius:8px;text-decoration:none}}.go:hover{{background:#b93616}}
@@ -481,7 +483,7 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 </head>
 <body>
 <header>
-{hero(t).split('<div class="first">')[0]}<nav><b>Windspot</b><a href="#spots">{t["nav"][0]}</a><a href="{t["world"][0]}">{t["world"][1]}</a><a href="#montres">{t["nav"][1]}</a><a href="{t["other"][0]}" hreflang="{t["other"][2]}" lang="{t["other"][2]}">{t["other"][1]}</a></nav>
+{hero(t).split('<div class="first">')[0]}<nav><b>Windspot</b><a href="#spots">{t["nav"][0]}</a><a href="{t["world"][0]}">{t["world"][1]}</a><a href="#montres">{t["nav"][1]}</a><a href="{t["other"][0]}" hreflang="{t["other"][2]}" lang="{t["other"][2]}">{t["other"][1]}</a><details class="burger"><summary aria-label="Menu">☰</summary><div onclick="this.parentNode.open=false"><a href="#faq">{t["h_faq"]}</a><a href="#changer-de-spot">{t["h_how"]}</a>{t["links"]}</div></details></nav>
 <div class="first">{hero(t).split('<div class="first">')[1]}
 </header>
 <main>
@@ -490,7 +492,7 @@ footer{{background:#052f3f;color:#fff;font-size:15px}}footer .links{{display:fle
 <section class="band"><h2>{t["h_shots"]}</h2><div class="three shots">{shots}</div></section>
 <section class="band sun" id="montres"><h2>{t["h_watch"]}</h2><p>{t["watch"]}</p><dl>{fams}</dl></section>
 <section class="band" id="changer-de-spot"><h2>{t["h_how"]}</h2><p>{t["how_lead"]}</p><div class="three">{how}</div><p class="note">{t["how_note"]}</p></section>
-<section class="band"><h2>{t["h_faq"]}</h2><div class="faq">{faq}</div></section>
+<section class="band" id="faq"><h2>{t["h_faq"]}</h2><div class="faq">{faq}</div></section>
 </main>
 <footer class="band"><div><a class="go" href="{t["store"]}">{t["cta"]}</a><div class="links">{t["links"]}</div><p>{t["legal"]}</p><p>{t["map_credit"]}</p></div></footer>
 {SCRIPT}
