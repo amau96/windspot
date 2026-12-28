@@ -549,7 +549,8 @@ FR = dict(
          ("Comment voir le vent en nœuds sur une Garmin ?", "Installe Windspot depuis le Connect IQ Store et choisis-le comme cadran : le vent est affiché en nœuds, rien à régler."),
          ("Existe-t-il un cadran Garmin gratuit pour le kitesurf ?", "Oui, Windspot est gratuit, sans compte ni abonnement."),
          ("Comment voir les prévisions AROME sur une Garmin fēnix ?", "Windspot utilise le modèle AROME HD de Météo-France, complété par ARPEGE et ICON au-delà de son échéance. La liste des fēnix compatibles est sur la fiche du Connect IQ Store.")],
-    links='<a href="spots">Numéros des spots</a><a href="privacy">Confidentialité</a><a href="https://github.com/amau96/windspot">Code source</a>',
+    links=f'<a href="https://apps.garmin.com/fr-FR/{APP}">Donner mon avis</a>'
+          '<a href="spots">Numéros des spots</a><a href="privacy">Confidentialité</a><a href="https://github.com/amau96/windspot">Code source</a>',
     legal=f"Données météo : <a href=\"https://open-meteo.com\">Open-Meteo.com</a> (CC BY 4.0). Windspot est un projet indépendant, sans lien avec Garmin. {SOFT} et les noms de montres sont des marques de Garmin.")
 EN = dict(
     lang="en", up="../", url=SITE + "en/", store="https://apps.garmin.com/en-US/" + APP, other=("../", "Français", "fr"),
@@ -594,7 +595,8 @@ EN = dict(
          ("How do I see the wind in knots on a Garmin watch?", "Install Windspot from the Connect IQ Store and select it as your watch face: wind is shown in knots, with nothing to set up."),
          ("Is there a free Garmin watch face for kitesurfing?", "Yes, Windspot is free, with no account or subscription."),
          ("How do I get AROME forecasts on a Garmin fēnix?", "Windspot uses Météo-France's AROME HD model, extended with ARPEGE and ICON beyond its range. The compatible fēnix models are listed on the Connect IQ Store page.")],
-    links='<a href="../spots">Spot numbers</a><a href="../privacy">Privacy</a><a href="https://github.com/amau96/windspot">Source code</a>',
+    links=f'<a href="https://apps.garmin.com/en-US/{APP}">Send feedback</a>'
+          '<a href="../spots">Spot numbers</a><a href="../privacy">Privacy</a><a href="https://github.com/amau96/windspot">Source code</a>',
     legal=f"Weather data: <a href=\"https://open-meteo.com\">Open-Meteo.com</a> (CC BY 4.0). Windspot is an independent project, not affiliated with Garmin. {SOFT} and watch names are Garmin trademarks.")
 
 if __name__ == "__main__":
