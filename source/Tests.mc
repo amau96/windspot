@@ -5,6 +5,7 @@ import Toybox.Position;
 import Toybox.System;
 import Toybox.Test;
 import Toybox.Time;
+import Toybox.WatchUi;
 
 // Tests au simulateur (tools/test.sh). Les fonctions (:test) sont retirees des versions publiees.
 
@@ -564,5 +565,40 @@ function testDessin(logger as Test.Logger) as Boolean {
     Application.Storage.setValue("wind", wind);
     view.onUpdate(dc);                                          // previsions vieilles de 2 jours
     FakeFg.reset();
+    return true;
+}
+
+// seuil de la courbe : regle au telephone, borne, 12 si la valeur est inutilisable
+(:test)
+function testSeuil(logger as Test.Logger) as Boolean {
+    var v = new WingFaceView();
+    var before = Application.Properties.getValue("windMin");
+    Test.assertEqual(before, 12);
+    var cases = [[9, 9], [20, 20], [3, 8], [50, 20], [12, 12]];
+    for (var i = 0; i < cases.size(); i++) {
+        Application.Properties.setValue("windMin", cases[i][0]);
+        Test.assertEqual(v.windMin(), cases[i][1]);
+    }
+    // couleurs : bleu sous le seuil, tranches habituelles a partir de lui (vent en dixiemes)
+    var bands = [[9, 70, 0], [9, 80, 1], [9, 90, 2], [9, 160, 3], [12, 110, 1], [12, 120, 2], [12, 250, 5],
+        [8, 70, 0], [8, 80, 2], [18, 170, 1], [18, 180, 3]];
+    for (var i = 0; i < bands.size(); i++) {
+        Application.Properties.setValue("windMin", bands[i][0]);
+        v.loadData();
+        Test.assertEqual(v.band(bands[i][1]), bands[i][2]);
+    }
+    Application.Properties.setValue("windMin", 12);
+    return true;
+}
+
+// la version ferme le menu de la montre, et la toucher ne fait rien
+(:test)
+function testVersionAuMenu(logger as Test.Logger) as Boolean {
+    var d = rootSpotMenu()[1] as SpotMenuDelegate;
+    var i = d.entries.size() - 1;
+    var e = d.entries[i] as Array;
+    Test.assertEqual(e[2], ENTRY_VERSION);
+    Test.assert((e[1] as String).equals(APP_VERSION));
+    d.onSelect(new WatchUi.MenuItem("Version", null, i, {}));
     return true;
 }

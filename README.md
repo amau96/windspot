@@ -35,13 +35,14 @@ Windspot est un projet indépendant, sans lien avec Garmin. / Independent projec
   Seulement sur les ecrans de plus de 240 px (pas sur les petits ecrans ni sur l'Instinct 3 Solar). Une icone qui tombe sur un repere
   (0, 6, 12, 18) ou sur le trait de l'heure actuelle est poussee vers l'interieur du cadran, sans changer son heure.
 - Mode matin (avant l'heure réglée, 10 h par défaut) : heure, date, vent actuel et max de la journée sur une ligne (« 5 nd · max 8 nd à 15h », minuit à minuit),
-  courbe sur 5 jours colorée par tranche, ligne pointillée à 12 nd, séparations de jours, curseur.
+  courbe sur 5 jours colorée par tranche, ligne pointillée au seuil de vent (12 nd par défaut), séparations de jours, curseur.
 - Reste de la journée : heure en grand, date, vent actuel, anneau.
 - Veille (always-on) : heure et anneau atténués, léger décalage anti marquage.
 - Données anciennes : « MAJ 5h » en haut et vent en gris ; après 12 h sans prévision, le vent et la courbe
   laissent place à « Pas de prévision depuis 38 h · ouvre Garmin Connect sur ton tél. » (en jours au-delà de 48 h) et l'anneau passe en gris.
 
 Seuils (nœuds) : moins de 8 bleu, 8 à 12 vert d'eau (léger), 12 à 16 vert, 16 à 20 jaune, 20 à 25 orange, plus de 25 rouge.
+Le 12 suit le réglage « Seuil de vent » : bleu ciel jusqu'au seuil, couleurs habituelles à partir de lui.
 Pour les changer : couleurs `COLORS`, `DIM_COLORS` (et `MIP_COLORS` pour les écrans 64 couleurs comme la fenix 6)
 en haut de `source/WingFaceView.mc`,
 et la fonction `band()`.
@@ -90,6 +91,7 @@ Un numéro qui ne correspond à aucun spot remet le choix automatique (`releaseS
 - « Ignorer ce spot » (même menu, en automatique) : le spot affiché sort du choix automatique et le suivant
   prend sa place ; « Réactiver les spots » les reprend tous. Un spot ignoré reste choisissable à la main. Pas sur
   l'Instinct 3 Solar ni les montres sans menu ; la liste reste sur la montre.
+- Dernière ligne de ce menu : le numéro de version.
 - Sur le téléphone : réglage « Spot » dans l'app Connect IQ (version Store/bêta uniquement).
 - Le spot effectif est recopié dans les propriétés internes `curName/curLat/curLon`, lues par le service.
 
@@ -100,7 +102,9 @@ sont générés par `python3 data/build_site.py` (nombres de spots et de montres
 
 ## Réglages (app Connect IQ du téléphone)
 
-- Spot (liste, selon la montre) ou « Numéro du spot »
+- Spot (liste rangée par département, de 01 à 95, selon la montre) ou « Numéro du spot »
+- Seuil de vent (`windMin`, 8 à 20 nd, 12 par défaut) : ligne pointillée de la courbe, début du vert, et colonnes pleines sur
+  l'Instinct 3 Solar
 - Statistiques anonymes (activées par défaut)
 
 ## Compiler et tester

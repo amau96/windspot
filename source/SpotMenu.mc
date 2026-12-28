@@ -22,7 +22,8 @@ enum {
     ENTRY_AUTO,     // retour au choix automatique, sans donnees
     ENTRY_DATA,     // menu « Donnees affichees » (montres sans editeur natif)
     ENTRY_IGNORE,   // ecarter le spot affiche du choix automatique
-    ENTRY_RESTORE   // reprendre tous les spots ignores
+    ENTRY_RESTORE,  // reprendre tous les spots ignores
+    ENTRY_VERSION   // numero de version, pour information
 }
 
 function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
@@ -34,6 +35,7 @@ function rootSpotMenu() as [WatchUi.Views, WatchUi.InputDelegates] {
         entries.add([tr("Récents", "Recent"), recentNames(recent), ENTRY_RECENT, recent]);
     }
     addPlaces(entries);
+    entries.add(["Version", APP_VERSION, ENTRY_VERSION, null]);
     var cur = Application.Properties.getValue("curName");
     return spotMenu(tr("Spot : ", "Spot: ") + (cur == null || cur.toString().equals("") ? tr("à choisir", "none") : cur.toString()), entries, 1);
 }
@@ -342,6 +344,7 @@ class SpotMenuDelegate extends WatchUi.Menu2InputDelegate {
         var kind = e[2];
         var title = e[0] as String;
         var sub = null;
+        if (kind == ENTRY_VERSION) { return; }
         if (kind == ENTRY_SPOT || kind == ENTRY_AUTO || kind == ENTRY_IGNORE || kind == ENTRY_RESTORE) {
             if (kind == ENTRY_IGNORE || kind == ENTRY_RESTORE) {
                 changeIgnored(kind == ENTRY_IGNORE);

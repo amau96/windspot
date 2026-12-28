@@ -13,7 +13,7 @@ import Toybox.WatchUi;
 // Toutes les valeurs de vent sont en dixiemes de noeud (entiers).
 class WingFaceView extends WatchUi.WatchFace {
 
-    // Seuils (dixiemes de noeud) : <8 bleu, 8-12 bleu ciel, 12-16 vert, 16-20 jaune, 20-25 orange, >25 rouge
+    // Seuils (dixiemes de noeud) : <8 bleu, 8-12 bleu ciel, 12-16 vert (12 = reglage windMin), 16-20 jaune, 20-25 orange, >25 rouge
     const COLORS = [0x3A78D0, 0x4FB8F0, 0x7BDB4A, 0xF2C037, 0xF08A24, 0xE24B4A];
     const DIM_COLORS = [0x1A3766, 0x235A78, 0x3D6D25, 0x7A601C, 0x78450F, 0x712524];
     // Ecrans MIP 64 couleurs (fenix 6) : teintes exactes de la palette, sinon le jaune vire a l'orange
@@ -31,7 +31,7 @@ class WingFaceView extends WatchUi.WatchFace {
     var cDays = 0xD0CEC6;    // jours sous la courbe
     var cSoft = 0x9A9890;    // pic du jour, nom du spot
     var cSoft2 = 0x8F8D86;   // lignes d'aide du chargement
-    var cLine = 0x999999;    // ligne pointillee des 12 nd
+    var cLine = 0x999999;    // ligne pointillee du seuil
     var cSep = 0x777777;     // separations des jours
     var cStale = STALE_COLOR;
     var cHour = 0xDCDAF2;    // heures
@@ -53,6 +53,7 @@ class WingFaceView extends WatchUi.WatchFace {
     var t0 = 0;
     var fetchedAt = 0;
     var testMode = false;
+    var lim = 12;        // seuil de vent (windMin), relu a chaque dessin
     var dirs = null;     // direction du vent par heure (degres, d'ou il vient), -1 si inconnue
     var curVal = 0;      // vent actuel, interpole entre l'heure en cours et la suivante (dixiemes de noeud)
     var curDir = -1;     // direction actuelle, interpolee de meme (-1 si inconnue)
@@ -153,6 +154,7 @@ class WingFaceView extends WatchUi.WatchFace {
     // ---------- donnees ----------
 
     function loadData() {
+        lim = windMin();
         testMode = (prop("testMode", false) == true);
         if (testMode) {
             buildTest();
@@ -215,12 +217,19 @@ class WingFaceView extends WatchUi.WatchFace {
         return testMode ? new TestClock(10, 23) : System.getClockTime();
     }
 
+    // Vent a partir duquel on navigue (noeuds, reglage du telephone) : ligne pointillee de la courbe et
+    // debut du vert
+    function windMin() as Number {
+        var v = bgProp("windMin", 12) as Number;
+        return v < 8 ? 8 : (v > 20 ? 20 : v);
+    }
+
     // Tranche de couleur d'apres le vent arrondi au noeud, comme le chiffre affiche
     // (15,6 nd s'affiche « 16 nd » : il doit etre jaune, pas vert)
     function band(t) {
         var k = (t + 5) / 10;
         if (k < 8) { return 0; }
-        if (k < 12) { return 1; }
+        if (k < lim) { return 1; }     // sous le seuil : bleu, meme au-dela de 16 nd
         if (k < 16) { return 2; }
         if (k < 20) { return 3; }
         if (k < 25) { return 4; }
@@ -793,8 +802,9 @@ class WingFaceView extends WatchUi.WatchFace {
         var x0 = cx - ((tiny ? 97 : 110) * u).toNumber();
         var wTot = ((tiny ? 195 : 220) * u).toNumber();
         var yb = cy + ((tiny ? 104 : 98) * u).toNumber();
-        // echelle automatique : haut du graphique = max de la periode (entre 16 et 40 nd)
-        var vmax = 160;
+        // echelle automatique : haut du graphique = max de la periode (entre 16 et 40 nd ; plus de 16 si le
+        // seuil depasse 12, pour que sa ligne ne monte jamais plus haut que les trois quarts)
+        var vmax = lim > 12 ? lim * 40 / 3 : 160;
         for (var i = 0; i < n; i++) {
             if (vals[off + i] > vmax) { vmax = vals[off + i]; }
         }
@@ -834,20 +844,20 @@ class WingFaceView extends WatchUi.WatchFace {
         }
         dc.setPenWidth(1);
 
-        // ligne pointillee a 12 noeuds
-        var y12 = yb - (120 * k).toNumber();
+        // ligne pointillee au seuil (12 noeuds par defaut)
+        var y12 = yb - (lim * 10 * k).toNumber();
         dc.setColor(cLine, Graphics.COLOR_TRANSPARENT);
         for (var x = x0; x < x0 + wTot; x += 8) {
             dc.drawLine(x, y12, x + 4, y12);
         }
-        // repere « 12 » au bout de la ligne pointillee (l'echelle est automatique). Sans police
+        // repere « 12 » (le seuil) au bout de la ligne pointillee (l'echelle est automatique). Sans police
         // vectorielle, il est ecrit dans la meme police que la ligne vent et se confond avec l'heure
         // du pic juste au-dessus (« 13h ») : il passe alors a gauche, au debut de la ligne.
         if (!tiny) {
             if (fontLabel == Graphics.FONT_XTINY) {
-                dc.drawText(x0 - (3 * u).toNumber(), y12, fontLabel, "12", Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(x0 - (3 * u).toNumber(), y12, fontLabel, lim.toString(), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
             } else {
-                dc.drawText(x0 + wTot + (3 * u).toNumber(), y12, fontLabel, "12", Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(x0 + wTot + (3 * u).toNumber(), y12, fontLabel, lim.toString(), Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             }
         }
 
@@ -1046,7 +1056,7 @@ class WingFaceView extends WatchUi.WatchFace {
 
     // ---------- ecran noir et blanc (Instinct 3 Solar, 176 px) ----------
     // Petite fenetre : vent actuel et sa direction. A gauche : date et pic du jour.
-    // Centre : heure. Bas : courbe 5 jours, heures a 12 nd et plus en plein, les autres en contour
+    // Centre : heure. Bas : courbe 5 jours, heures au seuil (12 nd) et plus en plein, les autres en contour
     // (le seuil « ca navigue » remplace les couleurs).
     // Code reserve a la montre noir et blanc (annotation mono, exclue des autres montres dans
     // les fichiers jungle) : la memoire du cadran est comptee partout
@@ -1140,7 +1150,7 @@ class WingFaceView extends WatchUi.WatchFace {
     function drawMonoChart(dc, x0, wTot, top, yb, off, n) {
         var hc = yb - top;
         if (hc > 40) { hc = 40; }
-        var vmax = 160;
+        var vmax = lim > 12 ? lim * 40 / 3 : 160;    // voir drawChart
         for (var i = 0; i < n; i++) {
             if (vals[off + i] > vmax) { vmax = vals[off + i]; }
         }
@@ -1149,14 +1159,14 @@ class WingFaceView extends WatchUi.WatchFace {
         var info = Gregorian.info(new Time.Moment(t0 + off * 3600), Time.FORMAT_SHORT);
         var h0 = info.hour;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        // colonnes pleines a 12 nd et plus (arrondi au noeud), puis ligne continue du vent par-dessus
+        // colonnes pleines au seuil et plus (arrondi au noeud), puis ligne continue du vent par-dessus
         var px = 0;
         var py = 0;
         for (var i = 0; i < n; i++) {
             var tn = vals[off + i];
             if (tn > CAP) { tn = CAP; }
             var yTop = yb - (tn * k).toNumber();
-            if ((tn + 5) / 10 >= 12) {
+            if ((tn + 5) / 10 >= lim) {
                 var xl = x0 + (i * wTot) / n;
                 var xr = x0 + ((i + 1) * wTot) / n;
                 dc.fillRectangle(xl, yTop, (xr - xl) < 1 ? 1 : xr - xl, yb - yTop);
@@ -1167,8 +1177,8 @@ class WingFaceView extends WatchUi.WatchFace {
             py = yTop;
         }
         dc.drawLine(x0, yb, x0 + wTot, yb);
-        // 12 nd : pointilles
-        var y12 = yb - (120 * k).toNumber();
+        // seuil : pointilles
+        var y12 = yb - (lim * 10 * k).toNumber();
         for (var x = x0; x < x0 + wTot; x += 4) {
             dc.drawPoint(x, y12);
         }

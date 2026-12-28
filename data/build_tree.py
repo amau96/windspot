@@ -263,6 +263,12 @@ def write_phone_settings(out, flat, top):
             kw = [w for w in re.split(r"[ '-]", parts[0]) if len(w) >= 4]
             name = (kw[-1] + " - " if kw else "") + parts[-1]
         labels.append((nd[3], f"{c} · {name}"))
+
+    # de 01 a 95 sans tenir compte des facades (2A et 2B entre 19 et 21), les noms de zone a la fin
+    def dept_key(lab):
+        c = lab[1].split(" · ")[0]
+        return ("20" + c[1]) if c in ("2A", "2B") else (c if c.isdigit() else "zz")
+    labels.sort(key=dept_key)
     entries = []
     strings = ['<resources>']
     for n, text in labels:

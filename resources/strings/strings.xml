@@ -2,5 +2,6 @@
     <string id="AppName">Windspot</string>
     <string id="SpotIdTitle">Spot</string>
     <string id="SpotAuto">Automatic (nearest)</string>
+    <string id="WindMinTitle">Wind threshold (8 to 20 knots)</string>
     <string id="StatsTitle">Anonymous statistics</string>
 </resources>
