@@ -45,6 +45,9 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Instinct 3 Solar : 64 Ko pour le cadran. Pas de grosse liste, pas de grosse table.
 - Nouvelle montre avec complications (API 4.2 et plus) : ajouter sa ligne `nocfg;...` dans les deux jungles, sinon
   l'éditeur Garmin propose des données que le cadran ignore.
+- Éditeur Garmin (Données) : à son ouverture, il peut mettre la batterie partout (vu sur 970, pas au simulateur),
+  sans doute dans les emplacements jamais choisis. Le cadran les remplit au démarrage, répare trois batteries (`fillSlots`) et remplace un
+  doublon par la donnée d'origine (`secondInfo`, `thirdInfo`).
 - Annotations des jungles : `mono`/`nomono` (Instinct 3 Solar), `himem`/`lomem`, `spotmenu`/`nospotmenu`, `cfg`/`nocfg`.
 - Mesurer avant et après (`System.getSystemStats().freeMemory`) toute modification qui charge des données
   ou ajoute du code au service.

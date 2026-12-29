@@ -92,6 +92,8 @@ Un numéro qui ne correspond à aucun spot remet le choix automatique (`releaseS
   prend sa place ; « Réactiver les spots » les reprend tous. Un spot ignoré reste choisissable à la main. Pas sur
   l'Instinct 3 Solar ni les montres sans menu ; la liste reste sur la montre.
 - Dernière ligne de ce menu : le numéro de version.
+- Données (éditeur Garmin, montres récentes) : deux emplacements et la place de la date. Une donnée choisie deux
+  fois ne s'affiche qu'une fois : l'autre emplacement reprend celle d'origine (batterie, pas ou date).
 - Sur le téléphone : réglage « Spot » dans l'app Connect IQ (version Store/bêta uniquement).
 - Le spot effectif est recopié dans les propriétés internes `curName/curLat/curLon`, lues par le service.
 

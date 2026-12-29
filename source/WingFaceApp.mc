@@ -27,6 +27,7 @@ class WingFaceApp extends Application.AppBase {
         f.noteCrash();
         f.autoSpot();
         f.registerRefresh();
+        fillSlots();
         var d = editMode ? editDelegate() : null;
         if (d != null) {
             return [ new WingFaceView(), d ];

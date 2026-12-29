@@ -51,6 +51,9 @@ function dateSlotText() as String? {
 }
 
 (:nocfg)
+function fillSlots() as Void {}
+
+(:nocfg)
 function editDelegate() as WatchUi.WatchFaceDelegate? { return null; }
 
 (:nocfg)

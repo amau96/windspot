@@ -1,4 +1,5 @@
 import Toybox.Application;
+import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Position;
@@ -601,4 +602,63 @@ function testVersionAuMenu(logger as Test.Logger) as Boolean {
     Test.assert((e[1] as String).equals(APP_VERSION));
     d.onSelect(new WatchUi.MenuItem("Version", null, i, {}));
     return true;
+}
+
+// l'editeur de Garmin met la batterie dans les trois emplacements : on affiche batterie, pas, date
+(:test, :cfg)
+function testDonneesEnDouble(logger as Test.Logger) as Boolean {
+    var bat = Complications.COMPLICATION_TYPE_BATTERY;
+    var pas = Complications.COMPLICATION_TYPE_STEPS;
+    var fc = Complications.COMPLICATION_TYPE_HEART_RATE;
+    var alt = Complications.COMPLICATION_TYPE_ALTITUDE;
+    // choix 1, 2, 3 -> affiches 1, 2, 3 (null : notre date)
+    var cases = [[bat, bat, bat, bat, pas, null], [pas, pas, pas, pas, bat, null], [fc, bat, bat, fc, bat, null],
+        [bat, fc, alt, bat, fc, alt], [fc, fc, alt, fc, pas, alt], [bat, bat, pas, bat, pas, null],
+        [bat, pas, null, bat, pas, null], [fc, alt, Complications.COMPLICATION_TYPE_DATE, fc, alt, null]];
+    for (var i = 0; i < cases.size(); i++) {
+        var c = cases[i] as Array;
+        var a = new Complications.Id(c[0]);
+        var b = secondInfo(a, new Complications.Id(c[1]));
+        var d = thirdInfo([a, b], c[2] == null ? null : new Complications.Id(c[2]));
+        Test.assertEqual(b.getType(), c[4]);
+        Test.assert((d == null) ? c[5] == null : d.getType() == c[5]);
+    }
+    return true;
+}
+
+(:test, :cfg)
+class SlotHelp {
+    // enregistre trois choix, passe par fillSlots, rend ce qui est enregistre ensuite
+    static function after(types as Array) as Array {
+        var st = Application.WatchFaceConfig.getSettings(null);
+        var cs = st.complicationSettings;
+        for (var i = 0; i < 3; i++) { cs[i].complicationId = new Complications.Id(types[cs[i].uniqueIdentifier - 1]); }
+        Application.WatchFaceConfig.setSettings(null, st);
+        fillSlots();
+        return saved();
+    }
+    static function saved() as Array {
+        var cs = Application.WatchFaceConfig.getSettings(null).complicationSettings;
+        var out = [null, null, null];
+        for (var i = 0; i < 3; i++) {
+            var c = cs[i].complicationId;
+            out[cs[i].uniqueIdentifier - 1] = (c == null) ? null : c.getType();
+        }
+        return out;
+    }
+}
+
+// au demarrage : emplacements vides remplis, trois batteries reparees, choix de l'utilisateur gardes
+(:test, :cfg)
+function testEmplacements(logger as Test.Logger) as Boolean {
+    if (!(Application has :WatchFaceConfig)) { return true; }
+    var bat = Complications.COMPLICATION_TYPE_BATTERY;
+    var def = [bat, Complications.COMPLICATION_TYPE_STEPS, Complications.COMPLICATION_TYPE_DATE];
+    var fc = Complications.COMPLICATION_TYPE_HEART_RATE;
+    fillSlots();
+    Test.assert(SlotHelp.saved().indexOf(null) == -1);
+    Test.assertEqual(SlotHelp.after([fc, bat, bat]).toString(), [fc, bat, bat].toString());
+    Test.assertEqual(SlotHelp.after([bat, bat, bat]).toString(), def.toString());
+    Test.assert(dateSlotId() == null);
+    return infoIds()[0].getType() == bat && infoIds()[1].getType() == Complications.COMPLICATION_TYPE_STEPS;
 }
