@@ -37,6 +37,12 @@ Yes. It is in English, and switches to French on watches set to French.
 ### How do I change spot?
 On the watch or in the Connect IQ app, depending on the model. See the steps
 
+### When does the automatic spot change?
+When you look at your watch, Windspot compares its position with the one from the previous search: beyond 15 km it searches right away, otherwise at most once an hour. It switches only if another spot is at least 5 km closer, and never to an ignored spot. Near a border or outside France it can take a bit longer, as the watch fetches the spots from the website through your phone. A spot you picked yourself never moves.
+
+### The spot doesn't follow after a trip?
+A watch face is not allowed to ask the watch to work out its GPS position: Garmin doesn't permit it. Windspot only reads the last known position, from your last GPS activity or from Garmin Weather, for instance. Start an activity outdoors, wait for the GPS fix, then return to the watch face.
+
 ### Not interested in the spot picked automatically?
 You can ignore it on the watch: while it is shown, hold the UP button, go to Watch Face › Windspot › Customize, then choose “Ignore this spot”. The next one takes its place and automatic mode carries on. “Restore spots”, in the same menu, undoes it. From version 1.0.47, on watches that have this menu (not the Instinct 3 Solar).
 
