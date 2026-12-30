@@ -26,7 +26,13 @@ input{box-sizing:border-box;width:100%;padding:9px 12px;border:0;border-radius:8
 <div id="m"></div>
 <script>
 var en=/[?&]en/.test(location.search)||(!/[?&]fr/.test(location.search)&&!/^fr/i.test(navigator.language||"fr"));
-var lang=document.getElementById("lang");lang.textContent=en?"Français":"English";lang.href=en?"?fr":"?en";
+// ?spot=4412 : la carte s'ouvre sur ce spot ; l'adresse suit le spot ouvert, pour le partager en la copiant
+var want=+new URLSearchParams(location.search).get("spot")||0;
+var lang=document.getElementById("lang");lang.textContent=en?"Français":"English";
+function address(id){var p=id?"&spot="+id:"";lang.href=(en?"?fr":"?en")+p;
+  var l=/[?&](en|fr)(&|$)/.exec(location.search),a=[l?l[1]:"",id?"spot="+id:""].filter(Boolean).join("&");
+  history.replaceState(null,"",location.pathname+(a?"?"+a:""))}
+address(want);
 var T=en?{t:" spots",q:"Search a spot or a number",n:"Spot number",h:"Enter it in Connect IQ › Windspot › Settings › “Numéro du spot”"}
         :{t:" spots",q:"Chercher un spot ou un numéro",n:"Numéro du spot",h:"À taper dans Connect IQ › Windspot › Paramètres › « Numéro du spot »"};
 if(en){document.documentElement.lang="en";document.getElementById("home").href="en/";document.title="Windspot: wind spots around the world"}
@@ -52,7 +58,7 @@ Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetc
   var marks=S.map(function(s){
     var d=document.createElement("div");
     d.append(el("b",s[1]),el("span",s[0],"num"),el("small",T.n+". "+T.h));
-    return L.circleMarker([s[2],s[3]],{radius:6,color:"#fff",weight:1,fillColor:"#1668d8",fillOpacity:.9}).bindPopup(d).bindTooltip(el("span",s[1]),{direction:"top",offset:[0,-6]}).on("popupopen",function(){this.closeTooltip()}).addTo(m)});
+    return L.circleMarker([s[2],s[3]],{radius:6,color:"#fff",weight:1,fillColor:"#1668d8",fillOpacity:.9}).bindPopup(d).bindTooltip(el("span",s[1]),{direction:"top",offset:[0,-6]}).on("popupopen",function(){this.closeTooltip();address(s[0])}).on("popupclose",function(){address(0)}).addTo(m)});
   var idx=S.map(function(s){return fold(s[1])});
   function show(i){r.textContent="";q.blur();m.setView([S[i][2],S[i][3]],11);marks[i].openPopup()}
   function find(){r.textContent="";var v=fold(q.value.trim());if(v.length<2)return;
@@ -60,6 +66,7 @@ Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetc
       var b=el("button",S[i][1]+"  ·  "+S[i][0]);b.type="button";b.onclick=show.bind(null,i);
       var li=document.createElement("li");li.append(b);r.append(li);n++}}
   q.oninput=find;
+  for(var k=0;want&&k<S.length;k++)if(S[k][0]===want){show(k);break}
   document.querySelector("form").onsubmit=function(e){e.preventDefault();var b=r.querySelector("button");if(b)b.click()};
 });
 </script>
