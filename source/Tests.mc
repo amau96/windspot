@@ -462,7 +462,7 @@ function testPrevisionsRecues(logger as Test.Logger) as Boolean {
     s.step = 0;
     Test.assertEqual(s.merge({ "hourly" => { "time" => times, "wind_speed_10m" => speeds, "wind_direction_10m" => dirs } }), 0);
     var n = s.outV.size();
-    new WingFg().onBackgroundData({ "t0" => s.t0, "n" => n, "s" => s.packSpeeds(n), "dir" => s.packDirs(n),
+    new WingFg().onBackgroundData({ "t0" => s.t0, "n" => n, "s" => s.pack(s.outV, n), "dir" => s.pack(s.outD, (n < 48) ? n : 48),
             "f" => Time.now().value(), "lat" => Application.Properties.getValue("curLat"),
             "lon" => Application.Properties.getValue("curLon") });
     var wind = Application.Storage.getValue("wind") as Dictionary;

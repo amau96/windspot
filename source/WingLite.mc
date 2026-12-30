@@ -19,12 +19,9 @@ class WingLiteService extends WingService {
             return;
         }
         var i = req.find(",");
-        Communications.makeWebRequest("https://amau96.github.io/windspot/spots/v1/"
+        get("https://amau96.github.io/windspot/spots/v1/"
             + Math.floor(req.substring(0, i).toFloat() * 2).toNumber() + "/"
-            + Math.floor(req.substring(i + 1, req.length()).toFloat() * 2).toNumber() + ".json", null, {
-            :method => Communications.HTTP_REQUEST_METHOD_GET,
-            :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
-        }, method(:onTile));
+            + Math.floor(req.substring(i + 1, req.length()).toFloat() * 2).toNumber() + ".json", method(:onTile));
     }
 
     // la case est renvoyee telle quelle : le cadran (WingFg.tileToSpot) choisit le spot, hors du service

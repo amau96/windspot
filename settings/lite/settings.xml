@@ -251,6 +251,9 @@
         <setting propertyKey="@Properties.windMin" title="@Strings.WindMinTitle">
             <settingConfig type="numeric" min="8" max="20" />
         </setting>
+        <setting propertyKey="@Properties.showSun" title="@Strings.ShowSunTitle">
+            <settingConfig type="boolean" />
+        </setting>
         <setting propertyKey="@Properties.stats" title="@Strings.StatsTitle">
             <settingConfig type="boolean" />
         </setting>

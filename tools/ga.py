@@ -36,7 +36,7 @@ PAGE = 10000
 # nom court -> nom dans l'API (parametres envoyes par WingService.mc)
 DIM = {"date": "date", "evenement": "eventName"}
 DIM.update({k: "customEvent:" + v for k, v in {
-    "montre": "model", "version": "app_version", "spot": "spot", "origine": "spot_src", "attente": "queued",
+    "montre": "model", "version": "app_version", "spot": "spot", "origine": "spot_src", "attente": "queued", "reglages": "reglages",
     "code": "code", "modeles": "models", "retard": "delay_h", "duree": "dur_s",
     "ancien": "previous_spot"}.items()})
 
@@ -157,7 +157,7 @@ def spots(auth, args):
     # origine sans la position (1.0.36 : « auto : 40-100 km, 50.2/15.8 ») pour ne pas eclater le tableau
     groups = {}
     for src, version, sends, users_ in report(auth, args, ["origine", "version"], events=["daily_active"]):
-        key = (re.sub(r", -?[\d.]+/-?[\d.]+(?:, (?:gps|meteo|act)(?: \d+h)?)?", "", src), version)
+        key = (re.sub(r", -?[\d.]+/-?[\d.]+(?:, (?:gps|meteo|act)(?: \d+h)?(?: \+ meteo -?[\d.]+/-?[\d.]+(?: \d+h)?)?)?", "", src), version)
         g = groups.setdefault(key, [0, 0])
         g[0] += sends
         g[1] += users_
@@ -174,7 +174,7 @@ def spots(auth, args):
     for src, model, version, _, users_ in report(auth, args, ["origine", "montre", "version"], events=["daily_active"]):
         # 1.0.36 : « aucun : plus de 1000 km, 10.9/107.6 » ; suite : « , gps 30h » (source et age de la position,
         # gps, meteo ou act) et « > case vide » ou « > site -104 » (resultat de la demande au site des spots)
-        m = re.fullmatch(r"(aucun|auto|suivi) : (.+?), (-?[\d.]+)/(-?[\d.]+)(?:, ((?:gps|meteo|act)(?: \d+h)?))?(?: > (.+))?", src)
+        m = re.fullmatch(r"(aucun|auto|suivi) : (.+?), (-?[\d.]+)/(-?[\d.]+)(?:, ((?:gps|meteo|act)(?: \d+h)?(?: \+ meteo -?[\d.]+/-?[\d.]+(?: \d+h)?)?))?(?: < [^>]+)?(?: > (.+))?", src)
         if m:
             kind, km, lat, lon, pos, site = m.groups()
             rows.append([model, version, kind, km, pos or "-", site or "-",

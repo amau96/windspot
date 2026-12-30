@@ -48,6 +48,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Éditeur Garmin (Données) : à son ouverture, il peut mettre la batterie partout (vu sur 970, pas au simulateur),
   sans doute dans les emplacements jamais choisis. Le cadran les remplit au démarrage, répare trois batteries (`fillSlots`) et remplace un
   doublon par la donnée d'origine (`secondInfo`, `thirdInfo`).
+- Nouvelle montre AMOLED : ajouter `;settings/amoled` à son `resourcePath` dans les deux jungles (réglage « Fond »).
+- Des points dessinés un par un en fond prennent 81 % du temps permis (Watchdog) ; le halo seulement quelques %.
 - Annotations des jungles : `mono`/`nomono` (Instinct 3 Solar), `himem`/`lomem`, `spotmenu`/`nospotmenu`, `cfg`/`nocfg`.
 - Mesurer avant et après (`System.getSystemStats().freeMemory`) toute modification qui charge des données
   ou ajoute du code au service.
@@ -108,8 +110,11 @@ Ils ne se voient pas au simulateur.
   Python avec `pty.fork`.
 - Simulateur : la montre garde spot et `Storage` d'un essai à l'autre, même avec un nouvel identifiant d'app : la
   copie d'essai les efface au démarrage. Position forcée : remplacer `lastPosition()` dans `WingFg.position`.
-- Mémoire du service en 1.0.42 (fenix6xpro, `println` dans `WingLite.mc`) : 7 392 octets libres au réveil, 6 008 à la
-  réception d'une case de 12 spots.
+- Mémoire du service en 1.0.50 (fenix6xpro, trois prévisions reçues) : 9 408 octets libres au réveil, 4 784 au plus bas
+  (avant la 2e prévision) ; avant l'allègement, 8 120 et 3 496.
+- Taille du code du service sans simulateur : `monkeyc -r --build-stats 0` (« Background »). `-O` n'y change rien
+  (déjà au maximum) et les constantes nombres ne coûtent rien ; un tableau en `const` de classe reste en mémoire tout
+  le réveil : le créer dans la fonction qui s'en sert.
 - Fuseaux à la demi-heure (Inde, Adélaïde) : les prévisions commencent à 0 h 30, ne pas les comparer à minuit ni à
   la minute de la montre.
 - Dire ce qui n'a pas été testé.

@@ -1,0 +1,11 @@
+<resources>
+    <!-- montres AMOLED seulement (voir les jungles) -->
+    <settings>
+        <setting propertyKey="@Properties.background" title="@Strings.BackgroundTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.BackgroundBlack</listEntry>
+                <listEntry value="1">@Strings.BackgroundHalo</listEntry>
+            </settingConfig>
+        </setting>
+    </settings>
+</resources>

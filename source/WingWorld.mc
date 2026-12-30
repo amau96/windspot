@@ -33,10 +33,7 @@ class WingWorldService extends WingService {
             path = Math.floor(req.substring(0, i).toFloat() * 2).toNumber() + "/"
                 + Math.floor(req.substring(i + 1, req.length()).toFloat() * 2).toNumber();
         }
-        Communications.makeWebRequest("https://amau96.github.io/windspot/spots/v1/" + path + ".json", null, {
-            :method => Communications.HTTP_REQUEST_METHOD_GET,
-            :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
-        }, method(:onSpots));
+        get("https://amau96.github.io/windspot/spots/v1/" + path + ".json", method(:onSpots));
     }
 
     function onSpots(code as Number, data as Dictionary or String or Null) as Void {

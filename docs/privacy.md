@@ -25,8 +25,9 @@ Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d
 - un identifiant anonyme fourni par Garmin, propre à l'application sur cette montre (il ne permet pas d'identifier la personne) ;
 - le modèle de montre ;
 - la version de l'application (et la précédente lors d'une mise à jour) ;
+- le seuil de vent choisi au téléphone, et si le soleil et la lune ont été retirés de l'anneau, et si le fond « Halo bleu » est choisi ;
 - le nom du spot, et s'il a été choisi à la main (et comment : « Près de moi », récents, liste de la montre, numéro ou réglage du téléphone), automatiquement, ou changé automatiquement après un déplacement ;
-- si aucun spot n'a été trouvé, la raison : pas de position connue, ou la distance du spot le plus proche par grande tranche (150 à 300 km, 300 à 1000 km, plus de 1000 km), avec dans ce dernier cas la position de la montre arrondie à 0,1 degré (environ 10 km). La même position approximative est jointe quand le spot choisi automatiquement est à plus de 40 km (tranches 40 à 100 km et 100 à 150 km).
+- si aucun spot n'a été trouvé, la raison : pas de position connue, ou la distance du spot le plus proche par grande tranche (150 à 300 km, 300 à 1000 km, plus de 1000 km), avec dans ce dernier cas la position de la montre arrondie à 0,1 degré (environ 10 km). La même position approximative est jointe quand le spot choisi automatiquement est à plus de 40 km (tranches 40 à 100 km et 100 à 150 km). Quand la position météo de la montre diffère de plus de 50 km de son dernier point GPS et n'est pas retenue, elle est jointe aussi, arrondie de la même façon. Après un changement automatique de plus de 1000 km, le nom du spot quitté et la source de la position sont ajoutés.
 
 Ces données servent uniquement à savoir combien de montres utilisent Windspot et à améliorer l'application. Elles ne sont ni vendues ni partagées, et sont conservées selon la durée de conservation de Google Analytics (2 mois pour les données détaillées).
 
@@ -65,8 +66,9 @@ Once a day, as well as on install, on update and when the spot is changed, if th
 - an anonymous identifier provided by Garmin, specific to the app on this watch (it does not identify the person);
 - the watch model;
 - the app version (and the previous one on update);
+- the wind threshold set on the phone, and whether the sun and moon were removed from the ring, and whether the "Blue halo" background is selected;
 - the name of the spot, and whether it was chosen manually (and how: "Near me", recent spots, watch list, spot number or phone setting), automatically, or changed automatically after the watch moved;
-- if no spot was found, the reason: no known location, or the distance to the nearest spot in broad ranges (150 to 300 km, 300 to 1000 km, over 1000 km), along with the watch's location rounded to 0.1 degree (about 10 km). The same approximate location is added when the automatically chosen spot is more than 40 km away (ranges 40 to 100 km and 100 to 150 km).
+- if no spot was found, the reason: no known location, or the distance to the nearest spot in broad ranges (150 to 300 km, 300 to 1000 km, over 1000 km), along with the watch's location rounded to 0.1 degree (about 10 km). The same approximate location is added when the automatically chosen spot is more than 40 km away (ranges 40 to 100 km and 100 to 150 km). When the location from the watch's weather differs by more than 50 km from its last GPS point and is not used, it is added too, rounded the same way. After an automatic change of more than 1000 km, the name of the previous spot and the source of the location are added.
 
 This data is only used to know how many watches use Windspot and to improve the app. It is neither sold nor shared, and is kept according to Google Analytics data retention (2 months for detailed data).
 

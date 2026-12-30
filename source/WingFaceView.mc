@@ -54,6 +54,8 @@ class WingFaceView extends WatchUi.WatchFace {
     var fetchedAt = 0;
     var testMode = false;
     var lim = 12;        // seuil de vent (windMin), relu a chaque dessin
+    var sunMoon = true;  // reglage showSun
+    var halo = false;    // reglage background (AMOLED) : lueur bleue derriere le cadran
     var dirs = null;     // direction du vent par heure (degres, d'ou il vient), -1 si inconnue
     var curVal = 0;      // vent actuel, interpole entre l'heure en cours et la suivante (dixiemes de noeud)
     var curDir = -1;     // direction actuelle, interpolee de meme (-1 si inconnue)
@@ -155,6 +157,8 @@ class WingFaceView extends WatchUi.WatchFace {
 
     function loadData() {
         lim = windMin();
+        sunMoon = bgProp("showSun", true) != false;
+        halo = amoled && bgProp("background", 0) == 1;
         testMode = (prop("testMode", false) == true);
         if (testMode) {
             buildTest();
@@ -326,6 +330,18 @@ class WingFaceView extends WatchUi.WatchFace {
         var g = ((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t).toNumber();
         var bl = (a & 0xFF) + (((b & 0xFF) - (a & 0xFF)) * t).toNumber();
         return (r << 16) | (g << 8) | bl;
+    }
+
+    // Fond « Halo bleu » : disques de plus en plus petits et clairs, decentres vers le bas a gauche
+    (:nomono)
+    function drawHalo(dc, cx, cy, u) {
+        var R = 156 * u;
+        for (var g = 0; g < 40; g++) {
+            var r = R * (40 - g) / 40;
+            var d = (R - r) * 0.6;
+            dc.setColor(lerpColor(0x000000, 0x19396F, g / 39.0), Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle((cx - d * 0.8).toNumber(), (cy + d * 0.6).toNumber(), r.toNumber());
+        }
     }
 
     // Degrade des minutes facon cadran Garmin : vert -> cyan -> bleu
@@ -635,9 +651,10 @@ class WingFaceView extends WatchUi.WatchFace {
         var h0 = info.hour;
         var dow0 = info.day_of_week;
 
+        if (halo) { drawHalo(dc, cx, cy, u); }
         drawRing(dc, cx, cy, u, off, false);
         drawNowTick(dc, cx, cy, u, clock);
-        if (dc.getWidth() > 240) { drawSunMoon(dc, cx, cy, u); }
+        if (sunMoon && dc.getWidth() > 240) { drawSunMoon(dc, cx, cy, u); }
 
         dc.setColor(cDate, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, cy - ((small ? 104 : 120) * u).toNumber(), Graphics.FONT_XTINY, mainDateText(dc, u), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -1258,7 +1275,7 @@ class TestClock {
     }
 }
 
-// Previsions recues du service en texte (WingService.packSpeeds/packDirs) -> dixiemes de noeud
+// Previsions recues du service en texte (WingService.pack) -> dixiemes de noeud
 // et degres par heure. Apres « h2 » heures, un caractere pour deux heures : l'heure entre deux
 // est la moyenne de ses voisines
 function unpackWind(data as Dictionary) as Dictionary {

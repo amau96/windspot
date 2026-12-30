@@ -31,7 +31,8 @@ Windspot est un projet indépendant, sans lien avec Garmin. / Independent projec
 - Anneau sur la lunette : aujourd'hui en 24 h (minuit en haut, 6 h a droite, midi en bas, 18 h a gauche),
   heures passees eteintes, trait blanc = heure actuelle (l'heure en cours est coupee au trait : la partie ecoulee passe tout de suite en style « passe »).
   Couleurs a 55 % de luminosite sur ecran AMOLED (`RING_LEVEL`), pleines sur ecran MIP (fenix 6).
-- Mini soleil (lever) et mini lune (coucher) sur l'anneau, a l'heure exacte au spot courant (`drawSunMoon`, formules de `Sun.mc`).
+- Mini soleil (lever) et mini lune (coucher) sur l'anneau, a l'heure exacte au spot courant (`drawSunMoon`, formules de `Sun.mc`). Réglage « Soleil et lune » du téléphone (`showSun`) pour les retirer.
+- Fond : noir par défaut ; sur écran AMOLED, réglage « Fond du cadran » du téléphone (`background`) pour un halo bleu (`drawHalo`, pas en veille).
   Seulement sur les ecrans de plus de 240 px (pas sur les petits ecrans ni sur l'Instinct 3 Solar). Une icone qui tombe sur un repere
   (0, 6, 12, 18) ou sur le trait de l'heure actuelle est poussee vers l'interieur du cadran, sans changer son heure.
 - Mode matin (avant l'heure réglée, 10 h par défaut) : heure, date, vent actuel et max de la journée sur une ligne (« 5 nd · max 8 nd à 15h », minuit à minuit),
@@ -107,6 +108,7 @@ sont générés par `python3 data/build_site.py` (nombres de spots et de montres
 - Spot (liste rangée par département, de 01 à 95, selon la montre) ou « Numéro du spot »
 - Seuil de vent (`windMin`, 8 à 20 nd, 12 par défaut) : ligne pointillée de la courbe, début du vert, et colonnes pleines sur
   l'Instinct 3 Solar
+- Soleil et lune sur l'anneau (`showSun`, activés par défaut)
 - Statistiques anonymes (activées par défaut)
 
 ## Compiler et tester

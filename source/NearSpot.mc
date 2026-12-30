@@ -17,6 +17,7 @@ const FAR_KM = 40;              // spot automatique plus loin que ca : la positi
 const ASK_KM = 15;              // spot francais plus loin que ca : on demande aussi ceux du site (askNear)
 const NEW_KM = 15;              // la montre a bouge de plus de 15 km depuis la derniere recherche : on cherche sans attendre l'heure
 const MOVE_KM = 50;             // la position meteo remplace un point GPS plus ancien a partir de cet ecart
+const SAUT_KM = 1000;           // changement automatique de plus de 1000 km : le spot quitte part dans les statistiques
 const MARGE_KM = 5;             // en automatique, le spot change si un autre est plus proche d'au moins 5 km
 
 // Derniere position connue [lat, lon], sans allumer le GPS (un cadran n'en a pas le droit) :
@@ -28,6 +29,7 @@ function lastPosition() as Array? {
     var p = null;
     var at = 0;
     var src = "gps";    // d'ou vient la position, ajoute en 3e element : « gps 30h » (age en heures)
+    var autre = "";     // position meteo ecartee car pas plus recente, pour les statistiques
     try {
         var i = Position.getInfo();
         if (i != null) {
@@ -40,12 +42,17 @@ function lastPosition() as Array? {
         if (Toybox has :Weather) {
             var c = Toybox.Weather.getCurrentConditions();
             var w = (c != null) ? validPosition(c.observationLocationPosition) : null;
-            if (w != null && (p == null || (c.observationTime != null
-                    && (c.observationTime as Time.Moment).value() > at
-                    && distanceKm(p, w[0].toFloat(), w[1].toFloat()) > MOVE_KM))) {
-                p = w;
-                src = "meteo";
-                at = (c.observationTime != null) ? (c.observationTime as Time.Moment).value() : 0;
+            if (w != null) {
+                var vu = (c.observationTime != null) ? (c.observationTime as Time.Moment).value() : 0;
+                var loin = p != null && distanceKm(p, w[0].toFloat(), w[1].toFloat()) > MOVE_KM;
+                if (p == null || (loin && c.observationTime != null && vu > at)) {
+                    p = w;
+                    src = "meteo";
+                    at = vu;
+                } else if (loin) {
+                    autre = " + meteo " + w[0].format("%.1f") + "/" + w[1].format("%.1f")
+                            + ((vu > 0) ? " " + (Time.now().value() - vu) / 3600 + "h" : "");
+                }
             }
         }
     } catch (e) {
@@ -56,7 +63,7 @@ function lastPosition() as Array? {
         src = "act";
         at = 0;
     }
-    if (p != null) { p.add((at > 0) ? src + " " + (Time.now().value() - at) / 3600 + "h" : src); }
+    if (p != null) { p.add(((at > 0) ? src + " " + (Time.now().value() - at) / 3600 + "h" : src) + autre); }
     return p;
 }
 

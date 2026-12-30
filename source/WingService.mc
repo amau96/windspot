@@ -32,20 +32,23 @@ class WingService extends System.ServiceDelegate {
     var result = {};
     // code de la requete des metadonnees (envoye avec fetch_error)
     var metaCode = 0;
-    // derniere erreur de requete meteo, pour l'evenement fetch_error : parametres GA
+    // derniere erreur de requete meteo, pour l'evenement fetch_error : valeurs, dans l'ordre d'errKeys
     var errInfo = null;
     // fetch_error envoye pendant ce reveil : [jour, code], remonte au cadran
     var errPinged = null;
     // erreur gardee par le cadran faute de connexion (errPend), envoyee pendant ce reveil
     var pendSent = false;
-    // parametres d'une erreur gardee, dans l'ordre (texte separe par « | », heure de l'erreur en tete)
-    const ERR_KEYS = ["code", "step", "models", "hours", "mem_free", "mem_total", "phone", "meta", "age_h"];
     // Le systeme arrete le service au bout d'environ 30 s, sans rien rendre au cadran : sur une
     // fenix 5 neuve (1.0.16), meta + 3 modeles + statistiques depassaient, et les statistiques
     // repartaient a chaque reveil (5 min). Passe ces durees (ms depuis le reveil) : plus de nouveau
     // modele (on rend les heures deja recues), puis plus de statistiques (envoyees au reveil suivant).
     const FORECAST_LATE = 15000;
     const STATS_LATE = 20000;
+    // evenements a envoyer, et ce qu'ils ont en commun
+    var events = null;
+    var model = "";
+    var spot = "";
+    var day = 0;
     // System.getTimer() au reveil
     var startAt = 0;
     // Resultat du reveil precedent, pas encore recu par le cadran (Background.getBackgroundData) :
@@ -70,16 +73,18 @@ class WingService extends System.ServiceDelegate {
     function onTemporalEvent() {
         startAt = System.getTimer();
         var q = Background.getBackgroundData();
-        if (q instanceof Dictionary) { queued = q; }
-        if (queued != null) {
-            var since = (queued["qs"] != null) ? queued["qs"] : queued["at"];
-            if (since != null && Time.now().value() - since > QUEUE_GIVE_UP) {
+        if (q instanceof Dictionary) {
+            queued = q;
+            var at = q["at"];
+            var since = (q["qs"] != null) ? q["qs"] : at;
+            var now = Time.now().value();
+            if (since != null && now - since > QUEUE_GIVE_UP) {
                 Background.deleteTemporalEvent();
             }
-        }
-        if (queued != null && queued["at"] != null && Time.now().value() - queued["at"] < QUEUE_FRESH) {
-            finish(queued);
-            return;
+            if (at != null && now - at < QUEUE_FRESH) {
+                finish(q);
+                return;
+            }
         }
         begin();
     }
@@ -102,11 +107,15 @@ class WingService extends System.ServiceDelegate {
     }
 
     function fetchMeta() as Void {
-        var options = {
+        get("https://api.open-meteo.com/data/meteofrance_arome_france_hd/static/meta.json", method(:onMeta));
+    }
+
+    // Requete JSON sans parametres
+    function get(url as String, callback) as Void {
+        Communications.makeWebRequest(url, null, {
             :method => Communications.HTTP_REQUEST_METHOD_GET,
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
-        };
-        Communications.makeWebRequest("https://api.open-meteo.com/data/meteofrance_arome_france_hd/static/meta.json", null, options, method(:onMeta));
+        }, callback);
     }
 
     // Statistiques (Google Analytics, Measurement Protocol), en une seule requete, apres la meteo.
@@ -125,56 +134,40 @@ class WingService extends System.ServiceDelegate {
         if (GA_ID.equals("") || bgProp("stats", true) == false || uid == null) {
             return false;
         }
-        var day = (Time.now().value() + System.getClockTime().timeZoneOffset) / 86400;
-        var qp = (queued != null) ? queued["ping"] : null;
-        var lastDay = (qp != null) ? qp[0] : pingValue("pingDay", 0);
-        var lastVer = (qp != null) ? qp[1] : pingValue("pingVer", "");
-        var lastSpot = (qp != null) ? qp[2] : pingValue("pingSpot", "");
-        var model = bgProp("model", "");
+        day = (Time.now().value() + System.getClockTime().timeZoneOffset) / 86400;
+        var lastDay = last("ping", 0, "pingDay", 0);
+        var lastVer = last("ping", 1, "pingVer", "");
+        var lastSpot = last("ping", 2, "pingSpot", "");
+        model = bgProp("model", "");
         if (model.equals("")) { model = System.getDeviceSettings().partNumber; }
-        var spot = bgProp("curName", "").toString();     // nom du spot (« Mazerolles »)
+        spot = bgProp("curName", "");     // nom du spot (« Mazerolles »)
         if (spot.equals("")) { spot = "aucun"; }
 
-        var events = [];
+        events = [];
         if (lastVer.equals("")) {
-            events.add(statEvent("install", model, spot, day, null));
+            addEvent("install");
         } else if (!lastVer.equals(APP_VERSION)) {
-            events.add(statEvent("version_update", model, spot, day, lastVer));
+            addEvent("version_update")["previous_version"] = lastVer;
         }
-        if (!lastSpot.equals("") && !spot.equals("") && !lastSpot.equals(spot)) {
+        if (!lastSpot.equals("") && !lastSpot.equals(spot)) {
             // previous_spot : le spot d'avant (qui l'a change se lit dans spot_src : choisi, suivi, auto)
-            var sev = statEvent("spot_change", model, spot, day, null);
-            var sevp = sev["params"] as Dictionary;
-            sevp["previous_spot"] = lastSpot;
-            events.add(sev);
+            addEvent("spot_change")["previous_spot"] = lastSpot;
         }
         if (day != lastDay) {
-            events.add(statEvent("daily_active", model, spot, day, null));
+            addEvent("daily_active");
         }
-        var qe = (queued != null) ? queued["errPing"] : null;
-        var errDay = (qe != null) ? qe[0] : pingValue("errDay", 0);
-        var errCode = (qe != null) ? qe[1] : pingValue("errCode", 0);
-        if (errInfo != null && !(errDay == day && errCode == errInfo["code"])) {
-            var ev = statEvent("fetch_error", model, spot, day, null);
-            var params = ev["params"] as Dictionary;
-            var keys = errInfo.keys();
-            for (var i = 0; i < keys.size(); i++) { params[keys[i]] = errInfo[keys[i]]; }
-            events.add(ev);
-            errPinged = [day, errInfo["code"]];
+        if (errInfo != null && !(last("errPing", 0, "errDay", 0) == day && last("errPing", 1, "errCode", 0) == errInfo[0])) {
+            addError(errInfo, 0);
+            errPinged = [day, errInfo[0]];
         }
         // erreur d'un reveil precedent qui n'a pas pu partir (pas de connexion) : delay_h = heures
         // entre l'erreur et cet envoi, soit la duree de la coupure vue par la montre
-        var qd = (queued != null) ? queued["errPend"] : null;
-        var pend = ((qd != null) ? qd : pingValue("errPend", "")).toString();
+        var pend = last("errPend", 0, "errPend", "").toString();
         if (!pend.equals("")) {
             var f = splitPend(pend);
-            if (f.size() == ERR_KEYS.size() + 1) {
-                var pev = statEvent("fetch_error", model, spot, day, null);
-                var pp = pev["params"] as Dictionary;
-                for (var j = 0; j < ERR_KEYS.size(); j++) { pp[ERR_KEYS[j]] = f[j + 1]; }
+            if (f.size() == errKeys().size() + 1) {
                 var at = f[0].toNumber();
-                pp["delay_h"] = (at != null) ? (Time.now().value() - at) / 3600 : -1;
-                events.add(pev);
+                addError(f, 1)["delay_h"] = (at != null) ? (Time.now().value() - at) / 3600 : -1;
             }
             pendSent = true;
         }
@@ -187,29 +180,53 @@ class WingService extends System.ServiceDelegate {
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_TEXT_PLAIN
         };
         // remonte au cadran ce qui a ete envoye (jour, version, spot) pour ne pas le renvoyer
-        pinged = [(day != lastDay) ? day : lastDay, APP_VERSION, spot.equals("") ? lastSpot : spot];
+        pinged = [day, APP_VERSION, spot];
         Communications.makeWebRequest("https://www.google-analytics.com/mp/collect?measurement_id=" + GA_ID
             + "&api_secret=" + GA_SECRET, { "client_id" => uid, "events" => events }, options, method(:onStat));
         return true;
     }
 
-    function statEvent(name as String, model, spot as String, day as Number, previous) as Dictionary {
+    // Dernier envoi connu : dans le resultat en attente (tableau ou valeur seule), sinon pingValue
+    function last(group as String, i as Number, key as String, def) {
+        var q = (queued != null) ? queued[group] : null;
+        if (q == null) { return pingValue(key, def); }
+        return (q instanceof Array) ? q[i] : q;
+    }
+
+    // Ajoute un evenement et rend ses parametres
+    function addEvent(name as String) as Dictionary {
         var params = {
             "model" => model,
             "app_version" => APP_VERSION,
             "spot" => spot,
             "spot_src" => bgProp("spotSrc", ""),
+            // reglages du telephone : seuil de vent, soleil et lune retires, fond (AMOLED)
+            "reglages" => "vent " + bgProp("windMin", 12) + (bgProp("showSun", true) == false ? ", sans soleil" : "")
+                + (bgProp("background", 0) == 1 ? ", halo" : ""),
             "session_id" => day.toString(),
             "dur_s" => elapsed() / 1000,
             "engagement_time_msec" => 1000
         };
-        if (previous != null) { params["previous_version"] = previous; }
-        var qs = (queued != null) ? queued["statCode"] : null;
-        var sc = (qs != null) ? qs : pingValue("statCode", 0);
+        var sc = last("statCode", 0, "statCode", 0);
         if (sc != 0) { params["stat_code"] = sc; }
         // le cadran n'avait pas recu le resultat precedent (cadran arrete ?)
         if (queued != null) { params["queued"] = 1; }
-        return { "name" => name, "params" => params };
+        events.add({ "name" => name, "params" => params });
+        return params;
+    }
+
+    // Parametres GA d'une erreur ; gardee par le cadran (errPend), c'est un texte separe par « | », heure
+    // de l'erreur en tete. Tableau cree a la demande : une constante resterait en memoire tout le reveil
+    function errKeys() as Array {
+        return ["code", "step", "models", "hours", "mem_free", "mem_total", "phone", "meta", "age_h"];
+    }
+
+    // fetch_error, avec les valeurs a partir de « from », dans l'ordre d'errKeys
+    function addError(values as Array, from as Number) as Dictionary {
+        var params = addEvent("fetch_error");
+        var keys = errKeys();
+        for (var i = 0; i < keys.size(); i++) { params[keys[i]] = values[from + i]; }
+        return params;
     }
 
     // Le serveur a repondu : l'envoi est parti, meme si la montre n'a pas su lire la reponse (GA
@@ -231,7 +248,7 @@ class WingService extends System.ServiceDelegate {
             if (pendSent) { result["errPend"] = ""; }
         } else if (errPinged != null && !pendSent) {
             var s = Time.now().value().toString();
-            for (var i = 0; i < ERR_KEYS.size(); i++) { s += "|" + errInfo[ERR_KEYS[i]]; }
+            for (var i = 0; i < errInfo.size(); i++) { s += "|" + errInfo[i]; }
             result["errPend"] = s;
         }
         keepState();
@@ -244,22 +261,18 @@ class WingService extends System.ServiceDelegate {
     function keepState() as Void {
         if (!storageShared()) { return; }
         try {
-            if (result.hasKey("ping")) {
-                Application.Storage.setValue("pingDay", result["ping"][0]);
-                Application.Storage.setValue("pingVer", result["ping"][1]);
-                Application.Storage.setValue("pingSpot", result["ping"][2]);
-            }
-            if (result.hasKey("errPing")) {
-                Application.Storage.setValue("errDay", result["errPing"][0]);
-                Application.Storage.setValue("errCode", result["errPing"][1]);
-            }
-            if (result.hasKey("errPend")) {
-                Application.Storage.setValue("errPend", result["errPend"]);
-            }
-            if (result.hasKey("statCode")) {
-                Application.Storage.setValue("statCode", result["statCode"]);
-            }
+            keep("ping", ["pingDay", "pingVer", "pingSpot"]);
+            keep("errPing", ["errDay", "errCode"]);
+            keep("errPend", ["errPend"]);
+            keep("statCode", ["statCode"]);
         } catch (e) {
+        }
+    }
+
+    function keep(group as String, keys as Array) as Void {
+        var v = result[group];
+        for (var i = 0; v != null && i < keys.size(); i++) {
+            Application.Storage.setValue(keys[i], (v instanceof Array) ? v[i] : v);
         }
     }
 
@@ -286,10 +299,7 @@ class WingService extends System.ServiceDelegate {
             if (queued != null) {
                 // depuis quand le cadran ne recoit plus rien
                 res["qs"] = (queued["qs"] != null) ? queued["qs"] : queued["at"];
-                var keep = ["ping", "errPing", "errPend", "statCode"];
-                for (var i = 0; i < keep.size(); i++) {
-                    if (queued[keep[i]] != null) { res[keep[i]] = queued[keep[i]]; }
-                }
+                copyKept(queued, res);
             }
         }
         result = res;
@@ -325,11 +335,16 @@ class WingService extends System.ServiceDelegate {
             }
         }
         var small = { "err" => 1005 };
+        copyKept(res, small);
+        Background.exit(small);
+    }
+
+    // Ce que le cadran doit noter passe d'un resultat a l'autre
+    function copyKept(from as Dictionary, to as Dictionary) as Void {
         var keys = ["ping", "errPing", "errPend", "statCode"];
         for (var i = 0; i < keys.size(); i++) {
-            if (res.hasKey(keys[i])) { small[keys[i]] = res[keys[i]]; }
+            if (from[keys[i]] != null) { to[keys[i]] = from[keys[i]]; }
         }
-        Background.exit(small);
     }
 
     // Garde les « from » premiers caracteres, puis un sur deux
@@ -365,15 +380,19 @@ class WingService extends System.ServiceDelegate {
     // vivoactive 3...), la reponse ne tient pas en memoire (-403) : une requete par modele,
     // enchainees dans le meme reveil, chacune ne remplissant que les heures encore vides.
     (:himem) const MODELS = ["meteofrance_arome_france_hd", "meteofrance_arpege_europe", "icon_seamless", "gfs_seamless"];
-    (:himem) const SHORT = ["arome", "arpege", "icon", "gfs"];
     (:lomem) const MODELS = ["meteofrance_arome_france_hd", "meteofrance_arpege_europe", "icon_seamless"];
-    (:lomem) const SHORT = ["arome", "arpege", "icon"];
     var groups = null;  // modeles de chaque requete
     var step = 0;       // requete en cours
     var t0 = 0;         // debut des donnees (minuit local, s)
     // Tableaux d'octets : 5 fois moins de memoire que des tableaux de nombres, pour les requetes suivantes.
     var outV = null;    // vitesses fusionnees (noeuds entiers + 1), 0 : heure encore vide
     var outD = null;    // directions sur DIR_HOURS heures (dizaines de degres + 1), 0 : absente
+
+    // Minuit, heure locale (s)
+    function midnight() as Number {
+        var tz = System.getClockTime().timeZoneOffset;
+        return ((Time.now().value() + tz) / 86400) * 86400 - tz;
+    }
 
     // Exactement les heures utiles : depuis minuit (heure locale) jusqu'a MAX_HOURS
     function fetchForecast() as Void {
@@ -385,10 +404,7 @@ class WingService extends System.ServiceDelegate {
         for (var k = 0; k < models.size(); k++) {
             list += (k > 0 ? "," : "") + models[k];
         }
-        var now = Time.now().value();
-        var tz = System.getClockTime().timeZoneOffset;
-        var midnight = ((now + tz) / 86400) * 86400 - tz;
-        var past = (now - midnight) / 3600;
+        var past = (Time.now().value() - midnight()) / 3600;
         var params = {
             "latitude" => lastLat,
             "longitude" => lastLon,
@@ -420,22 +436,20 @@ class WingService extends System.ServiceDelegate {
         }
         data = null;
         // 400 : le lieu est hors de la zone du modele demande (AROME hors de France et ses voisins),
-        // on passe au suivant
-        if (err == 400 && step + 1 < groups.size() && elapsed() < FORECAST_LATE) {
+        // on passe au suivant ; de meme s'il reste des heures vides
+        if ((err == 400 || (err == 0 && outV.indexOf(0) >= 0)) && step + 1 < groups.size() && elapsed() < FORECAST_LATE) {
             step++;
             fetchForecast();
             return;
         }
-        if (err != 0) { noteError(err); }
-        if (err != 0 && step == 0) {
-            finish({ "err" => err });
-            return;
+        if (err != 0) {
+            noteError(err);
+            if (step == 0) {
+                finish({ "err" => err });
+                return;
+            }
         }
         step++;
-        if (err == 0 && step < groups.size() && outV.indexOf(0) >= 0 && elapsed() < FORECAST_LATE) {
-            fetchForecast();
-            return;
-        }
         done();
     }
 
@@ -445,22 +459,30 @@ class WingService extends System.ServiceDelegate {
         var st = System.getSystemStats();
         var i = (step < groups.size()) ? step : groups.size() - 1;
         var models = groups[i] as Array;
+        var short = ["arome", "arpege", "icon", "gfs"];     // meme ordre que MODELS
         var names = "";
         for (var k = 0; k < models.size(); k++) {
-            names += (k > 0 ? "," : "") + SHORT[MODELS.indexOf(models[k])];
+            names += (k > 0 ? "," : "") + short[MODELS.indexOf(models[k])];
         }
         var okAt = pingValue("okAt", 0);
-        errInfo = {
-            "code" => code,
-            "step" => (i + 1).toString() + "/" + groups.size(),
-            "models" => names,
-            "hours" => (outV == null) ? 0 : (outV.indexOf(0) < 0 ? outV.size() : outV.indexOf(0)),
-            "mem_free" => st.freeMemory,
-            "mem_total" => st.totalMemory,
-            "phone" => System.getDeviceSettings().phoneConnected ? 1 : 0,
-            "meta" => metaCode,
-            "age_h" => (okAt > 0) ? (Time.now().value() - okAt) / 3600 : -1
-        };
+        errInfo = [     // dans l'ordre d'errKeys
+            code,
+            (i + 1).toString() + "/" + groups.size(),
+            names,
+            filled(),
+            st.freeMemory,
+            st.totalMemory,
+            System.getDeviceSettings().phoneConnected ? 1 : 0,
+            metaCode,
+            (okAt > 0) ? (Time.now().value() - okAt) / 3600 : -1
+        ];
+    }
+
+    // Heures remplies sans trou depuis minuit
+    function filled() as Number {
+        if (outV == null) { return 0; }
+        var n = outV.indexOf(0);
+        return (n < 0) ? outV.size() : n;
     }
 
     // Remplit les heures encore vides avec les modeles de la reponse, dans l'ordre de priorite
@@ -477,10 +499,7 @@ class WingService extends System.ServiceDelegate {
         var start = times[0];
         if (outV == null) {
             // on garde les donnees depuis minuit (heure locale) pour le pic de la journee
-            var now = Time.now().value();
-            var tz = System.getClockTime().timeZoneOffset;
-            var midnight = ((now + tz) / 86400) * 86400 - tz;
-            var off = (midnight - start) / 3600;
+            var off = (midnight() - start) / 3600;
             if (off < 0) { off = 0; }
             t0 = start + off * 3600;
             var total = times.size() - off;
@@ -517,8 +536,7 @@ class WingService extends System.ServiceDelegate {
 
     // Resultat : heures remplies sans trou depuis minuit
     function done() as Void {
-        var n = (outV == null) ? -1 : outV.indexOf(0);
-        if (n < 0) { n = (outV == null) ? 0 : outV.size(); }
+        var n = filled();
         if (n == 0) {
             noteError(1004);
             finish({ "err" => 1004 });
@@ -527,29 +545,19 @@ class WingService extends System.ServiceDelegate {
         // previsions en texte, un caractere par heure (unpackWind dans le cadran) : un tableau de
         // nombres depassait parfois la limite de Background.exit. Coordonnees demandees : le cadran
         // ignore la reponse si le spot a change entre-temps
-        var res = { "t0" => t0, "n" => n, "s" => packSpeeds(n), "dir" => packDirs(n), "f" => Time.now().value(), "lat" => lastLat, "lon" => lastLon };
+        var res = { "t0" => t0, "n" => n, "s" => pack(outV, n), "dir" => pack(outD, (n < DIR_HOURS) ? n : DIR_HOURS), "f" => Time.now().value(), "lat" => lastLat, "lon" => lastLon };
         if (runInfo != null) { res["run"] = runInfo; }
         outV = null;
         outD = null;
         finish(res);
     }
 
-    // Vitesses en noeuds entiers (le cadran les affiche ainsi) : « ! » = 0 nd, jusqu'a 93 nd
-    function packSpeeds(n as Number) as String {
+    // Un caractere par heure, 32 + valeur. Vitesses en noeuds entiers (le cadran les affiche ainsi) :
+    // « ! » = 0 nd, jusqu'a 93 nd. Directions par dizaines de degres, espace : inconnue
+    function pack(b as ByteArray, n as Number) as String {
         var c = new [n];
         for (var i = 0; i < n; i++) {
-            c[i] = (32 + outV[i]).toChar();
-        }
-        return StringUtil.charArrayToString(c);
-    }
-
-    // Directions par dizaines de degres sur DIR_HOURS heures, espace : inconnue
-    function packDirs(n as Number) as String {
-        var m = (n < DIR_HOURS) ? n : DIR_HOURS;
-        var c = new [m];
-        for (var i = 0; i < m; i++) {
-            var d = outD[i];
-            c[i] = (d == 0) ? ' ' : (32 + d).toChar();
+            c[i] = (32 + b[i]).toChar();
         }
         return StringUtil.charArrayToString(c);
     }

@@ -21,18 +21,7 @@ class WingFaceApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        var f = new WingFg();
-        f.resolveSpot();
-        f.resolveModel();
-        f.noteCrash();
-        f.autoSpot();
-        f.registerRefresh();
-        fillSlots();
-        var d = editMode ? editDelegate() : null;
-        if (d != null) {
-            return [ new WingFaceView(), d ];
-        }
-        return [ new WingFaceView() ];
+        return firstView(editMode);
     }
 
     // Reglages sur la montre : choix du spot
@@ -56,6 +45,22 @@ class WingFaceApp extends Application.AppBase {
     function onSettingsChanged() {
         new WingFg().onSettingsChanged();
     }
+}
+
+// Premier affichage, hors de (:background) comme WingFg
+function firstView(editMode as Boolean) {
+    var f = new WingFg();
+    f.resolveSpot();
+    f.resolveModel();
+    f.noteCrash();
+    f.autoSpot();
+    f.registerRefresh();
+    fillSlots();
+    var d = editMode ? editDelegate() : null;
+    if (d != null) {
+        return [ new WingFaceView(), d ];
+    }
+    return [ new WingFaceView() ];
 }
 
 // Code du cadran, hors de (:background) : charge a chaque reveil dans WingFaceApp, il occupait pres
@@ -221,7 +226,10 @@ class WingFg {
                     > distanceKm(p as Array, lat, lon) - MARGE_KM) { return; }
             // spot francais remplace au premier choix : toujours « auto »
             var first = !here || (french && bgProp("spotSrc", "").toString().find("auto") == 0);
-            setSpotSource(first ? "auto" : "suivi");
+            // tres grand saut : le spot d'avant n'a pas forcement ete envoye a GA
+            var saut = (!first && distanceKm([lat, lon], sp[2].toFloat(), sp[3].toFloat()) > SAUT_KM)
+                    ? " < " + bgProp("curName", "") : "";
+            setSpotSource((first ? "auto" : "suivi") + saut);
             Application.Storage.setValue("autoAt", Time.now().value());
         }
         setCurrentSpot(sp[0], sp[1], sp[2], sp[3]);
@@ -420,7 +428,7 @@ class WingFg {
     // AUTO_KM. Ensuite, une fois par heure au plus, le spot suit la montre : il change si un autre est plus
     // proche d'au moins MARGE_KM (pas d'aller-retour entre deux spots a egale distance). Un spot choisi ne bouge pas.
     // Plantage pendant la derniere recherche : envoye a GA avec les erreurs gardees (errPend, champs de
-    // WingService.ERR_KEYS) : code 2000, la memoire libre avant la recherche dans le nom des modeles
+    // WingService.errKeys) : code 2000, la memoire libre avant la recherche dans le nom des modeles
     function noteCrash() as Void {
         var c = Application.Storage.getValue("crumb");
         if (!(c instanceof Array)) { return; }
@@ -539,12 +547,14 @@ class WingFg {
             Application.Storage.setValue("seenId", 0);
             Application.Storage.deleteValue("legacy");
         }
+        // tres grand saut : spot quitte et source de la position (avant que curName change)
+        var saut = (cur != null && cur > SAUT_KM) ? " < " + bgProp("curName", "") + ", " + here[2] : "";
         setCurrentSpot(sp[3], sp[0], sp[1], sp[2]);
         // spot trouve mais loin : tranche de distance et position a 0,1 degre pres (environ 10 km),
         // pour savoir ou il manque des spots
         setSpotSource((follow ? "suivi" : "auto") + (km > FAR_KM
                 ? " : " + (km <= 100 ? "40-100 km" : "100-150 km") + ", " + here[0].format("%.1f") + "/" + here[1].format("%.1f") + ", " + here[2]
-                : ""));
+                : "") + saut);
         Application.Storage.setValue("farAt", now);
         Application.Storage.setValue("autoAt", now);
         askNear(here, km);    // apres setCurrentSpot, qui efface la demande
