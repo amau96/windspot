@@ -56,6 +56,7 @@ class WingFaceView extends WatchUi.WatchFace {
     var lim = 12;        // seuil de vent (windMin), relu a chaque dessin
     var sunMoon = true;  // reglage showSun
     var halo = false;    // reglage background (AMOLED) : lueur bleue derriere le cadran
+    var figure = null;   // kite ou wing sur le halo (background 2 ou 3) : formes de resources/figures.xml
     var dirs = null;     // direction du vent par heure (degres, d'ou il vient), -1 si inconnue
     var curVal = 0;      // vent actuel, interpole entre l'heure en cours et la suivante (dixiemes de noeud)
     var curDir = -1;     // direction actuelle, interpolee de meme (-1 si inconnue)
@@ -158,7 +159,9 @@ class WingFaceView extends WatchUi.WatchFace {
     function loadData() {
         lim = windMin();
         sunMoon = bgProp("showSun", true) != false;
-        halo = amoled && bgProp("background", 0) == 1;
+        var fond = amoled ? bgProp("background", 0) : 0;
+        halo = fond >= 1;
+        figure = loadFigure(fond);
         testMode = (prop("testMode", false) == true);
         if (testMode) {
             buildTest();
@@ -343,6 +346,51 @@ class WingFaceView extends WatchUi.WatchFace {
             dc.fillCircle((cx - d * 0.8).toNumber(), (cy + d * 0.6).toNumber(), r.toNumber());
         }
     }
+
+    // Toutes les montres AMOLED sont « himem » : les autres n'embarquent pas ce code
+    (:himem)
+    function loadFigure(fond) {
+        if (fond == 2) { return WatchUi.loadResource(Rez.JsonData.FigKite); }
+        if (fond == 3) { return WatchUi.loadResource(Rez.JsonData.FigWing); }
+        return null;
+    }
+
+    (:lomem)
+    function loadFigure(fond) {
+        return null;
+    }
+
+    // Formes : [0, couleur, points] plein, [1, couleur, epaisseur, points] trait, [2, couleur, x, y, rayon] disque ;
+    // longueurs en dixiemes de u depuis le centre. Dessinees avant le reste : le texte passe devant.
+    (:himem)
+    function drawFigure(dc, cx, cy, u) {
+        var k = u / 10.0;
+        for (var i = 0; i < figure.size(); i++) {
+            var f = figure[i];
+            dc.setColor(f[1], Graphics.COLOR_TRANSPARENT);
+            if (f[0] == 2) {
+                dc.fillCircle(cx + (f[2] * k).toNumber(), cy + (f[3] * k).toNumber(), (f[4] * k).toNumber());
+                continue;
+            }
+            var debut = (f[0] == 0) ? 2 : 3;
+            var pts = new [(f.size() - debut) / 2];
+            for (var p = 0; p < pts.size(); p++) {
+                pts[p] = [cx + (f[debut + 2 * p] * k).toNumber(), cy + (f[debut + 2 * p + 1] * k).toNumber()];
+            }
+            if (f[0] == 0) {
+                dc.fillPolygon(pts);
+                continue;
+            }
+            var pen = (f[2] * k + 0.5).toNumber();
+            dc.setPenWidth(pen > 1 ? pen : 1);
+            for (var p = 1; p < pts.size(); p++) {
+                dc.drawLine(pts[p - 1][0], pts[p - 1][1], pts[p][0], pts[p][1]);
+            }
+        }
+    }
+
+    (:lomem)
+    function drawFigure(dc, cx, cy, u) {}
 
     // Degrade des minutes facon cadran Garmin : vert -> cyan -> bleu
     const GRAD = [0x35E07A, 0x1FC9D6, 0x2F7FF0];
@@ -652,6 +700,7 @@ class WingFaceView extends WatchUi.WatchFace {
         var dow0 = info.day_of_week;
 
         if (halo) { drawHalo(dc, cx, cy, u); }
+        if (figure != null) { drawFigure(dc, cx, cy, u); }
         drawRing(dc, cx, cy, u, off, false);
         drawNowTick(dc, cx, cy, u, clock);
         if (sunMoon && dc.getWidth() > 240) { drawSunMoon(dc, cx, cy, u); }

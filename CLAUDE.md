@@ -50,6 +50,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
   doublon par la donnée d'origine (`secondInfo`, `thirdInfo`).
 - Nouvelle montre AMOLED : ajouter `;settings/amoled` à son `resourcePath` dans les deux jungles (réglage « Fond »).
 - Des points dessinés un par un en fond prennent 81 % du temps permis (Watchdog) ; le halo seulement quelques %.
+- Kite et wing du fond : modifier `tools/make_figures.py` puis le lancer (`resources/figures.xml`) ; dessin en `himem`
+  seulement (toutes les AMOLED le sont).
 - Annotations des jungles : `mono`/`nomono` (Instinct 3 Solar), `himem`/`lomem`, `spotmenu`/`nospotmenu`, `cfg`/`nocfg`.
 - Mesurer avant et après (`System.getSystemStats().freeMemory`) toute modification qui charge des données
   ou ajoute du code au service.

@@ -193,6 +193,12 @@ class WingService extends System.ServiceDelegate {
         return (q instanceof Array) ? q[i] : q;
     }
 
+    // Nom du fond choisi (AMOLED) pour la stat « reglages » ; noir : rien
+    function fondStat() as String {
+        var f = bgProp("background", 0);
+        return (f == 1) ? ", halo" : (f == 2) ? ", halo kite" : (f == 3) ? ", halo wing" : "";
+    }
+
     // Ajoute un evenement et rend ses parametres
     function addEvent(name as String) as Dictionary {
         var params = {
@@ -202,7 +208,7 @@ class WingService extends System.ServiceDelegate {
             "spot_src" => bgProp("spotSrc", ""),
             // reglages du telephone : seuil de vent, soleil et lune retires, fond (AMOLED)
             "reglages" => "vent " + bgProp("windMin", 12) + (bgProp("showSun", true) == false ? ", sans soleil" : "")
-                + (bgProp("background", 0) == 1 ? ", halo" : ""),
+                + fondStat(),
             "session_id" => day.toString(),
             "dur_s" => elapsed() / 1000,
             "engagement_time_msec" => 1000

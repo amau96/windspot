@@ -32,7 +32,7 @@ Windspot est un projet indépendant, sans lien avec Garmin. / Independent projec
   heures passees eteintes, trait blanc = heure actuelle (l'heure en cours est coupee au trait : la partie ecoulee passe tout de suite en style « passe »).
   Couleurs a 55 % de luminosite sur ecran AMOLED (`RING_LEVEL`), pleines sur ecran MIP (fenix 6).
 - Mini soleil (lever) et mini lune (coucher) sur l'anneau, a l'heure exacte au spot courant (`drawSunMoon`, formules de `Sun.mc`). Réglage « Soleil et lune » du téléphone (`showSun`) pour les retirer.
-- Fond : noir par défaut ; sur écran AMOLED, réglage « Fond du cadran » du téléphone (`background`) pour un halo bleu (`drawHalo`, pas en veille).
+- Fond : noir par défaut ; sur écran AMOLED, réglage « Fond du cadran » du téléphone (`background`) pour un halo bleu (`drawHalo`), seul ou avec un kite ou une wing (formes de `resources/figures.xml`, générées par `tools/make_figures.py` depuis les dessins du site). Rien de tout cela en veille.
   Seulement sur les ecrans de plus de 240 px (pas sur les petits ecrans ni sur l'Instinct 3 Solar). Une icone qui tombe sur un repere
   (0, 6, 12, 18) ou sur le trait de l'heure actuelle est poussee vers l'interieur du cadran, sans changer son heure.
 - Mode matin (avant l'heure réglée, 10 h par défaut) : heure, date, vent actuel et max de la journée sur une ligne (« 5 nd · max 8 nd à 15h », minuit à minuit),
