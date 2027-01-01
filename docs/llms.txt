@@ -50,7 +50,7 @@ You can ignore it on the watch: while it is shown, hold the UP button, go to Wat
 Change the wind threshold, set to 12 knots by default. On your phone, open the Connect IQ app, tap Device › My Watch Faces › Windspot › Settings, then set “Wind threshold” between 8 and 20 knots and save. The dashed line moves to that threshold and green starts from it; below it, the wind stays blue. From version 1.0.48.
 
 ### Can I change the background (AMOLED screens)?
-On watches with an AMOLED screen, the background is black by default. On your phone, open the Connect IQ app, tap Device › My Watch Faces › Windspot › Settings, then pick “Watch face background”: Black, Blue halo, Halo and kite or Halo and wing, and save. The background is not shown in always-on mode. Blue halo from version 1.0.50, kite and wing from 1.0.51.
+On watches with an AMOLED screen, the background is black by default. On your phone, open the Connect IQ app, tap Device › My Watch Faces › Windspot › Settings, then choose and save. “Halo”: None, Blue or Wind color (it takes the color of the current wind). “Drawing”: None, Kite or Wing. None of this is shown in always-on mode. From version 1.1.1.
 
 ### Is my location sent anywhere?
 It is compared with the list of spots on the watch. Only if no spot is close enough (or the nearest one is over 40 km away), an approximate location (within 10 km) is added to the anonymous statistics, to know where to add spots. Privacy
