@@ -19,7 +19,7 @@ input{box-sizing:border-box;width:100%;padding:9px 12px;border:0;border-radius:8
 .new{display:flex;flex-direction:column;gap:8px;width:230px;max-width:62vw}.new input{border:1px solid #9ab;padding:8px}
 .new a{padding:10px;border-radius:8px;background:#1668d8;color:#fff!important;text-align:center;font-weight:600;text-decoration:none}
 .new small{color:#456;user-select:all}
-#m{flex:1}.leaflet-popup-content{color:#06202a;font-size:15px}.num{font-size:26px;font-weight:700;display:block;margin:2px 0}
+#m{flex:1}.leaflet-control-layers{color:#06202a;font-size:15px}.leaflet-control-layers input{width:auto;margin:0 6px 0 0;padding:0}.leaflet-control-layers label{padding:3px 0}.leaflet-popup-content{color:#06202a;font-size:15px}.num{font-size:26px;font-weight:700;display:block;margin:2px 0}
 </style>
 <header><a id="home" href="./">← Windspot</a><b id="t"></b><a id="lang" href="?en">English</a><form><input id="q" type="search" autocomplete="off"><ul id="r"></ul></form><button id="add" type="button"></button></header>
 <div id="tip" hidden></div>
@@ -31,7 +31,8 @@ var want=+new URLSearchParams(location.search).get("spot")||0;
 var lang=document.getElementById("lang");lang.textContent=en?"Français":"English";
 // ?pays=bulgarie (ou country=) : la carte s'ouvre sur les spots du pays
 var land=new URLSearchParams(location.search).get("pays")||new URLSearchParams(location.search).get("country")||"";
-function address(id,pays){var s=id?"spot="+id:pays?"pays="+encodeURIComponent(pays):"";lang.href=(en?"?fr":"?en")+(s?"&"+s:"");
+var vue=new URLSearchParams(location.search).get("vue")==="satellite",cur=[0,""];
+function address(id,pays){cur=[id,pays];var s=[id?"spot="+id:pays?"pays="+encodeURIComponent(pays):"",vue?"vue=satellite":""].filter(Boolean).join("&");lang.href=(en?"?fr":"?en")+(s?"&"+s:"");
   var l=/[?&](en|fr)(&|$)/.exec(location.search),a=[l?l[1]:"",s].filter(Boolean).join("&");
   history.replaceState(null,"",location.pathname+(a?"?"+a:""))}
 address(want,land);
@@ -45,7 +46,13 @@ var A=en?{b:"My spot is missing",c:"Cancel",tip:"Tap the map where you launch",p
         :{b:"Il manque mon spot",c:"Annuler",tip:"Touche la carte là où tu te mets à l'eau",ph:"Nom du spot",go:"Envoyer par e-mail",or:"Pas d'app mail ? Écris à amau96@gmail.com avec :",s:"Windspot : il manque un spot",n:"Spot"};
 var q=document.getElementById("q"),r=document.getElementById("r");q.placeholder=T.q;
 var m=L.map("m",{preferCanvas:true,worldCopyJump:true}).setView([30,0],2);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+// fond au choix, bouton en haut a droite ; le satellite est retenu dans l'adresse (&vue=satellite)
+var plan=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+var sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:'&copy; <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics'});
+(vue?sat:plan).addTo(m);
+var fonds={};fonds[en?"Map":"Plan"]=plan;fonds.Satellite=sat;
+L.control.layers(fonds,null,{collapsed:false}).addTo(m);
+m.on("baselayerchange",function(e){vue=e.layer===sat;address(cur[0],cur[1])});
 function fold(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 var adding=false,pin=null,add=document.getElementById("add"),tip=document.getElementById("tip");
