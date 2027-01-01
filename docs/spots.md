@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 489 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 490 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -299,6 +299,7 @@ ou tape son numéro dans **Numéro du spot**.
 | 88 | Saint-Brevin-les-Pins | 44 |
 | 89 | Tharon | 44 |
 | 460 | Naussac | 48 |
+| 493 | Cholet - Lac du Verdon | 49 |
 | 345 | Biville | 50 |
 | 346 | Carteret - La Potinière | 50 |
 | 347 | Cherbourg - Collignon | 50 |
