@@ -47,7 +47,8 @@ var A=en?{b:"My spot is missing",c:"Cancel",tip:"Tap the map where you launch",p
 var q=document.getElementById("q"),r=document.getElementById("r");q.placeholder=T.q;
 var m=L.map("m",{preferCanvas:true,worldCopyJump:true}).setView([30,0],2);
 // fond au choix, bouton en haut a droite ; le satellite est retenu dans l'adresse (&vue=satellite)
-var plan=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+// page francaise : le fond d'OpenStreetMap France, qui ecrit les noms en francais
+var plan=L.tileLayer(en?"https://tile.openstreetmap.org/{z}/{x}/{y}.png":"https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 var sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:'&copy; <a href="https://www.esri.com">Esri</a>, Maxar, Earthstar Geographics'});
 (vue?sat:plan).addTo(m);
 var fonds={};fonds[en?"Map":"Plan"]=plan;fonds.Satellite=sat;
