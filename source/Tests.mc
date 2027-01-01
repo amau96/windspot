@@ -119,6 +119,26 @@ function testAutoPuisVoyage(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// statistiques parties avec « aucun » puis spot arrive : un reveil de rattrapage, une seule fois
+(:test)
+function testSpotAEnvoyer(logger as Test.Logger) as Boolean {
+    FakeFg.reset();
+    var f = new WingFg();
+    Test.assert(!f.spotAEnvoyer());                                      // rien n'a ete envoye
+    Application.Storage.setValue("pingSpot", "aucun");
+    Test.assert(!f.spotAEnvoyer());                                      // toujours pas de spot
+    Application.Properties.setValue("curName", "Kaliningrad - Baie");
+    Test.assert(f.spotAEnvoyer());
+    Test.assert(f.spotAEnvoyer());                                       // encore dans le quart d'heure
+    Application.Storage.setValue("rattrapeAt", Time.now().value() - 1000);
+    Test.assert(!f.spotAEnvoyer());                                      // pas de boucle sans telephone
+    Application.Storage.deleteValue("rattrapeAt");
+    Application.Storage.setValue("pingSpot", "Kaliningrad - Baie");
+    Test.assert(!f.spotAEnvoyer());                                      // deja envoye
+    FakeFg.reset();
+    return true;
+}
+
 // « Ignorer ce spot » : Miribel-Jonage (469) laisse la place au Grand Large (492), puis revient
 (:test, :nomono)
 function testIgnorerUnSpot(logger as Test.Logger) as Boolean {

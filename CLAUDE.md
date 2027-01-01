@@ -62,6 +62,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 
 Ils ne se voient pas au simulateur.
 
+- Hors de France, `install` part avec « aucun » : le service envoie au réveil qui trouve le spot, avant que le cadran
+  l'ait enregistré ; un réveil de rattrapage (`spotAEnvoyer`) envoie le `spot_change` 5 min après (1.1.0).
 - Avant Connect IQ 3.2 (fenix 5, vivoactive 3...), le service ne voit pas `Storage` à jour : un état qu'il doit
   relire passe par `saveState` (Storage et propriétés).
 - `Background.exit` refuse au-delà d'environ 8 Ko : les prévisions passent en texte compact.

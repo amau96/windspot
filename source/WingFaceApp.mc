@@ -278,7 +278,7 @@ class WingFg {
         // le service compare ce run aux metadonnees pour eviter un telechargement inutile
         Application.Properties.setValue("runAt", (run instanceof Array) ? run[0] : 0);
         var minutes = refreshMinutes();
-        if (needsFetch(d, run instanceof Array ? staleAfter() : minutes * 60)) {
+        if (needsFetch(d, run instanceof Array ? staleAfter() : minutes * 60) || spotAEnvoyer()) {
             // reveil repete toutes les 5 min (immediat si le dernier date de plus de 5 min)
             // jusqu'a la prochaine reponse : un reveil unique restait sans suite si le service
             // n'aboutissait pas sans erreur, et le cadran ne se mettait plus a jour
@@ -286,6 +286,24 @@ class WingFg {
         } else {
             Background.registerForTemporalEvent(new Time.Duration(nextDelay(run, minutes)));
         }
+    }
+
+    // Statistiques parties sans spot (premier reveil hors de France) et spot arrive depuis : un reveil 5 min
+    // apres, plutot que dans plusieurs heures. Une seule fois par montre, demande pendant un quart d'heure au plus
+    // (les autres appels de registerRefresh ne doivent pas l'annuler, et sans telephone il ne boucle pas)
+    function spotAEnvoyer() as Boolean {
+        var envoye = Application.Storage.getValue("pingSpot");
+        if (envoye == null || !envoye.equals("aucun") || bgProp("curName", "").equals("")
+                || bgProp("stats", true) == false) {
+            return false;
+        }
+        var now = Time.now().value();
+        var at = Application.Storage.getValue("rattrapeAt");
+        if (at == null) {
+            Application.Storage.setValue("rattrapeAt", now);
+            return true;
+        }
+        return now - at < 900;
     }
 
     function refreshMinutes() {

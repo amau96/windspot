@@ -4,7 +4,7 @@ title: Windspot – Confidentialité / Privacy
 
 # Windspot – Confidentialité
 
-*Dernière mise à jour : 23 décembre 2026*
+*Dernière mise à jour : 1er janvier 2027*
 
 Windspot est un cadran Garmin de prévisions de vent. Il ne collecte **aucune donnée personnelle** : ni nom, ni adresse e-mail, ni position précise, ni donnée de santé ou d'activité.
 
@@ -20,7 +20,7 @@ Pour afficher les prévisions, le cadran envoie à [Open-Meteo](https://open-met
 
 ## Statistiques anonymes
 
-Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d'un changement de spot, si le réglage **« Statistiques anonymes »** est activé (il l'est par défaut et peut être désactivé dans les réglages du cadran), le cadran envoie à Google Analytics :
+Une fois par jour, ainsi qu'à l'installation, lors d'une mise à jour et lors d'un changement de spot, si le réglage **« Statistiques anonymes »** est activé (il l'est par défaut et peut être désactivé dans les réglages du cadran), le cadran envoie à Google Analytics (quand le premier spot arrive juste après l'installation, il est envoyé quelques minutes plus tard) :
 
 - un identifiant anonyme fourni par Garmin, propre à l'application sur cette montre (il ne permet pas d'identifier la personne) ;
 - le modèle de montre ;
@@ -45,7 +45,7 @@ amau96@gmail.com
 
 # Windspot – Privacy
 
-*Last updated: December 23, 2026*
+*Last updated: January 1, 2027*
 
 Windspot is a Garmin wind forecast watch face. It collects **no personal data**: no name, no email address, no precise location, no health or activity data.
 
@@ -61,7 +61,7 @@ To show forecasts, the watch face sends the **coordinates of the selected spot**
 
 ## Anonymous statistics
 
-Once a day, as well as on install, on update and when the spot is changed, if the **"Statistiques anonymes"** setting is on (on by default, it can be turned off in the watch face settings), the watch face sends to Google Analytics:
+Once a day, as well as on install, on update and when the spot is changed, if the **"Statistiques anonymes"** setting is on (on by default, it can be turned off in the watch face settings), the watch face sends to Google Analytics (when the first spot arrives just after install, it is sent a few minutes later):
 
 - an anonymous identifier provided by Garmin, specific to the app on this watch (it does not identify the person);
 - the watch model;
