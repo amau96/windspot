@@ -29,12 +29,17 @@ var en=/[?&]en/.test(location.search)||(!/[?&]fr/.test(location.search)&&!/^fr/i
 // ?spot=4412 : la carte s'ouvre sur ce spot ; l'adresse suit le spot ouvert, pour le partager en la copiant
 var want=+new URLSearchParams(location.search).get("spot")||0;
 var lang=document.getElementById("lang");lang.textContent=en?"Français":"English";
-function address(id){var p=id?"&spot="+id:"";lang.href=(en?"?fr":"?en")+p;
-  var l=/[?&](en|fr)(&|$)/.exec(location.search),a=[l?l[1]:"",id?"spot="+id:""].filter(Boolean).join("&");
+// ?pays=bulgarie (ou country=) : la carte s'ouvre sur les spots du pays
+var land=new URLSearchParams(location.search).get("pays")||new URLSearchParams(location.search).get("country")||"";
+function address(id,pays){var s=id?"spot="+id:pays?"pays="+encodeURIComponent(pays):"";lang.href=(en?"?fr":"?en")+(s?"&"+s:"");
+  var l=/[?&](en|fr)(&|$)/.exec(location.search),a=[l?l[1]:"",s].filter(Boolean).join("&");
   history.replaceState(null,"",location.pathname+(a?"?"+a:""))}
-address(want);
-var T=en?{t:" spots",q:"Search a spot or a number",n:"Spot number",h:"Enter it in Connect IQ › Windspot › Settings › “Numéro du spot”"}
-        :{t:" spots",q:"Chercher un spot ou un numéro",n:"Numéro du spot",h:"À taper dans Connect IQ › Windspot › Paramètres › « Numéro du spot »"};
+address(want,land);
+// pays des fichiers de spots : nom francais et anglais
+var PAYS={};
+"afrique du sud:Afrique du Sud:South Africa|albanie:Albanie:Albania|algerie:Algérie:Algeria|allemagne:Allemagne:Germany|anguilla:Anguilla:Anguilla|antigua-et-barbuda:Antigua-et-Barbuda:Antigua and Barbuda|arabie saoudite:Arabie saoudite:Saudi Arabia|argentine:Argentine:Argentina|armenie:Arménie:Armenia|aruba:Aruba:Aruba|australie:Australie:Australia|autriche:Autriche:Austria|azerbaidjan:Azerbaïdjan:Azerbaijan|bahamas:Bahamas:Bahamas|barbade:Barbade:Barbados|belgique:Belgique:Belgium|belize:Belize:Belize|bonaire:Bonaire:Bonaire|bresil:Brésil:Brazil|bulgarie:Bulgarie:Bulgaria|canada:Canada:Canada|cap-vert:Cap-Vert:Cape Verde|chili:Chili:Chile|chine:Chine:China|chypre:Chypre:Cyprus|colombie:Colombie:Colombia|coree du sud:Corée du Sud:South Korea|costa rica:Costa Rica:Costa Rica|croatie:Croatie:Croatia|cuba:Cuba:Cuba|curacao:Curaçao:Curaçao|danemark:Danemark:Denmark|dom-tom:Outre-mer français:French overseas territories|egypte:Égypte:Egypt|emirats arabes unis:Émirats arabes unis:United Arab Emirates|equateur:Équateur:Ecuador|espagne:Espagne:Spain|estonie:Estonie:Estonia|fidji:Fidji:Fiji|finlande:Finlande:Finland|france:France:France|grece:Grèce:Greece|guam:Guam:Guam|guatemala:Guatemala:Guatemala|guernesey:Guernesey:Guernsey|haiti:Haïti:Haiti|honduras:Honduras:Honduras|hong kong:Hong Kong:Hong Kong|hongrie:Hongrie:Hungary|iles caimans:Îles Caïmans:Cayman Islands|iles vierges britanniques:Îles Vierges britanniques:British Virgin Islands|inde:Inde:India|indonesie:Indonésie:Indonesia|irlande:Irlande:Ireland|israel:Israël:Israel|italie:Italie:Italy|jamaique:Jamaïque:Jamaica|japon:Japon:Japan|jersey:Jersey:Jersey|kazakhstan:Kazakhstan:Kazakhstan|kenya:Kenya:Kenya|kirghizistan:Kirghizistan:Kyrgyzstan|lettonie:Lettonie:Latvia|lituanie:Lituanie:Lithuania|macao:Macao:Macau|madagascar:Madagascar:Madagascar|malaisie:Malaisie:Malaysia|malawi:Malawi:Malawi|maldives:Maldives:Maldives|malte:Malte:Malta|maroc:Maroc:Morocco|marshall:Îles Marshall:Marshall Islands|maurice:Île Maurice:Mauritius|mexique:Mexique:Mexico|montenegro:Monténégro:Montenegro|mozambique:Mozambique:Mozambique|namibie:Namibie:Namibia|nicaragua:Nicaragua:Nicaragua|norvege:Norvège:Norway|nouvelle-zelande:Nouvelle-Zélande:New Zealand|oman:Oman:Oman|panama:Panama:Panama|papouasie:Papouasie-Nouvelle-Guinée:Papua New Guinea|pays-bas:Pays-Bas:Netherlands|perou:Pérou:Peru|philippines:Philippines:Philippines|pologne:Pologne:Poland|portugal:Portugal:Portugal|qatar:Qatar:Qatar|republique dominicaine:République dominicaine:Dominican Republic|rodrigues:Rodrigues:Rodrigues|roumanie:Roumanie:Romania|royaume-uni:Royaume-Uni:United Kingdom|russie:Russie:Russia|saint-kitts-et-nevis:Saint-Christophe-et-Niévès:Saint Kitts and Nevis|saint-vincent:Saint-Vincent-et-les-Grenadines:Saint Vincent and the Grenadines|sainte-lucie:Sainte-Lucie:Saint Lucia|senegal:Sénégal:Senegal|seychelles:Seychelles:Seychelles|sint maarten:Saint-Martin (Sint Maarten):Sint Maarten|slovenie:Slovénie:Slovenia|sri lanka:Sri Lanka:Sri Lanka|suede:Suède:Sweden|suisse:Suisse:Switzerland|taiwan:Taïwan:Taiwan|tanzanie:Tanzanie:Tanzania|tchequie:Tchéquie:Czechia|thailande:Thaïlande:Thailand|trinite-et-tobago:Trinité-et-Tobago:Trinidad and Tobago|tunisie:Tunisie:Tunisia|turques-et-caiques:Îles Turques-et-Caïques:Turks and Caicos|turquie:Turquie:Turkey|uruguay:Uruguay:Uruguay|usa:États-Unis:United States|venezuela:Venezuela:Venezuela|vietnam:Viêt Nam:Vietnam".split("|").forEach(function(x){var p=x.split(":");PAYS[p[0]]=[p[1],p[2]]});
+var T=en?{t:" spots",q:"Search a country, a spot or a number",n:"Spot number",h:"Enter it in Connect IQ › Windspot › Settings › “Numéro du spot”"}
+        :{t:" spots",q:"Chercher un pays, un spot ou un numéro",n:"Numéro du spot",h:"À taper dans Connect IQ › Windspot › Paramètres › « Numéro du spot »"};
 if(en){document.documentElement.lang="en";document.getElementById("home").href="en/";document.title="Windspot: wind spots around the world"}
 var A=en?{b:"My spot is missing",c:"Cancel",tip:"Tap the map where you launch",ph:"Name of the spot",go:"Send by email",or:"No email app? Write to amau96@gmail.com with:",s:"Windspot: missing spot",n:"Spot"}
         :{b:"Il manque mon spot",c:"Annuler",tip:"Touche la carte là où tu te mets à l'eau",ph:"Nom du spot",go:"Envoyer par e-mail",or:"Pas d'app mail ? Écris à amau96@gmail.com avec :",s:"Windspot : il manque un spot",n:"Spot"};
@@ -53,7 +58,13 @@ m.on("click",function(e){if(!adding)return;var p=e.latlng.wrap(),pos=p.lat.toFix
   name.oninput=link;link();box.append(name,go,el("span",A.or),alt);
   if(pin)pin.remove();pin=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:2,fillColor:"#f07800",fillOpacity:1,interactive:false}).addTo(m);
   L.popup({closeOnClick:false}).setLatLng(e.latlng).setContent(box).on("remove",function(){if(pin){pin.remove();pin=null}}).openOn(m)});
-Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetch(u).then(function(x){return x.json()})})).then(function(F){var S=F[0].concat(F[1]);
+Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetch(u).then(function(x){return x.json()})})).then(function(F){F[0].forEach(function(s){s[4]="france"});var S=F[0].concat(F[1]);
+  var C={};S.forEach(function(s){(C[s[4]]=C[s[4]]||[]).push([s[2],s[3]])});
+  function name(c){return PAYS[c]?PAYS[c][en?1:0]:c}
+  function country(c){r.textContent="";q.blur();q.value=name(c);m.closePopup();m.fitBounds(C[c],{padding:[30,30],maxZoom:10});address(0,c)}
+  // les deux langues marchent, quelle que soit celle de la page ; le debut du nom passe devant
+  function countries(v){return Object.keys(C).map(function(c){var i=(PAYS[c]||[c]).concat(c).map(function(n){return fold(n).indexOf(v)}).filter(function(i){return i>=0});
+      return [c,i.length?Math.min.apply(null,i):-1]}).filter(function(x){return x[1]>=0}).sort(function(a,b){return a[1]-b[1]}).slice(0,3)}
   document.getElementById("t").textContent=S.length.toLocaleString(en?"en":"fr")+T.t;
   var marks=S.map(function(s){
     var d=document.createElement("div");
@@ -62,10 +73,13 @@ Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetc
   var idx=S.map(function(s){return fold(s[1])});
   function show(i){r.textContent="";q.blur();m.setView([S[i][2],S[i][3]],11);marks[i].openPopup()}
   function find(){r.textContent="";var v=fold(q.value.trim());if(v.length<2)return;
-    for(var i=0,n=0;i<S.length&&n<8;i++)if(idx[i].indexOf(v)>=0||String(S[i][0])===v){
+    var n=0;countries(v).forEach(function(x){var b=el("button",name(x[0])+"  ·  "+C[x[0]].length+" spots");b.type="button";b.onclick=country.bind(null,x[0]);
+      var li=document.createElement("li");li.append(b);r.append(li);n++});
+    for(var i=0;i<S.length&&n<8;i++)if(idx[i].indexOf(v)>=0||String(S[i][0])===v){
       var b=el("button",S[i][1]+"  ·  "+S[i][0]);b.type="button";b.onclick=show.bind(null,i);
       var li=document.createElement("li");li.append(b);r.append(li);n++}}
   q.oninput=find;
+  if(!want&&C[land])country(land);
   for(var k=0;want&&k<S.length;k++)if(S[k][0]===want){show(k);break}
   document.querySelector("form").onsubmit=function(e){e.preventDefault();var b=r.querySelector("button");if(b)b.click()};
 });
