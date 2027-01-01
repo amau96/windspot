@@ -58,7 +58,7 @@ m.on("click",function(e){if(!adding)return;var p=e.latlng.wrap(),pos=p.lat.toFix
   name.oninput=link;link();box.append(name,go,el("span",A.or),alt);
   if(pin)pin.remove();pin=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:2,fillColor:"#f07800",fillOpacity:1,interactive:false}).addTo(m);
   L.popup({closeOnClick:false}).setLatLng(e.latlng).setContent(box).on("remove",function(){if(pin){pin.remove();pin=null}}).openOn(m)});
-Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetch(u).then(function(x){return x.json()})})).then(function(F){F[0].forEach(function(s){s[4]="france"});var S=F[0].concat(F[1]);
+Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetch(u,{cache:"no-cache"}).then(function(x){return x.json()})})).then(function(F){F[0].forEach(function(s){s[4]="france"});var S=F[0].concat(F[1]);
   var C={};S.forEach(function(s){(C[s[4]]=C[s[4]]||[]).push([s[2],s[3]])});
   function name(c){return PAYS[c]?PAYS[c][en?1:0]:c}
   function country(c){r.textContent="";q.blur();q.value=name(c);m.closePopup();m.fitBounds(C[c],{padding:[30,30],maxZoom:10});address(0,c)}
