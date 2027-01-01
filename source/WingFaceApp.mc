@@ -52,6 +52,7 @@ function firstView(editMode as Boolean) {
     var f = new WingFg();
     f.resolveSpot();
     f.resolveModel();
+    f.reprendreFond();
     f.noteCrash();
     f.autoSpot();
     f.registerRefresh();
@@ -254,6 +255,7 @@ class WingFg {
     }
 
     function onSettingsChanged() {
+        reprendreFond();
         resolveSpot();
         autoSpot();
         registerRefresh();
@@ -304,6 +306,20 @@ class WingFg {
             return true;
         }
         return now - at < 900;
+    }
+
+    // 1.0.51 et 1.1.0 : kite et wing etaient des valeurs du reglage background (2 et 3, sur halo bleu).
+    // Ils ont maintenant leur reglage (figure) : le choix deja fait est repris tel quel.
+    function reprendreFond() as Void {
+        var f = bgProp("background", 0);
+        if (f == 2 || f == 3) {
+            // propriete neuve, parfois absente juste apres une mise a jour : on reessaiera au lancement suivant
+            try {
+                Application.Properties.setValue("figure", f - 1);
+                Application.Properties.setValue("background", 1);
+            } catch (e) {
+            }
+        }
     }
 
     function refreshMinutes() {

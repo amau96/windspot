@@ -4,10 +4,10 @@
     <string id="SpotAuto">Automatic (nearest)</string>
     <string id="WindMinTitle">Wind threshold (8 to 20 knots)</string>
     <string id="ShowSunTitle">Sunrise and sunset on the ring</string>
-    <string id="BackgroundTitle">Watch face background</string>
-    <string id="BackgroundBlack">Black</string>
-    <string id="BackgroundHalo">Blue halo</string>
-    <string id="BackgroundKite">Halo and kite</string>
-    <string id="BackgroundWing">Halo and wing</string>
+    <string id="BackgroundTitle">Halo</string>
+    <string id="BackgroundNone">None</string>
+    <string id="BackgroundBlue">Blue</string>
+    <string id="BackgroundWind">Wind color</string>
+    <string id="FigureTitle">Drawing</string>
     <string id="StatsTitle">Anonymous statistics</string>
 </resources>

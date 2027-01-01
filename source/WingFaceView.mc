@@ -55,8 +55,9 @@ class WingFaceView extends WatchUi.WatchFace {
     var testMode = false;
     var lim = 12;        // seuil de vent (windMin), relu a chaque dessin
     var sunMoon = true;  // reglage showSun
-    var halo = false;    // reglage background (AMOLED) : lueur bleue derriere le cadran
-    var figure = null;   // kite ou wing sur le halo (background 2 ou 3) : formes de resources/figures.xml
+    var halo = false;    // reglage background (AMOLED) : lueur derriere le cadran (1 bleue, 4 couleur du vent)
+    var haloVent = false;    // background 4 : le halo prend la couleur du vent en cours
+    var figure = null;   // reglage figure (1 kite, 2 wing) : formes de resources/figures.xml
     var dirs = null;     // direction du vent par heure (degres, d'ou il vient), -1 si inconnue
     var curVal = 0;      // vent actuel, interpole entre l'heure en cours et la suivante (dixiemes de noeud)
     var curDir = -1;     // direction actuelle, interpolee de meme (-1 si inconnue)
@@ -161,7 +162,8 @@ class WingFaceView extends WatchUi.WatchFace {
         sunMoon = bgProp("showSun", true) != false;
         var fond = amoled ? bgProp("background", 0) : 0;
         halo = fond >= 1;
-        figure = loadFigure(fond);
+        haloVent = fond == 4;
+        figure = loadFigure(amoled ? bgProp("figure", 0) : 0);
         testMode = (prop("testMode", false) == true);
         if (testMode) {
             buildTest();
@@ -339,24 +341,26 @@ class WingFaceView extends WatchUi.WatchFace {
     (:nomono)
     function drawHalo(dc, cx, cy, u) {
         var R = 156 * u;
+        // vent perime : retour au bleu, pour ne pas montrer une couleur qui n'est plus vraie
+        var teinte = (haloVent && !stale) ? dimColors[band(curVal)] : 0x19396F;
         for (var g = 0; g < 40; g++) {
             var r = R * (40 - g) / 40;
             var d = (R - r) * 0.6;
-            dc.setColor(lerpColor(0x000000, 0x19396F, g / 39.0), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(lerpColor(0x000000, teinte, g / 39.0), Graphics.COLOR_TRANSPARENT);
             dc.fillCircle((cx - d * 0.8).toNumber(), (cy + d * 0.6).toNumber(), r.toNumber());
         }
     }
 
     // Toutes les montres AMOLED sont « himem » : les autres n'embarquent pas ce code
     (:himem)
-    function loadFigure(fond) {
-        if (fond == 2) { return WatchUi.loadResource(Rez.JsonData.FigKite); }
-        if (fond == 3) { return WatchUi.loadResource(Rez.JsonData.FigWing); }
+    function loadFigure(dessin) {
+        if (dessin == 1) { return WatchUi.loadResource(Rez.JsonData.FigKite); }
+        if (dessin == 2) { return WatchUi.loadResource(Rez.JsonData.FigWing); }
         return null;
     }
 
     (:lomem)
-    function loadFigure(fond) {
+    function loadFigure(dessin) {
         return null;
     }
 

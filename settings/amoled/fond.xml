@@ -3,10 +3,16 @@
     <settings>
         <setting propertyKey="@Properties.background" title="@Strings.BackgroundTitle">
             <settingConfig type="list">
-                <listEntry value="0">@Strings.BackgroundBlack</listEntry>
-                <listEntry value="1">@Strings.BackgroundHalo</listEntry>
-                <listEntry value="2">@Strings.BackgroundKite</listEntry>
-                <listEntry value="3">@Strings.BackgroundWing</listEntry>
+                <listEntry value="0">@Strings.BackgroundNone</listEntry>
+                <listEntry value="1">@Strings.BackgroundBlue</listEntry>
+                <listEntry value="4">@Strings.BackgroundWind</listEntry>
+            </settingConfig>
+        </setting>
+        <setting propertyKey="@Properties.figure" title="@Strings.FigureTitle">
+            <settingConfig type="list">
+                <listEntry value="0">@Strings.BackgroundNone</listEntry>
+                <listEntry value="1">@Strings.FigureKite</listEntry>
+                <listEntry value="2">@Strings.FigureWing</listEntry>
             </settingConfig>
         </setting>
     </settings>

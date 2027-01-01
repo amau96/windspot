@@ -1,0 +1,7 @@
+<resources>
+    <!-- montres AMOLED seulement : pas de place sur la fenix 5 (254 textes au plus) ; memes mots en francais -->
+    <strings>
+        <string id="FigureKite">Kite</string>
+        <string id="FigureWing">Wing</string>
+    </strings>
+</resources>

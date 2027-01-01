@@ -139,6 +139,24 @@ function testSpotAEnvoyer(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// ancien choix « Halo et wing » (background 3) : halo bleu et dessin wing apres la mise a jour
+(:test)
+function testRepriseDuFond(logger as Test.Logger) as Boolean {
+    var f = new WingFg();
+    Application.Properties.setValue("figure", 0);
+    Application.Properties.setValue("background", 3);
+    f.reprendreFond();
+    Test.assertEqual(Application.Properties.getValue("background"), 1);
+    Test.assertEqual(Application.Properties.getValue("figure"), 2);
+    Application.Properties.setValue("background", 4);
+    f.reprendreFond();                                                   // rien a reprendre
+    Test.assertEqual(Application.Properties.getValue("background"), 4);
+    Test.assertEqual(Application.Properties.getValue("figure"), 2);
+    Application.Properties.setValue("background", 0);
+    Application.Properties.setValue("figure", 0);
+    return true;
+}
+
 // « Ignorer ce spot » : Miribel-Jonage (469) laisse la place au Grand Large (492), puis revient
 (:test, :nomono)
 function testIgnorerUnSpot(logger as Test.Logger) as Boolean {

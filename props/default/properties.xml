@@ -9,6 +9,7 @@
         <property id="windMin" type="number">12</property>
         <property id="showSun" type="boolean">true</property>
         <property id="background" type="number">0</property>
+        <property id="figure" type="number">0</property>
         <property id="refreshMin" type="number">60</property>
         <property id="testMode" type="boolean">false</property>
         <property id="curId" type="number">-1</property>

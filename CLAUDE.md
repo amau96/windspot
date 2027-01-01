@@ -48,6 +48,8 @@ Générés, à ne pas modifier à la main : `resources/jsonData/`, `source/SpotI
 - Éditeur Garmin (Données) : à son ouverture, il peut mettre la batterie partout (vu sur 970, pas au simulateur),
   sans doute dans les emplacements jamais choisis. Le cadran les remplit au démarrage, répare trois batteries (`fillSlots`) et remplace un
   doublon par la donnée d'origine (`secondInfo`, `thirdInfo`).
+- Fenix 5 : 254 textes au plus à la compilation, 253 pris (la liste des spots du téléphone en fait 242). Un texte
+  propre aux AMOLED va dans `settings/amoled/` ; sinon la compilation échoue (`Rez.Strings`).
 - Nouvelle montre AMOLED : ajouter `;settings/amoled` à son `resourcePath` dans les deux jungles (réglage « Fond »).
 - Des points dessinés un par un en fond prennent 81 % du temps permis (Watchdog) ; le halo seulement quelques %.
 - Kite et wing du fond : modifier `tools/make_figures.py` puis le lancer (`resources/figures.xml`) ; dessin en `himem`

@@ -193,10 +193,13 @@ class WingService extends System.ServiceDelegate {
         return (q instanceof Array) ? q[i] : q;
     }
 
-    // Nom du fond choisi (AMOLED) pour la stat « reglages » ; noir : rien
+    // Halo et dessin choisis (AMOLED) pour la stat « reglages » ; ni l'un ni l'autre : rien
     function fondStat() as String {
         var f = bgProp("background", 0);
-        return (f == 1) ? ", halo" : (f == 2) ? ", halo kite" : (f == 3) ? ", halo wing" : "";
+        var d = bgProp("figure", 0);
+        var s = (f == 1) ? ", halo" : (f == 4) ? ", halo vent" : "";
+        if (d > 0) { s += (s.equals("") ? ", " : " ") + (d == 1 ? "kite" : "wing"); }
+        return s;
     }
 
     // Ajoute un evenement et rend ses parametres
