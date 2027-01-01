@@ -68,8 +68,17 @@ m.on("click",function(e){if(!adding)return;var p=e.latlng.wrap(),pos=p.lat.toFix
   L.popup({closeOnClick:false}).setLatLng(e.latlng).setContent(box).on("remove",function(){if(pin){pin.remove();pin=null}}).openOn(m)});
 Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetch(u,{cache:"no-cache"}).then(function(x){return x.json()})})).then(function(F){F[0].forEach(function(s){s[4]="france"});var S=F[0].concat(F[1]);
   var C={};S.forEach(function(s){(C[s[4]]=C[s[4]]||[]).push([s[2],s[3]])});
+  // pays choisi : ses spots restent vifs, les autres s'eclaircissent ("" : tous vifs)
+  var lit="",border=null;
+  // frontiere du pays, demandee a OpenStreetMap au choix du pays (sans reponse : la carte reste sans trait)
+  function outline(c){var n=c==="dom-tom"?"":(PAYS[c]||[])[1];if(!n)return;
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&featureType=country&polygon_geojson=1&polygon_threshold=0.005&q="+encodeURIComponent(n))
+      .then(function(x){return x.json()}).then(function(j){var g=j[0]&&j[0].geojson;if(!g||!/Polygon$/.test(g.type)||lit!==c)return;
+        border=L.geoJSON(g,{interactive:false,style:{color:"#f07800",weight:2,fill:false}}).addTo(m);border.bringToBack()}).catch(function(){})}
+  function highlight(c){if(c===lit)return;lit=c;if(border){border.remove();border=null}if(c)outline(c);
+    marks.forEach(function(k,i){var on=!c||S[i][4]===c;k.setStyle({opacity:on?1:.35,fillOpacity:on?.9:.2});if(c&&on)k.bringToFront()})}
   function name(c){return PAYS[c]?PAYS[c][en?1:0]:c}
-  function country(c){r.textContent="";q.blur();q.value=name(c);m.closePopup();m.fitBounds(C[c],{padding:[30,30],maxZoom:10});address(0,c)}
+  function country(c){r.textContent="";q.blur();q.value=name(c);m.closePopup();m.fitBounds(C[c],{padding:[30,30],maxZoom:10});address(0,c);highlight(c)}
   // les deux langues marchent, quelle que soit celle de la page ; le debut du nom passe devant
   function countries(v){return Object.keys(C).map(function(c){var i=(PAYS[c]||[c]).concat(c).map(function(n){return fold(n).indexOf(v)}).filter(function(i){return i>=0});
       return [c,i.length?Math.min.apply(null,i):-1]}).filter(function(x){return x[1]>=0}).sort(function(a,b){return a[1]-b[1]}).slice(0,3)}
@@ -79,8 +88,8 @@ Promise.all(["spots/france.json","spots/monde.json"].map(function(u){return fetc
     d.append(el("b",s[1]),el("span",s[0],"num"),el("small",T.n+". "+T.h));
     return L.circleMarker([s[2],s[3]],{radius:6,color:"#fff",weight:1,fillColor:"#1668d8",fillOpacity:.9}).bindPopup(d).bindTooltip(el("span",s[1]),{direction:"top",offset:[0,-6]}).on("popupopen",function(){this.closeTooltip();address(s[0])}).on("popupclose",function(){address(0)}).addTo(m)});
   var idx=S.map(function(s){return fold(s[1])});
-  function show(i){r.textContent="";q.blur();m.setView([S[i][2],S[i][3]],11);marks[i].openPopup()}
-  function find(){r.textContent="";var v=fold(q.value.trim());if(v.length<2)return;
+  function show(i){if(lit&&S[i][4]!==lit)highlight("");r.textContent="";q.blur();m.setView([S[i][2],S[i][3]],11);marks[i].openPopup()}
+  function find(){r.textContent="";var v=fold(q.value.trim());if(!v){highlight("");address(0)}if(v.length<2)return;
     var n=0;countries(v).forEach(function(x){var b=el("button",name(x[0])+"  ·  "+C[x[0]].length+" spots");b.type="button";b.onclick=country.bind(null,x[0]);
       var li=document.createElement("li");li.append(b);r.append(li);n++});
     for(var i=0;i<S.length&&n<8;i++)if(idx[i].indexOf(v)>=0||String(S[i][0])===v){
