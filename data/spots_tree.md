@@ -1,6 +1,6 @@
 # Arbre des spots (menu montre)
 
-512 spots dans le fichier nettoyé, 493 après fusion des spots à moins de 1 km.
+514 spots dans le fichier nettoyé, 495 après fusion des spots à moins de 1 km.
 
 ## Atlantique
 
@@ -225,6 +225,10 @@ Cholet - Lac du Verdon
 
 Der - Giffaumont, Der - Nuisement
 
+### Mayenne (53) — 1 spots
+
+La Rincerie
+
 ### Meuse (55) — 1 spots
 
 Lac de Madine
@@ -256,6 +260,10 @@ Le Grand Large, Miribel-Jonage
 ### Saône-et-Loire (71) — 1 spots
 
 Mâcon - La Saône
+
+### Sarthe (72) — 1 spots
+
+Arnage - La Gèmerie
 
 ### Savoie (73) — 3 spots
 

@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 490 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 492 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -321,6 +321,7 @@ ou tape son numéro dans **Numéro du spot**.
 | 363 | Saint-Germain-sur-Ay | 50 |
 | 461 | Der - Giffaumont | 51 |
 | 462 | Der - Nuisement | 51 |
+| 494 | La Rincerie | 53 |
 | 463 | Lac de Madine | 55 |
 | 90 | Lac de Ploermel | 56 |
 | 91 | Fort-Bloqué | 56 |
@@ -408,6 +409,7 @@ ou tape son numéro dans **Numéro du spot**.
 | 492 | Le Grand Large | 69 |
 | 469 | Miribel-Jonage | 69 |
 | 470 | Mâcon - La Saône | 71 |
+| 495 | Arnage - La Gèmerie | 72 |
 | 471 | Bourget - Camping du Bourget | 73 |
 | 472 | Bourget - Cap des Séselets | 73 |
 | 473 | Bourget - Lido d'Aix | 73 |
