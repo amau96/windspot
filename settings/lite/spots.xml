@@ -53,7 +53,6 @@
     <string id="Spot403">2A · Solenzara</string>
     <string id="Spot404">2A · Baie de Figari</string>
     <string id="Spot405">2A · Balistra</string>
-    <string id="Spot407">2A · Piantarella</string>
     <string id="Spot410">2A · Tizzano</string>
     <string id="Spot411">2B · Barcaggio</string>
     <string id="Spot412">2B · Calvi</string>
@@ -232,6 +231,7 @@
     <string id="Spot154">85 · Belle Henriette</string>
     <string id="Spot155">85 · Bud Bud</string>
     <string id="Spot158">85 · Port Bourgenay</string>
+    <string id="Spot496">86 · Lac de Saint-Cyr</string>
     <string id="Spot480">87 · Vassivière - Auphelle</string>
     <string id="Spot481">Région parisienne · Cergy - Les Étangs</string>
     <string id="Spot296">Région parisienne · Créteil</string>

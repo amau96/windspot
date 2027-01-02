@@ -61,11 +61,12 @@ function spotGroupResource(n as Number) as ResourceId {
         Rez.JsonData.Spots53,
         Rez.JsonData.Spots54,
         Rez.JsonData.Spots55,
-        Rez.JsonData.Spots56
+        Rez.JsonData.Spots56,
+        Rez.JsonData.Spots57
     ];
     return all[n];
 }
 
-const SPOT_GROUP_COUNT = 57;
-const SPOT_COUNT = 495;  // plus grand numero de spot (certains sont retires)
+const SPOT_GROUP_COUNT = 58;
+const SPOT_COUNT = 496;  // plus grand numero de spot (certains sont retires)
 const SPOT_BOX = [41.368f, 51.082f, -4.766f, 9.55f];  // rectangle des spots : latitude min, max, longitude min, max

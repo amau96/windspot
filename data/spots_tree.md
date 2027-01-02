@@ -1,6 +1,6 @@
 # Arbre des spots (menu montre)
 
-514 spots dans le fichier nettoyé, 495 après fusion des spots à moins de 1 km.
+515 spots dans le fichier nettoyé, 496 après fusion des spots à moins de 1 km.
 
 ## Atlantique
 
@@ -276,6 +276,10 @@ Annecy - Doussard, Annecy - Petit Port, Annecy - Saint-Jorioz, Annecy - Sevrier,
 ### Var (83) — 3 spots
 
 Lac de Saint-Croix - Les Salles, Lac de Sainte-Croix, Lac de Sainte-Croix - Bauduen
+
+### Vienne (86) — 1 spots
+
+Lac de Saint-Cyr
 
 ### Haute-Vienne (87) — 1 spots
 

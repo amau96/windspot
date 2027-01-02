@@ -1,6 +1,6 @@
 ---
 title: Windspot – Numéros des spots
-description: "Liste des 492 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
+description: "Liste des 493 spots de vent du cadran Garmin Windspot en France, pour le wingfoil, le kitesurf et la planche à voile."
 ---
 
 # Windspot – Numéros des spots
@@ -493,6 +493,7 @@ ou tape son numéro dans **Numéro du spot**.
 | 158 | Port Bourgenay - Le Veillon | 85 |
 | 159 | Tranche-sur-Mer | 85 |
 | 160 | Tranche-sur-Mer - Le Phare | 85 |
+| 496 | Lac de Saint-Cyr | 86 |
 | 480 | Vassivière - Auphelle | 87 |
 | 481 | Cergy - Les Étangs | Région parisienne |
 | 482 | Cergy - Milards Corner | Région parisienne |
