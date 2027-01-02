@@ -97,6 +97,8 @@ Ils ne se voient pas au simulateur.
 ## Vérifier
 
 - Compiler les montres touchées : `tools/check.sh instinct3solar45mm fr970`
+- VM Linux (ARM, 1 processeur, 2 Go) : `JOBS=2 tools/check.sh ...` ; SDK et clé de compilation dans `~/connectiq`, montres
+  dans `~/.Garmin/ConnectIQ/Devices` (`connect-iq-sdk-manager`). Pas de simulateur ni de `tools/test.sh` ; publier depuis le Mac.
 - Lancer les tests après tout changement du choix du spot, des listes ou du menu : `tools/test.sh`
   (`source/Tests.mc` ; `FakeFg` simule la position). Ils ne couvrent ni le réseau, ni l'aspect du dessin
   (seulement qu'il ne plante pas), ni la mémoire en conditions réelles.
